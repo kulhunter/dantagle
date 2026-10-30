@@ -27,4 +27,3 @@ Allow: /
 
 # Sitemap
 Sitemap: https://dantagle.cl/sitemap.xml
-Sitemap: https://dantagle.cl/sitemap-blog.xml
