@@ -5,10 +5,10 @@ import { readFile } from 'node:fs/promises';
 import { resolve,sep,extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const { chromium,devices } = createRequire(new URL('../experiencias/package.json',import.meta.url))('playwright');
+const { chromium,devices } = createRequire(new URL('../experiencias/package.json',import.meta.url))(process.env.DAN_PLAYWRIGHT || 'playwright');
 const root=resolve(fileURLToPath(new URL('../',import.meta.url)));
 const remote=process.env.SITE_ORIGIN;
-const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp'};
+const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.svg':'image/svg+xml','.pdf':'application/pdf'};
 const server=createServer(async(req,res)=>{
   const path=new URL(req.url,'http://127.0.0.1').pathname;
   const name=resolve(root,'.'+path+(path.endsWith('/')?'index.html':''));
@@ -26,6 +26,22 @@ try{
     const page=await context.newPage(),errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     assert.equal((await page.goto(origin+'/productos/')).status(),200);
+    const flagship='/productos/el-reloj-de-la-estacion/';
+    assert.equal(await page.locator('h1').count(),1);
+    assert.match(await page.locator('h1').innerText(),/El reloj\s+de la estación/);
+    await page.getByRole('link',{name:'Explorar el expediente'}).click();
+    assert.equal(new URL(page.url()).pathname,flagship);
+    const art=page.locator('.art-panel img');
+    assert.equal(await art.evaluate(img=>img.complete&&img.naturalWidth>0),true);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    const response=await context.request.get(origin+flagship+'muestra.pdf');
+    assert.equal(response.status(),200);
+    assert.match(response.headers()['content-type'],/^application\/pdf/);
+    assert.ok((await response.body()).subarray(0,5).equals(Buffer.from('%PDF-')));
+    assert.match(await page.locator('.fine').innerText(),/no está a la venta/);
+    await page.goto(origin+'/productos/');
+    await page.getByRole('link',{name:'Explorar todos los prototipos'}).click();
+    assert.equal(new URL(page.url()).pathname,'/productos/laboratorio/');
     for(const [path,headline,label] of [
       ['/aventura/','Nuestra aventura','Borrador local'],
       ['/abrelo-cuando/','Ábrelo cuando','Borrador local'],
@@ -48,7 +64,7 @@ try{
     await page.locator('a[download][href="./detectives-guia.pdf"]').waitFor();
     assert.equal(new URL(page.url()).pathname,'/juego-imprimible/kit-detectives/');
     assert.deepEqual(errors,[]);
-    console.log(options.javaScriptEnabled?'Desktop con JS: catálogo existente y cards únicas.':'iPhone 11 emulado sin JS: cards, estados y navegación visibles.');
+    console.log(options.javaScriptEnabled?'Desktop con JS: expediente, muestra y catálogo histórico.':'iPhone 11 emulado sin JS: expediente, muestra y prototipos.');
     await context.close();
   }
 }finally{await browser?.close();if(!remote)await new Promise(done=>server.close(done));}
