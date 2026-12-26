@@ -23,15 +23,27 @@ const base='http://127.0.0.1:'+server.address().port;
 let browser;
 try{
  browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE});
+ const staticCtx=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
+ const staticPage=await staticCtx.newPage();
+ for(const [path, title] of [['/aventura/',/videojuego personalizado/i],['/abrelo-cuando/',/cartas.*distancia/i]]){
+  await staticPage.goto(base+path);
+  assert.match(await staticPage.locator('h1').textContent(),title);
+  assert.equal(await staticPage.locator('#product-faq details').count(),3);
+  assert.equal(await staticPage.locator('#product-faq').isVisible(),true);
+  assert.equal(await staticPage.locator('link[rel=canonical]').getAttribute('href'),'https://dantagle.cl'+path);
+  assert.ok(await staticPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'static mobile overflow');
+ }
+ await staticCtx.close();
+
  for(const mode of ['desktop','mobile']){
  const ctx=await browser.newContext(mode==='mobile'?{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2}:{viewport:{width:1366,height:900}});
  const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
  const visible=async s=>{await page.locator(s).waitFor({state:'visible',timeout:7000})};
  const layout=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow '+mode);
- await page.goto(base+'/aventura/');await visible('#create');await layout();
+ await page.goto(base+'/aventura/');await visible('#create');await layout();assert.equal(await page.locator('#product-faq').isVisible(),true);
  await page.waitForFunction(()=>document.querySelector('#publication-status')?.textContent.includes('todavía')||document.querySelector('#publication-status')?.textContent.includes('aún no'));
  assert.equal(await page.locator('#publication-price').isVisible(),false);
- await page.locator('#demo').click();await visible('canvas');await page.locator('#over-next').click();await layout();
+ await page.locator('#demo').click();await visible('canvas');assert.equal(await page.locator('#product-faq').isVisible(),false);await page.locator('#over-next').click();await layout();
  const initial=await page.locator('canvas').evaluate(c=>c.toDataURL());
  if(mode==='mobile'){
  const session=await ctx.newCDPSession(page);const b=await page.locator('[data-key="right"]').boundingBox();await page.locator('[data-key="right"]').scrollIntoViewIfNeeded();const bb=await page.locator('[data-key="right"]').boundingBox();await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:bb.x+bb.width/2,y:bb.y+bb.height/2}]});await page.waitForTimeout(500);await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.locator('[data-key="jump"]').tap();
@@ -53,7 +65,7 @@ try{
  await visible('.letters-cover');assert.ok((await page.locator('h1').textContent()).includes('Persona especial'));await layout();await page.locator('#open-letters').click();await layout();
  for(let i=0;i<5;i++){await page.locator('[data-letter="'+i+'"]').click();await visible('.letter-paper');assert.equal(await page.locator('.personal').textContent(),'Mensaje exclusivo '+i);await page.locator('#letters').click()}
  assert.equal(await page.locator('.letter-tile.opened').count(),5);await page.locator('#publish').click();await visible('#again');assert.ok((await page.locator('.payment').textContent()).includes('No realizaremos ningún cobro'));
- await page.goto(base+'/abrelo-cuando/#regalo='+'a'.repeat(64));await visible('#open-letters');assert.equal(await page.locator('#publish').count(),0);await page.locator('#open-letters').click();await page.locator('[data-letter="0"]').click();assert.equal(await page.locator('.personal').textContent(),example.letters[0].message);
+ await page.goto(base+'/abrelo-cuando/#regalo='+'a'.repeat(64));await visible('#open-letters');assert.equal(await page.locator('#product-faq').isVisible(),false);assert.equal(await page.locator('#publish').count(),0);await page.locator('#open-letters').click();await page.locator('[data-letter="0"]').click();assert.equal(await page.locator('.personal').textContent(),example.letters[0].message);
  await page.goto(base+'/abrelo-cuando/#regalo='+'b'.repeat(64));await visible('.payment');await page.waitForFunction(()=>document.querySelector('.payment')?.textContent.includes('no está disponible'));
  assert.deepEqual(errors,[]);console.log(mode+' passed: editor, game controls, five letters, payment gate, share access, responsive layout.');await ctx.close();
  }

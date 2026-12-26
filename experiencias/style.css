@@ -7,3 +7,5 @@
 .overlay{overflow:auto}.overlay-card{max-height:100%;overflow:auto}
 
 .hero-price[hidden]{display:none}.draft-actions{display:grid;gap:8px;margin-top:15px}.draft-actions button,.draft-actions label{width:100%;cursor:pointer}.draft-actions input[type=file]{max-width:100%;font-size:.75rem}.draft-actions input[type=file]:focus-visible{outline:2px solid currentColor}
+
+.gift-static-intro,.gift-faq{width:min(100% - 32px,760px);margin:clamp(2rem,7vw,5rem) auto;}.gift-static-intro h1{font-size:clamp(2.25rem,7vw,4.2rem);}.gift-faq[hidden]{display:none;}.gift-faq h2{margin-bottom:1rem;}.gift-faq details{border-top:1px solid #a34c6440;padding:1rem 0;}.gift-faq details:last-child{border-bottom:1px solid #a34c6440;}.gift-faq summary{cursor:pointer;font-weight:650;padding:.1rem 0;}.gift-faq details p{margin:.7rem 0 0;max-width:65ch;}.gift-faq a,.gift-static-intro a{text-decoration:underline;text-underline-offset:.22em}.gift-faq summary:focus-visible,.gift-faq a:focus-visible{outline:2px solid currentColor;outline-offset:5px}
