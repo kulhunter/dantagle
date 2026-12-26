@@ -2,9 +2,11 @@ import {makePDF} from "./pdf.mjs";
 // Dan Tagle checkout — Flow REST integration. Never expose credentials to clients.
 const APP = "https://dantagle.cl";
 const API = "/api/checkout/v1";
+const ADVENTURE_V2 = "aventura-jugable";
 const PRODUCTS={
  mision:{title:"MISIÓN",amount:19900,digital:true},
  aventura:{title:"Nuestra aventura",amount:19900,digital:true},
+ [ADVENTURE_V2]:{title:"Nuestra aventura",amount:19900,digital:true},
  "abrelo-cuando":{title:"Ábrelo cuando…",amount:9900,digital:true},
  micomuna:{title:"MI COMUNA",amount:19900,fields:{comuna:45,edition:45,players:55,dedication:110},places:true},
  juegodemesa:{title:"MI TABLERO",amount:14900,fields:{comuna:45,edition:45,players:55,dedication:110},places:true},
@@ -14,7 +16,8 @@ const PRODUCTS={
  juegopersonalizado:{title:"¿QUIÉN NOS CONOCE?",amount:9900,fields:{group:50,occasion:55,names:85,place:65,memory:85,inside:75,note:140}}
 };
 const productOf=v=>typeof v==="string"&&Object.hasOwn(PRODUCTS,v)?v:null;
-const productPath=p=>APP+"/"+(productOf(p)||"mision")+"/";
+const productPath=p=>p===ADVENTURE_V2?APP+"/aventura/crear/":APP+"/"+(productOf(p)||"mision")+"/";
+const recipientPath=p=>p===ADVENTURE_V2?APP+"/aventura/regalo/":productPath(p);
 function printableGift(v,p){
  const spec=PRODUCTS[p];if(!v||typeof v!=="object"||v.version!==1)fail(400,"Personalización inválida.");
  const gift={version:1,theme:["classic","midnight","modern"].includes(v.theme)?v.theme:"classic"};
@@ -51,6 +54,7 @@ function validateGift(v){
   if(v.photo)validatePhoto(v.photo);gift.photo=v.photo;return gift;
 }
 function experienceGift(v,p){
+ if(p===ADVENTURE_V2)return validateAdventureV2Gift(v);
  if(!v||typeof v!=="object"||v.version!==1)fail(400,"Personalización inválida.");
  const str=(x,max)=>{if(typeof x!=="string"||x.length>max||!x.trim())fail(400,"Completa todos los campos.");return clean(x)};
  const gift={version:1,from:str(v.from,40),to:str(v.to,40),message:str(v.message,900)};
@@ -64,6 +68,70 @@ function experienceGift(v,p){
   gift.letters=v.letters.map(x=>{if(!x||typeof x!=="object")fail(400,"Carta inválida.");return {title:str(x.title,65),message:str(x.message,900)}});
  }
  return gift;
+}
+const ADVENTURE_PHOTO_LIMIT=165000;
+const ADVENTURE_PHOTOS_LIMIT=3*ADVENTURE_PHOTO_LIMIT;
+const adventureObject=o=>o!==null&&typeof o==="object"&&!Array.isArray(o);
+function adventureText(value,max,optional=false){
+ if(typeof value!=="string"||value.length>max)fail(400,"Completa los detalles de tu aventura.");
+ const text=clean(value);
+ if(text.length>max||(!optional&&!text))fail(400,"Completa los detalles de tu aventura.");
+ return text;
+}
+function adventureIndex(value,max){
+ if(!Number.isInteger(value)||value<0||value>=max)fail(400,"Avatar inválido.");
+ return value;
+}
+function adventurePhoto(value){
+ if(typeof value!=="string"||value.length>ADVENTURE_PHOTO_LIMIT)fail(400,"Fotografía inválida.");
+ const m=/^data:image\/jpeg;base64,([A-Za-z0-9+/]+={0,2})$/.exec(value);
+ if(!m||m[0]!==value)fail(400,"Fotografía inválida.");
+ let raw;try{raw=atob(m[1])}catch{fail(400,"Fotografía inválida.")}
+ if(!raw.startsWith("\xff\xd8\xff")||!raw.endsWith("\xff\xd9"))fail(400,"Fotografía inválida.");
+ const byte=i=>raw.charCodeAt(i), word=i=>byte(i)*256+byte(i+1);
+ // The editor emits a bounded JPEG. Reject excessive decoded dimensions before storing.
+ let pos=2;
+ while(pos+3<raw.length){
+  if(byte(pos++)!==255)break;
+  while(byte(pos)===255)pos++;
+  const marker=byte(pos++);
+  if(marker===0xd9||marker===0xda||pos+2>raw.length)break;
+  const length=word(pos);if(length<2||pos+length>raw.length-2)break;
+  if([0xc0,0xc1,0xc2].includes(marker)){
+   const h=word(pos+3),w=word(pos+5),components=byte(pos+7);
+   if(length<8||byte(pos+2)!==8||w<1||h<1||w>560||h>560||![1,3].includes(components)||length!==8+3*components)break;
+   return value;
+  }
+  pos+=length;
+ }
+ fail(400,"Fotografía inválida.");
+}
+export function validateAdventureV2Gift(v){
+ if(!adventureObject(v)||v.version!==2)fail(400,"Versión de aventura inválida.");
+ if(!["Aniversario","Cumpleaños","Una sorpresa","Porque sí"].includes(v.occasion))fail(400,"Ocasión inválida.");
+ if(!Array.isArray(v.avatars)||v.avatars.length!==2||!v.avatars.every(adventureObject))fail(400,"Avatares inválidos.");
+ if(!Array.isArray(v.memories)||v.memories.length!==3||!v.memories.every(adventureObject))fail(400,"Recuerdos inválidos.");
+ if(!Array.isArray(v.quiz)||v.quiz.length!==3||!v.quiz.every(adventureObject))fail(400,"Preguntas inválidas.");
+ let photoTotal=0;
+ const memories=v.memories.map(m=>{
+  const memory={title:adventureText(m.title,50),text:adventureText(m.text,250)};
+  if(m.photo!==undefined&&m.photo!==""){
+   if(typeof m.photo!=="string")fail(400,"Fotografía inválida.");
+   photoTotal+=m.photo.length;
+   if(photoTotal>ADVENTURE_PHOTOS_LIMIT)fail(400,"Fotos demasiado grandes.");
+   memory.photo=adventurePhoto(m.photo);
+  }
+  return memory;
+ });
+ const quiz=v.quiz.map(x=>{
+  const item={q:adventureText(x.q,100),answer:adventureText(x.answer,65),wrong1:adventureText(x.wrong1,65),wrong2:adventureText(x.wrong2,65)};
+  const compare=s=>s.replace(/\s+/g," ").toLocaleLowerCase("es-CL");
+  if(new Set([item.answer,item.wrong1,item.wrong2].map(compare)).size!==3)fail(400,"Las respuestas deben ser diferentes.");
+  return item;
+ });
+ return {version:2,from:adventureText(v.from,35),to:adventureText(v.to,35),occasion:v.occasion,
+  avatars:v.avatars.map(a=>({color:adventureIndex(a.color,5),hair:adventureIndex(a.hair,4),skin:adventureIndex(a.skin,4)})),
+  memories,quiz,letter:adventureText(v.letter,900),question:adventureText(v.question??"",100,true)};
 }
 function validateAudio(s){
  const m=/^data:audio\/(mpeg|mp4|ogg|webm|wav);base64,([A-Za-z0-9+/]+={0,2})$/.exec(s);if(!m)fail(400,"Audio inválido.");
@@ -99,6 +167,7 @@ const json=(v,status=200,extra={})=>new Response(JSON.stringify(v),{status,heade
 const mode=env=>["sandbox","production"].includes(env.FLOW_MODE)?env.FLOW_MODE:null;
 const ready=env=>!!(env.DB&&env.FILES&&env.BROWSER&&env.WRITE_LIMIT&&env.READ_LIMIT&&env.CALLBACK_LIMIT&&env.FLOW_API_KEY&&env.FLOW_SECRET_KEY&&tokenValid(env.DATA_ENCRYPTION_KEY)&&tokenValid(env.RATE_LIMIT_KEY)&&mode(env));
 const enabled=env=>ready(env)&&env.CHECKOUT_ENABLED==="true"&&(mode(env)==="sandbox"||env.PRODUCTION_APPROVED==="true");
+const productEnabled=(env,p)=>enabled(env)&&(p!==ADVENTURE_V2||env.ADVENTURE_V2_ENABLED==="true");
 function clean(v){const t=v.normalize("NFC").trim();if(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u.test(t))fail(400,"El texto contiene caracteres no admitidos.");return t}
 function validatePhoto(s){
  const m=/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(s);if(!m)fail(400,"Fotografía inválida.");
@@ -172,14 +241,14 @@ async function ownerOrder(row,env){
  const out={status:row.status,orderId:row.id,product:row.product,mode:row.mode};
  if(row.status==="paid"&&row.expires_at<=now())return {...out,status:"expired"};
  if(row.receipt_enc)out.recoveryCode=await unseal(env,row.id,"receipt",row.receipt_enc);
- if(row.status==="paid")return {...out,expiresAt:row.expires_at,url:row.gift_enc?productPath(row.product)+"#regalo="+await unseal(env,row.id,"gift",row.gift_enc):null};
+ if(row.status==="paid")return {...out,expiresAt:row.expires_at,url:row.gift_enc?recipientPath(row.product)+"#regalo="+await unseal(env,row.id,"gift",row.gift_enc):null};
  if(row.status==="pending"&&row.flow_enc)out.checkoutUrl=JSON.parse(await unseal(env,row.id,"flow",row.flow_enc)).url;
  return out;
 }
 async function createOrder(req,env){
  if(!enabled(env))fail(503,"La activación aún no está disponible.");
  const s=await requireSession(req,env);await rate(req,env,"create",8);const v=await readJSON(req);
- const p=productOf(v.product||"mision");if(!p)fail(400,"Producto desconocido.");const spec=PRODUCTS[p];
+ const p=productOf(v.product||"mision");if(!p)fail(400,"Producto desconocido.");if(!productEnabled(env,p))fail(503,"La activación aún no está disponible.");const spec=PRODUCTS[p];
  if(!tokenValid(v.receipt))fail(400,"Código inválido.");
  const h=await hash(v.receipt),existing=await byReceipt(env.DB,h);
  if(existing){if(existing.session_hash!==s||existing.product!==p||existing.mode!==mode(env))fail(404,"Pedido no encontrado.");return json(await ownerOrder(existing,env))}
@@ -280,7 +349,7 @@ export default {
   try{
    const u=new URL(req.url),path=u.pathname;
    if(u.origin!==APP)fail(404,"No encontrado.");
-   if(path===API+"/config"&&req.method==="GET"){const p=productOf(u.searchParams.get("product")||"mision");if(!p)fail(400,"Producto desconocido.");return json({enabled:enabled(env),mode:mode(env),amount:PRODUCTS[p].amount,currency:"CLP",expiresDays,product:p,delivery:PRODUCTS[p].digital?"experience":"pdf"})}
+   if(path===API+"/config"&&req.method==="GET"){const p=productOf(u.searchParams.get("product")||"mision");if(!p)fail(400,"Producto desconocido.");return json({enabled:productEnabled(env,p),...(p===ADVENTURE_V2?{giftVersion:2}:{}),mode:mode(env),amount:PRODUCTS[p].amount,currency:"CLP",expiresDays,product:p,delivery:PRODUCTS[p].digital?"experience":"pdf"})}
    const routes={session:newSession,orders:createOrder,status,recover,share,gift,download};
    const name=path.startsWith(API+"/")?path.slice(API.length+1):"",cb=name==="confirmation"||name==="return";
    if(!cb&&!Object.hasOwn(routes,name))fail(404,"No encontrado.");

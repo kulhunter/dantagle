@@ -1,5 +1,6 @@
 import { launchAdventure, adventureDemo } from './play.js';
 import { mark } from './funnel.js';
+import { openOrder } from './pedido.js';
 
 const KEY = 'dt.aventura.creator.v1';
 const steps = ['Personas', 'Avatares', 'Recuerdos', 'Quiz', 'Final'];
@@ -147,7 +148,8 @@ export function initCreator() {
       const link=make('a');link.href=url;link.download='nuestra-aventura-borrador.json';link.click();
       setTimeout(()=>URL.revokeObjectURL(url),500);
       mark('draft_downloaded');announce('Borrador descargado. Contiene tu historia; guárdalo en un lugar privado.');
-    }),btn('Salir','btn-ghost',close));
+    }),btn('Consultar pago de prueba','btn-ghost',()=>openOrder(root,{draft:normalizeDraft(state),onBack:()=>activate(finished)})),
+      btn('Salir','btn-ghost',close));
     const status=make('p','notice');status.dataset.editorStatus='';status.setAttribute('role','status');
     body.append(nav,status);panel.append(body);root.replaceChildren(panel);focusHeader(root);
   }
@@ -307,6 +309,14 @@ export function initCreator() {
   }
   demo.addEventListener('click',e=>{e.preventDefault();entry=demo;play(false);});
   start.addEventListener('click',e=>{e.preventDefault();begin(start);});
-  if (new URL(location.href).searchParams.get('demo')==='1') {entry=demo;mark('demo_started');play(false);}
+  function ownerFromReturn() {
+    if(location.hash!=='#pago') return false;
+    if(gameEnd){gameEnd();gameEnd=null;}
+    mount();
+    openOrder(root,{onBack:()=>{history.replaceState(null,'',location.pathname+location.search);close();}});
+    return true;
+  }
+  window.addEventListener('hashchange',ownerFromReturn);
+  if (!ownerFromReturn() && new URL(location.href).searchParams.get('demo')==='1') {entry=demo;mark('demo_started');play(false);}
 }
 if(typeof document!=='undefined')initCreator();

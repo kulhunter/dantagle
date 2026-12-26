@@ -62,7 +62,7 @@ export function prepareAdventure(input = {}) {
     memories, quiz, letter: str(input.letter, 1800) || adventureDemo.letter,
     question: str(input.question, 160) };
 }
-export function launchAdventure(root, data, { onExit = () => {}, onFinish = () => {}, onReview = null, onEvent = () => {}, demo = false } = {}) {
+export function launchAdventure(root, data, { onExit = () => {}, onFinish = () => {}, onReview = null, onEvent = () => {}, demo = false, recipient = false } = {}) {
   const gift = prepareAdventure(data);
   let disposed = false, started = false, finished = false, phase = 0;
   let stamps = 0, questionIndex = 0, tries = new Set(), selected = null;
@@ -113,7 +113,7 @@ export function launchAdventure(root, data, { onExit = () => {}, onFinish = () =
     const view = E('section', 'game-scene');
     view.dataset.stage = started ? String(phase + 1) : '0';
     const top = E('div', 'game-top');
-    top.append(E('p', 'kicker', demo ? 'VIAJE DE MUESTRA / SIN CUENTA' : 'VISTA PREVIA / REGALO PERSONALIZADO'));
+    top.append(E('p', 'kicker', demo ? 'VIAJE DE MUESTRA / SIN CUENTA' : recipient ? 'TU AVENTURA / REGALO PRIVADO' : 'VISTA PREVIA / REGALO PERSONALIZADO'));
     const tools=E('div','game-tools');
     if (!demo && onReview) tools.append(button('Envío y activación',()=>{detach();onReview();}));
     if (document.fullscreenEnabled && root.requestFullscreen) {
