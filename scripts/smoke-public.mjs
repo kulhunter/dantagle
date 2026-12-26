@@ -2,7 +2,7 @@ import { parseArgs } from 'node:util';
 import { pathToFileURL } from 'node:url';
 
 const canonicalOrigin='https://dantagle.cl';
-const routes=['/herramientas/','/cotizaciones/','/juego-imprimible/','/cobro-claro/','/album-fotos-qr-eventos/','/aventura/','/abrelo-cuando/'];
+export const publicRoutes=Object.freeze(['/herramientas/','/cotizaciones/','/juego-imprimible/','/cobro-claro/','/album-fotos-qr-eventos/','/previsita-aire-acondicionado/','/juego-imprimible/kit-detectives/','/aventura/','/abrelo-cuando/']);
 const products=['aventura','abrelo-cuando'];
 
 export function originOnly(value, allowLoopbackHttp = false) {
@@ -21,21 +21,32 @@ export async function smoke({ site=canonicalOrigin, checkout=site, allowLoopback
   const probe=async (origin,path)=>{
     try{
       const r=await fetch(new URL(path,origin),{method:'GET',redirect:'manual',signal:AbortSignal.timeout(timeout),headers:{accept:'*/*'}});
-      return {status:r.status,type:r.headers.get('content-type')||'',body:await r.text()};
+      return {status:r.status,type:r.headers.get('content-type')||'',robots:r.headers.get('x-robots-tag')||'',body:await r.text()};
     }catch{
-      return {status:null,type:'',body:''};
+      return {status:null,type:'',robots:'',body:''};
     }
   };
-  const pageChecks=await Promise.all(routes.map(async route=>{
+  const pageChecks=await Promise.all(publicRoutes.map(async route=>{
     const r=await probe(site,route);
     const canonical=new RegExp('<link\\b(?=[^>]*\\brel=["\\\']canonical["\\\'])(?=[^>]*\\bhref=["\\\']https://dantagle\\.cl'+route+'["\\\'])[^>]*>','i');
-    const ok=r.status===200 && /^text\/html\b/i.test(r.type) && canonical.test(r.body);
-    return {route,status:r.status,ok};
+    const noindex=/\bnoindex\b/i.test(r.robots)||/<meta\b(?=[^>]*\bname=["'](?:robots|googlebot)["'])(?=[^>]*\bcontent=["'][^"']*\bnoindex\b)[^>]*>/i.test(r.body);
+    const staticContent=(!products.includes(route.slice(1,-1))||(/<h1\b[^>]*>\s*[^<\s]/i.test(r.body)&&/\bid=["']product-faq["']/i.test(r.body)));
+    const ok=r.status===200 && /^text\/html\b/i.test(r.type) && canonical.test(r.body) && !noindex && staticContent;
+    return {route,status:r.status,ok,noindex,staticContent};
   }));
   const sitemap = await probe(site,'/sitemap.xml');
-  const sitemapRoutes=routes.slice(0,5);
-  const missing=sitemapRoutes.filter(route=>!sitemap.body.includes('<loc>'+canonicalOrigin+route+'</loc>'));
-  const siteReady=pageChecks.every(c=>c.ok)&&sitemap.status===200&&missing.length===0;
+  const locs=[...sitemap.body.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/gi)].map(m=>m[1]);
+  const missing=publicRoutes.filter(route=>!locs.includes(canonicalOrigin+route));
+  // Public sitemap only. Do not return the strings of unexpected URLs (they could contain private share keys).
+  const unsafeCount=locs.filter(value=>{
+    try {
+      const u=new URL(value);
+      return u.origin!==canonicalOrigin||!!(u.username||u.password||u.search||u.hash)||
+        /^\/api(?:\/|$)/i.test(u.pathname);
+    } catch { return true }
+  }).length;
+  const sitemapOK=sitemap.status===200&&/^(?:application|text)\/xml\b/i.test(sitemap.type)&&missing.length===0&&unsafeCount===0;
+  const siteReady=pageChecks.every(c=>c.ok)&&sitemapOK;
   const checkoutChecks=await Promise.all(products.map(async product=>{
     const path='/api/checkout/v1/config?product='+product;
     const r=await probe(checkout,path);
@@ -52,7 +63,7 @@ export async function smoke({ site=canonicalOrigin, checkout=site, allowLoopback
     if(expectedMode!=='either'&&config.mode!==expectedMode){result.reason='checkout is in the wrong mode';return result;}
     result.ready=true;result.reason='config available (no payment or order tested)';return result;
   }));
-  return {siteReady,pageChecks,sitemap:{status:sitemap.status,missing},checkoutReady:checkoutChecks.every(c=>c.ready),checkoutChecks};
+  return {siteReady,pageChecks,sitemap:{status:sitemap.status,ok:sitemapOK,missing,unsafeCount},checkoutReady:checkoutChecks.every(c=>c.ready),checkoutChecks};
 }
 
 export function exitStatus(result,requireCheckout){
@@ -65,8 +76,8 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
     const result=await smoke({site:v.site,checkout:v.checkout,allowLoopbackHttp:v['allow-loopback-http'],expectedMode:v['checkout-mode'],timeout:v.timeout?Number(v.timeout):undefined});
     if(v.json)process.stdout.write(JSON.stringify(result,null,2)+'\n');
     else{
-      for(const c of result.pageChecks)console.log(c.ok?'PASS':'FAIL',c.status??'--',c.route);
-      console.log(result.sitemap.missing.length===0&&result.sitemap.status===200?'PASS':'FAIL',result.sitemap.status??'--','/sitemap.xml',result.sitemap.missing.join(' '));
+      for(const c of result.pageChecks)console.log(c.ok?'PASS':'FAIL',c.status??'--',c.route,c.noindex?'noindex':!c.staticContent?'missing static content':'');
+      console.log(result.sitemap.ok?'PASS':'FAIL',result.sitemap.status??'--','/sitemap.xml',result.sitemap.missing.join(' '),result.sitemap.unsafeCount?('unexpected URLs: '+result.sitemap.unsafeCount):'');
       for(const c of result.checkoutChecks) console.log(c.ready?'READY':'NOT READY',c.status??'--',c.product,c.mode??'',c.reason);
       console.log('Read-only: GET config only. No orders, payments or credentials used.');
     }
