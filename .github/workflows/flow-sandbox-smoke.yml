@@ -1,0 +1,77 @@
+name: Flow Sandbox order smoke
+on:
+  push:
+    branches: ['feature/cloudflare-preflight']
+    paths: ['.github/workflows/flow-sandbox-smoke.yml']
+permissions:
+  contents: read
+jobs:
+  sandbox-order:
+    if: ${{ github.repository == 'kulhunter/dantagle' && github.ref == 'refs/heads/feature/cloudflare-preflight' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      SANDBOX_KEY: ${{ secrets.FLOW_SANDBOX_API_KEY }}
+      SANDBOX_SECRET: ${{ secrets.FLOW_SANDBOX_SECRET_KEY }}
+    steps:
+      - name: Create and read one unpaid Sandbox order
+        shell: bash
+        run: |
+          set +x
+          python3 - <<'PY'
+          import hashlib, hmac, json, os
+          from urllib.error import HTTPError, URLError
+          from urllib.parse import urlencode, urlsplit
+          from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+
+          key = os.environ.get('SANDBOX_KEY', '').strip()
+          secret = os.environ.get('SANDBOX_SECRET', '').strip()
+          if not key or not secret:
+              print('Flow Sandbox credential pair is missing.')
+              raise SystemExit(1)
+          BASE = 'https://sandbox.flow.cl/api/payment/'
+          client = build_opener(NoRedirect())
+
+          def flow(endpoint, fields, post=False):
+              data = dict(fields, apiKey=key)
+              canonical = ''.join(k + str(data[k]) for k in sorted(data))
+              data['s'] = hmac.new(secret.encode(), canonical.encode(), hashlib.sha256).hexdigest()
+              params = urlencode(data)
+              dest = BASE + endpoint
+              req = Request(dest if post else dest + '?' + params,
+                            data=params.encode() if post else None,
+                            headers={'Content-Type':'application/x-www-form-urlencoded','Accept':'application/json'})
+              try:
+                  with client.open(req, timeout=18) as response:
+                      value = json.loads(response.read(32768))
+                      return response.status, value if isinstance(value,dict) else {}
+              except HTTPError as e:
+                  return e.code, {}
+              except (URLError, TimeoutError, ValueError):
+                  return 'unavailable', {}
+
+          order = 'qa-dantagle-sandbox-' + os.environ['GITHUB_RUN_ID'] + '-' + os.environ['GITHUB_RUN_ATTEMPT']
+          code, payment = flow('create', {
+              'commerceOrder':order,
+              'subject':'QA sandbox sin cobro de dantagle.cl',
+              'currency':'CLP','amount':'1000','email':'qa-dantagle@example.com',
+              'urlConfirmation':'https://dantagle.cl/api/checkout/v1/confirmation',
+              'urlReturn':'https://dantagle.cl/api/checkout/v1/return',
+          }, True)
+          print(f'Sandbox order creation HTTP: {code}')
+          t = payment.get('token')
+          u = urlsplit(payment.get('url',''))
+          if code != 200 or not isinstance(t,str) or not t or u.scheme != 'https' or u.hostname != 'sandbox.flow.cl':
+              print('Sandbox order or expected test host could not be confirmed. No payment submitted.')
+              raise SystemExit(1)
+          code, status = flow('getStatus', {'token':t})
+          pending = code == 200 and status.get('commerceOrder') == order and str(status.get('status')) == '1'
+          print(f'Sandbox status query HTTP: {code}; matching unpaid test order: {"yes" if pending else "not confirmed"}')
+          print('No payment submitted. No production Flow calls. Merchant webhook and delivery not evaluated.')
+          if not pending:
+              raise SystemExit(1)
+          PY
