@@ -8,6 +8,10 @@
 2. Preparar dos versiones de cada caso sin nombres, direcciones ni teléfonos. **A:** mensaje habitual del cliente, redactado con esos datos a mano. **B:** el mismo caso usando [PreVisita Clima](https://dantagle.cl/previsita-aire-acondicionado/), incluyendo «No lo sé» donde corresponda. Usar el [cotizador](https://dantagle.cl/cotizaciones/) para generar el presupuesto en ambos grupos.
 3. Cuando haya participantes que hayan aceptado probarlo, alternar quién parte por A y quién por B; en lo posible, que una persona evalúe la propuesta sin saber qué formato recibió el técnico. No pedir que contacten un domicilio ni que envíen un presupuesto real. Si se prueba con casos reales más adelante, registrar solo números agregados, no guardar conversaciones.
 
+## Invitación reutilizable
+
+En [Pídele la ficha a tu próximo cliente](https://dantagle.cl/previsita-aire-acondicionado/#invitar), el instalador puede copiar el mensaje con el enlace público limpio. La invitación es la misma para cada persona; no contiene respuestas, identificadores ni datos de un presupuesto. La herramienta no la envía: para el piloto sigue usando solo casos ficticios con participantes que hayan aceptado.
+
 ## Cómo medir
 
 Por caso y versión, anotar cuántas preguntas extra hacen falta para decidir entre **cotización preliminar** y **pedir/coordinar visita**. Medir desde que el técnico lee el mensaje hasta esa decisión, no hasta cobrar. Si una ronda pregunta por recorrido y acceso, son dos preguntas; si vuelven a pedir un dato, se cuenta cada vez. No premiar que alguien cotice sin confirmar un dato importante.
