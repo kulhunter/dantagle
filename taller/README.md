@@ -1,0 +1,12 @@
+# Taller de regalos · Dantagle
+Six original conversion pages: /micomuna/, /juegodemesa/, /invitacion/, /14febrero/, /cuentopersonalizado/, /juegopersonalizado/. No external dependencies or API generation fees. Letter-size print output via browser Print/Save PDF. Preview is free and watermarked; an order verified by the Cloudflare Worker unlocks the clean pages. This is a client-rendered experience, not DRM. Software and templates are publicly inspectable. Prices are fixed in the Worker and shown in the client. 
+## Open source used and evaluated
+- https://github.com/vicentezaror/regiones-chile — MIT; copied the 346 names from comunas.json (blob eb83895fb44ce1b83ae37bcf143c739b8e17ead3); normalized Villarica spelling. License preserved in vendor/chile-comunas-LICENSE.txt.
+- https://github.com/manticorp/jubbly-card-creator — MIT; adapted physical sizing/bleed and print break handling from sass/app.scss. License preserved in vendor/jubbly-LICENSE.txt. All artwork and game rules are original; no examples or brand assets copied.
+- https://github.com/rainier-ps/Invitation-Template — MIT, evaluated. Digital invitation reference; did not copy layouts or assets.
+- https://github.com/agammann/picture-book — MIT, evaluated. Uses a general-purpose story layout editor; did not include external code/assets.
+- https://github.com/pdfme/pdfme — MIT, evaluated for later programmatic PDF exports. The current browser-print approach avoids dependencies.
+## Local editions
+The city board uses a verified six-commune preset (Macul, Ñuñoa, Santiago, Valparaíso, Viña del Mar, Concepción). All other communes have editable generic place categories, not automatically curated landmarks. Reference sources: Santiago Turismo, Barrio Lastarria, Chile es Tuyo (Valparaíso), Museo de Historia Natural de Valparaíso, Municipalidad de Viña del Mar / Visita Viña, Biobío es Tuyo, PLADECO Macul 2020–2026, Ñuñoa Patrimonial. 
+## Deployment
+All URLs use the main website initially. Do not create subdomains/DNS entries until Cloudflare account access is available. For subdomain campaigns, redirect each subdomain to its matching main URL preserving the query so local-storage recovery, Flow callbacks and API routing remain same-origin. Before real payments launch, deploy the updated Worker and D1 binding, validate the Flow sandbox, merchant identity and terms, privacy retention cron, and move commerce hosting to an appropriate host rather than relying on GitHub Pages for transactions.

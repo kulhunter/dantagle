@@ -2,6 +2,30 @@
 const APP = "https://dantagle.cl";
 const API = "/api/checkout/v1";
 const PRICE = 19900;
+const PRODUCTS={
+ mision:{title:"MISIÓN",amount:19900},
+ micomuna:{title:"MI COMUNA",amount:19900,fields:{comuna:45,edition:45,players:55,dedication:110},places:true},
+ juegodemesa:{title:"MI TABLERO",amount:14900,fields:{comuna:45,edition:45,players:55,dedication:110},places:true},
+ invitacion:{title:"LA INVITACIÓN",amount:9900,fields:{event:45,names:55,date:45,time:25,place:65,address:85,note:150,rsvp:85}},
+ "14febrero":{title:"NOSOTROS DOS",amount:9900,fields:{name:35,other:35,first:65,memory:85,inside:60,dream:85,note:140}},
+ cuentopersonalizado:{title:"EL PEQUEÑO GRAN VIAJE",amount:14900,fields:{name:35,companion:35,place:55,quality:30,from:50,note:160}},
+ juegopersonalizado:{title:"¿QUIÉN NOS CONOCE?",amount:9900,fields:{group:50,occasion:55,names:85,place:65,memory:85,inside:75,note:140}}
+};
+const productOf=v=>typeof v==="string"&&Object.hasOwn(PRODUCTS,v)?v:null;
+const productPath=p=>APP+"/"+(productOf(p)||"mision")+"/";
+function printableGift(v,p){
+ const spec=PRODUCTS[p];if(!v||typeof v!=="object"||v.version!==1)fail(400,"Personalización inválida.");
+ const gift={version:1,theme:["classic","midnight","modern"].includes(v.theme)?v.theme:"classic"};
+ for(const [k,max] of Object.entries(spec.fields)){
+  if(typeof v[k]!=="string"||v[k].length>max||(!v[k].trim()&&k!=="rsvp"))fail(400,"Completa los datos de tu producto.");
+  gift[k]=v[k].trim();
+ }
+ if(spec.places){
+  if(!Array.isArray(v.places)||v.places.length!==12||v.places.some(x=>typeof x!=="string"||!x.trim()||x.length>50)||new Set(v.places.map(x=>x.trim().toLocaleLowerCase())).size!==12)fail(400,"Ingresa 12 lugares distintos.");
+  gift.places=v.places.map(x=>x.trim());
+ }
+ return gift;
+}
 const encoder = new TextEncoder();
 const hex = value => Array.from(new Uint8Array(value), x => x.toString(16).padStart(2,"0")).join("");
 const token = () => hex(crypto.getRandomValues(new Uint8Array(32)));
@@ -91,27 +115,28 @@ const getFlow=(db,t)=>db.prepare("SELECT * FROM orders WHERE flow_token = ?").bi
 function publicOrder(row,env){
   if(!row)return {status:"not_found"};
   if(row.mode!==mode(env))return {status:"environment_mismatch"};
-  if(row.status==="paid")return row.expires_at>now()?{status:"paid",url:APP+"/mision/#regalo="+row.gift_id,expiresAt:row.expires_at,mode:row.mode}:{status:"expired"};
+  if(row.status==="paid")return row.expires_at>now()?{status:"paid",url:productPath(row.product)+"#regalo="+row.gift_id,expiresAt:row.expires_at,mode:row.mode}:{status:"expired"};
   return {status:row.status,mode:row.mode,...(row.status==="pending"&&row.checkout_url?{checkoutUrl:row.checkout_url}:{})};
 }
 async function createOrder(req,env){
   if(!enabled(env))fail(503,"La activación aún no está disponible.");
   const v=await readJSON(req);
   if(!tokenValid(v.receipt))fail(400,"Código de recuperación inválido.");
+  const product=v.product===undefined?"mision":productOf(v.product);if(!product)fail(400,"Producto desconocido.");const spec=PRODUCTS[product];
   const h=await hash(v.receipt);let existing=await getReceipt(env.DB,h);
   if(existing)return json(publicOrder(existing,env));
   await rate(req,env,"create",8);
   if(v.consent!==true)fail(400,"Debes autorizar el almacenamiento de tu misión.");
   const email=typeof v.email==="string"?v.email.trim():"";
   if(email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))fail(400,"Indica un correo válido.");
-  const gift=validateGift(v.gift);
+  const gift=product==="mision"?validateGift(v.gift):printableGift(v.gift,product);
   const id="MIS-"+crypto.randomUUID(), giftId=token(), created=now();
-  const inserted=await env.DB.prepare("INSERT OR IGNORE INTO orders(receipt_hash,commerce_order,gift_id,product,mode,amount,email,gift_json,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)").bind(h,id,giftId,"mision",mode(env),PRICE,email,JSON.stringify(gift),"creating",created,created).run();
+  const inserted=await env.DB.prepare("INSERT OR IGNORE INTO orders(receipt_hash,commerce_order,gift_id,product,mode,amount,email,gift_json,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)").bind(h,id,giftId,product,mode(env),spec.amount,email,JSON.stringify(gift),"creating",created,created).run();
   if(!inserted.meta?.changes)return json(publicOrder(await getReceipt(env.DB,h),env));
   // Only fixed, configured origins; never trust Host or browser-provided callback URLs.
   const origin=APP;
   try{
-    const f=await flow(env,"/payment/create",{commerceOrder:id,subject:"MISIÓN - Dan Tagle",currency:"CLP",amount:PRICE,email,urlConfirmation:origin+API+"/confirmation",urlReturn:origin+API+"/return",timeout:86400},"POST");
+    const f=await flow(env,"/payment/create",{commerceOrder:id,subject:spec.title+" - Dan Tagle",currency:"CLP",amount:spec.amount,email,urlConfirmation:origin+API+"/confirmation",urlReturn:origin+API+"/return",timeout:86400},"POST");
     const url=checkoutURL(f.url,f.token);
     if(f.flowOrder===undefined||f.flowOrder===null)throw Error("Missing Flow order");
     await env.DB.prepare("UPDATE orders SET status='pending', flow_token=?, flow_order=?, checkout_url=?,updated_at=? WHERE commerce_order=? AND status='creating'").bind(f.token,String(f.flowOrder),url,now(),id).run();
@@ -145,7 +170,7 @@ async function callback(req,env,isReturn){
   if(row&&row.mode===mode(env)){
     try{await synchronize(row,env);}catch{if(!isReturn)fail(503,"No se pudo verificar el pago.");}
   }else if(!isReturn)fail(404,"Orden no encontrada.");
-  return isReturn?new Response(null,{status:303,headers:{"Location":APP+"/mision/#pago","Cache-Control":"no-store","Referrer-Policy":"no-referrer"}}):json({ok:true});
+  return isReturn?new Response(null,{status:303,headers:{"Location":productPath(row?.product)+"#pago","Cache-Control":"no-store","Referrer-Policy":"no-referrer"}}):json({ok:true});
 }
 async function status(req,env){
   const v=await readJSON(req,1024);if(!tokenValid(v.receipt))fail(400,"Código inválido.");
@@ -163,15 +188,15 @@ async function status(req,env){
 async function gift(req,env){
   const v=await readJSON(req,1024);if(!tokenValid(v.giftId))fail(404,"Misión no encontrada.");
   await rate(req,env,"gift",50);
-  const row=await env.DB.prepare("SELECT gift_json,mode,expires_at FROM orders WHERE gift_id=? AND status='paid' AND expires_at>?").bind(v.giftId,now()).first();
+  const row=await env.DB.prepare("SELECT gift_json,mode,expires_at,product FROM orders WHERE gift_id=? AND status='paid' AND expires_at>?").bind(v.giftId,now()).first();
   if(!row||row.mode!==mode(env))fail(404,"Misión no encontrada o vencida.");
-  return json({gift:JSON.parse(row.gift_json),mode:row.mode});
+  return json({gift:JSON.parse(row.gift_json),mode:row.mode,product:row.product});
 }
 export default {
  async fetch(req,env){
   try{
     const u=new URL(req.url),path=u.pathname;
-    if(path===API+"/config"&&req.method==="GET")return json({enabled:enabled(env),mode:mode(env),amount:PRICE,currency:"CLP",expiresDays});
+    if(path===API+"/config"&&req.method==="GET"){const product=productOf(u.searchParams.get("product")||"mision");if(!product)fail(400,"Producto desconocido.");return json({enabled:enabled(env),mode:mode(env),amount:PRODUCTS[product].amount,currency:"CLP",expiresDays,product});}
     if(!path.startsWith(API+"/"))return json({error:"Not found"},404);
     if(req.method==="OPTIONS")return new Response(null,{status:204,headers:{...headers,"Access-Control-Allow-Methods":"GET, POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type","Access-Control-Max-Age":"600"}});
     if(req.method!=="POST")fail(405,"Método no admitido.");

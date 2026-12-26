@@ -18,9 +18,9 @@ globalThis.fetch=async (url,init)=>{
   assert.equal(p.s,expected);
   fetched.push(p);
   if(u.pathname.endsWith("/create")){
-    creates++;assert.equal(p.amount,"19900");assert.equal(p.currency,"CLP");assert.equal(p.urlConfirmation,API+"/confirmation");
+    creates++;assert.ok(["19900","9900","14900"].includes(p.amount));assert.equal(p.currency,"CLP");assert.equal(p.urlConfirmation,API+"/confirmation");
     const flowOrder=++flows,t="fake-token-"+flowOrder;
-    payments.set(t,{commerceOrder:p.commerceOrder,flowOrder,amount:19900,currency:"CLP",status:1});
+    payments.set(t,{commerceOrder:p.commerceOrder,flowOrder,amount:Number(p.amount),currency:"CLP",status:1});
     return Response.json({url:"https://sandbox.flow.cl/app/web/pay.php",token:t,flowOrder});
   }
   return Response.json(payments.get(p.token));
@@ -55,4 +55,18 @@ test("Flow payments: fixed amount, server-verified receipt, idempotent creation 
   payments.get("fake-token-2").status=3;assert.equal((await callback("/confirmation","fake-token-2")).status,200);
   assert.equal((await (await call("/status",{receipt:other})).json()).status,"rejected");
   assert.equal(await sign({b:2,a:1},env.FLOW_SECRET_KEY),createHmac("sha256",env.FLOW_SECRET_KEY).update("a1b2").digest("hex"));
+});
+
+test("printable product prices are server-side, and delivery follows the correct route",async()=>{
+ const r="c".repeat(64);
+ const config=await (await call("/config?product=invitacion",undefined)).json();assert.equal(config.amount,9900);assert.equal(config.product,"invitacion");
+ const draft={version:1,theme:"classic",event:"Mi cumpleaños",names:"Alex",date:"14 febrero",time:"19:00",place:"Jardín",address:"Santiago",note:"Te esperamos",rsvp:""};
+ const order=await (await call("/orders",{product:"invitacion",receipt:r,gift:draft,email:"example@example.com",consent:true,amount:1})).json();
+ assert.equal(order.status,"pending");const row=sql.prepare("SELECT * FROM orders WHERE product='invitacion'").get();assert.equal(row.amount,9900);
+ assert.equal((await call("/gift",{giftId:row.gift_id})).status,404);
+ payments.get(row.flow_token).status=2;
+ assert.equal((await callback("/confirmation",row.flow_token)).status,200);
+ const paid=await (await call("/status",{receipt:r})).json();assert.match(paid.url,/\/invitacion\/#regalo=/);
+ const gift=await (await call("/gift",{giftId:row.gift_id})).json();assert.equal(gift.product,"invitacion");assert.equal(gift.gift.names,"Alex");
+ const back=await callback("/return",row.flow_token);assert.equal(back.headers.get("location"),"https://dantagle.cl/invitacion/#pago");
 });
