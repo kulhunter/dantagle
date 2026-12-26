@@ -7,7 +7,7 @@
 <link rel="canonical" href="https://dantagle.cl/previsita-aire-acondicionado/">
 <meta property="og:type" content="website"><meta property="og:title" content="Ficha para pedir una cotización de aire acondicionado"><meta property="og:description" content="Reúne los datos que ya conoces, descarga la ficha o copia el mensaje para tu técnico. No necesitas fotos, cuenta ni dirección exacta."><meta property="og:url" content="https://dantagle.cl/previsita-aire-acondicionado/">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<link rel="stylesheet" href="./style.css?v=guidance1"><script defer src="./app.js?v=guidance1"></script>
+<link rel="stylesheet" href="./style.css?v=guidance1"><script defer src="./app.js?v=invite1"></script>
 </head>
 <body>
 <header class="mast shell"><a class="brand" href="/"><b>DT.</b> dantagle.cl</a><a href="/cotizaciones/">Soy instalador <span aria-hidden="true">↗</span></a></header>
@@ -51,6 +51,15 @@
  <p class="note">Esta ficha no calcula un precio ni certifica que la instalación sea viable. El técnico debe confirmar recorrido, acceso y condiciones en terreno cuando corresponda.</p>
 </section>
 </div>
+<section aria-labelledby="invite-title" class="card note" id="invitar">
+ <p class="tag">PARA INSTALADORES</p><h2 id="invite-title">Pídele la ficha a tu próximo cliente</h2>
+ <p class="hint">Este mensaje incluye solo el enlace público, nunca tus respuestas ni los datos de otra ficha. Tú eliges a quién enviarlo.</p>
+ <label for="invite">Mensaje listo para compartir</label>
+ <textarea id="invite" rows="4" readonly spellcheck="false">Hola, para preparar tu cotización de aire acondicionado, completa esta ficha con lo que ya sabes y envíame el resumen por este mismo chat. Si falta algo, marca «No lo sé».
+https://dantagle.cl/previsita-aire-acondicionado/</textarea>
+ <button type="button" id="copy-invite" hidden>Copiar invitación</button>
+ <p id="invite-status" class="hint status" role="status"></p>
+</section>
 <section class="faq"><h2>Antes de hablar con el instalador</h2>
 <p><a href="./instalacion-estandar/">Qué incluye una instalación estándar y qué puede cobrarse aparte</a></p>
 <details><summary>¿Tengo que medir la distancia?</summary><p>No. Si ya tienes una referencia aproximada, indícala; si no, marca «No lo sé». El recorrido definitivo se confirma con el técnico.</p></details>

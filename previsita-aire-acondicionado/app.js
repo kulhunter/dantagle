@@ -99,3 +99,19 @@ field('clear').addEventListener('click', () => {
   field('comuna').focus();
 });
 update();
+
+const invite = field('invite');
+const copyInvite = field('copy-invite');
+copyInvite.addEventListener('click', async () => {
+  const inviteStatus = field('invite-status');
+  try {
+    await navigator.clipboard.writeText(invite.value);
+    inviteStatus.textContent = 'Invitación copiada. Pégala en el chat que tú elijas.';
+  } catch {
+    invite.focus();
+    invite.select();
+    invite.setSelectionRange(0, invite.value.length);
+    inviteStatus.textContent = 'Copia el mensaje seleccionado y pégalo en el chat que tú elijas.';
+  }
+});
+copyInvite.hidden = false;
