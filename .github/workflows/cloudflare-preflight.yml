@@ -21,7 +21,7 @@ jobs:
         run: |
           set +x
           python3 - <<'PY'
-          import json, os, re
+          import fnmatch, json, os, re
           from urllib.error import HTTPError, URLError
           from urllib.request import HTTPRedirectHandler, Request, build_opener
 
@@ -70,8 +70,31 @@ jobs:
               print('Worker check stopped: configured account and target zone disagree.')
               raise SystemExit(1)
           else:
+              zone_id = (match or {}).get('id')
+              if valid_id(zone_id):
+                  status, routes = get('zones/' + zone_id + '/workers/routes')
+                  if isinstance(routes, list):
+                      path = domain + '/api/checkout/v1/config'
+                      matching = [entry for entry in routes if isinstance(entry, dict) and
+                                  fnmatch.fnmatchcase(path, str(entry.get('pattern','')).removeprefix('https://').removeprefix('http://'))]
+                      configured = any(entry.get('script') == 'dantagle-checkout' for entry in matching)
+                      print(f'Checkout route in exact zone: {"assigned to dantagle-checkout" if configured else "not assigned to dantagle-checkout"}')
+                  else:
+                      print(f'Checkout Worker route not readable: HTTP {status}')
+              worker_bindings = ('DB', 'FILES', 'BROWSER', 'WRITE_LIMIT', 'READ_LIMIT', 'CALLBACK_LIMIT',
+                                 'FLOW_API_KEY', 'FLOW_SECRET_KEY', 'DATA_ENCRYPTION_KEY', 'RATE_LIMIT_KEY')
               for worker in ('dantagle-checkout','dantagle-checkout-staging'):
                   status, settings = get('accounts/' + account + '/workers/scripts/' + worker + '/settings')
                   print(f'{worker} settings read: HTTP {status}; found: {"yes" if settings is not None else "not confirmed"}')
+                  if not isinstance(settings, dict) or not isinstance(settings.get('bindings'), list):
+                      continue
+                  bindings = {item.get('name'): item for item in settings['bindings'] if isinstance(item, dict)}
+                  missing = [name for name in worker_bindings if name not in bindings]
+                  print(f'{worker} expected bindings absent: {", ".join(missing) if missing else "none"}')
+                  mode = bindings.get('FLOW_MODE', {}).get('text')
+                  print(f'{worker} Flow mode: {mode if mode in ("sandbox", "production") else "unconfirmed"}')
+                  for flag in ('CHECKOUT_ENABLED', 'PRODUCTION_APPROVED'):
+                      value = bindings.get(flag, {}).get('text')
+                      print(f'{worker} {flag}: {value if value in ("true", "false") else "unconfirmed"}')
           print('Read-only: no deployments, DNS changes, secret values, or payment requests.')
           PY
