@@ -101,3 +101,20 @@ test("seven product renderers share exact editor assets and safe HTML",async()=>
  const s=await buildHTML("cuentopersonalizado",{version:1,theme:"modern",name:"Luna",companion:"Estrella",place:"Macul",quality:"valentía",from:"Mamá",note:"Te quiero"});
  assert.equal((s.match(/class="sheet story-sheet"/g)||[]).length,8);assert.ok(s.includes("data:image/webp;base64,"));
 });
+
+test("digital experiences: server price, validated payload, paid-only persistent share links",async()=>{
+ sql.prepare("DELETE FROM checkout_rate_v2").run();
+ for(const [p,g,amount] of [
+ ["aventura",{version:1,from:"Alex",to:"Sam",message:"Te quiero",photo:"",audio:"",color:0,otherColor:2,memories:["Encuentro","Viaje","Futuro"]},19900],
+ ["abrelo-cuando",{version:1,from:"Alex",to:"Sam",message:"Para ti",photo:"",audio:"",letters:Array.from({length:5},(_,i)=>({title:"momento "+i,message:"Carta "+i}))},9900]
+ ]){
+  const c=await session(),r=code();const cfg=await (await call("/config?product="+p)).json();assert.equal(cfg.amount,amount);assert.equal(cfg.delivery,"experience");
+  const bad=await call("/orders",{product:p,receipt:code(),gift:{...g,message:""},email:"test@example.com",consent:true},c);assert.equal(bad.status,400);
+  const o=await order(p,g,r,c);assert.equal(o.status,"pending");const row=sql.prepare("SELECT * FROM checkout_orders_v2 WHERE id=?").get(o.orderId);assert.equal(row.amount,amount);
+  assert.equal((await call("/gift",{giftId:code()})).status,404);
+  await confirmPaid(o);const paid=await status(p,c,o.orderId);assert.equal(paid.status,"paid");assert.match(paid.url,new RegExp("/"+p+"/#regalo="));
+  const id=shareId(paid);const first=await (await call("/gift",{giftId:id})).json();assert.deepEqual(first.gift,g);const second=await (await call("/gift",{giftId:id})).json();assert.deepEqual(second.gift,g);
+  assert.equal((await call("/download",{giftId:id})).status,404);
+  assert.equal((await call("/share",{orderId:o.orderId,action:"revoke"},c)).status,200);assert.equal((await call("/gift",{giftId:id})).status,404);
+ }
+});

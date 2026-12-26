@@ -3,7 +3,9 @@ import {makePDF} from "./pdf.mjs";
 const APP = "https://dantagle.cl";
 const API = "/api/checkout/v1";
 const PRODUCTS={
- mision:{title:"MISIÓN",amount:19900},
+ mision:{title:"MISIÓN",amount:19900,digital:true},
+ aventura:{title:"Nuestra aventura",amount:19900,digital:true},
+ "abrelo-cuando":{title:"Ábrelo cuando…",amount:9900,digital:true},
  micomuna:{title:"MI COMUNA",amount:19900,fields:{comuna:45,edition:45,players:55,dedication:110},places:true},
  juegodemesa:{title:"MI TABLERO",amount:14900,fields:{comuna:45,edition:45,players:55,dedication:110},places:true},
  invitacion:{title:"LA INVITACIÓN",amount:9900,fields:{event:45,names:55,date:45,time:25,place:65,address:85,note:150,rsvp:85}},
@@ -47,6 +49,27 @@ function validateGift(v){
   }
   if(typeof v.photo!=="string"||v.photo.length>700000||(v.photo&&!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(v.photo)))fail(400,"Fotografía inválida.");
   if(v.photo)validatePhoto(v.photo);gift.photo=v.photo;return gift;
+}
+function experienceGift(v,p){
+ if(!v||typeof v!=="object"||v.version!==1)fail(400,"Personalización inválida.");
+ const str=(x,max)=>{if(typeof x!=="string"||x.length>max||!x.trim())fail(400,"Completa todos los campos.");return clean(x)};
+ const gift={version:1,from:str(v.from,40),to:str(v.to,40),message:str(v.message,900)};
+ if(typeof v.photo!=="string"||v.photo.length>490000)fail(400,"Foto inválida.");if(v.photo)validatePhoto(v.photo);gift.photo=v.photo;
+ const audio=v.audio??"";if(typeof audio!=="string"||audio.length>181000)fail(400,"Audio inválido.");if(audio)validateAudio(audio);gift.audio=audio;
+ if(p==="aventura"){
+  if(!Number.isInteger(v.color)||v.color<0||v.color>4||!Number.isInteger(v.otherColor)||v.otherColor<0||v.otherColor>4||!Array.isArray(v.memories)||v.memories.length!==3)fail(400,"Aventura inválida.");
+  gift.color=v.color;gift.otherColor=v.otherColor;gift.memories=v.memories.map(x=>str(x,280));
+ }else{
+  if(!Array.isArray(v.letters)||v.letters.length!==5)fail(400,"Debes escribir cinco cartas.");
+  gift.letters=v.letters.map(x=>{if(!x||typeof x!=="object")fail(400,"Carta inválida.");return {title:str(x.title,65),message:str(x.message,900)}});
+ }
+ return gift;
+}
+function validateAudio(s){
+ const m=/^data:audio\/(mpeg|mp4|ogg|webm|wav);base64,([A-Za-z0-9+/]+={0,2})$/.exec(s);if(!m)fail(400,"Audio inválido.");
+ let b;try{b=atob(m[2])}catch{fail(400,"Audio inválido.")}
+ const ok=m[1]==="mpeg"?b.startsWith("ID3")||(b.charCodeAt(0)===255&&(b.charCodeAt(1)&224)===224):m[1]==="mp4"?b.slice(4,8)==="ftyp":m[1]==="ogg"?b.startsWith("OggS"):m[1]==="webm"?b.startsWith("\x1a\x45\xdf\xa3"):b.startsWith("RIFF")&&b.slice(8,12)==="WAVE";
+ if(!ok)fail(400,"Audio inválido.");
 }
 export async function sign(params,secret){
   const data=Object.keys(params).filter(k=>k!=="s").sort().map(k=>k+String(params[k])).join("");
@@ -163,7 +186,7 @@ async function createOrder(req,env){
  const prior=await pending(env.DB,s,p,mode(env));if(prior)return json(await ownerOrder(prior,env));
  if(v.consent!==true)fail(400,"Autoriza el almacenamiento para continuar.");
  const email=typeof v.email==="string"?v.email.trim():"";if(email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))fail(400,"Indica un correo válido.");
- const gift=p==="mision"?validateGift(v.gift):printableGift(v.gift,p);
+ const gift=p==="mision"?validateGift(v.gift):spec.digital?experienceGift(v.gift,p):printableGift(v.gift,p);
  const id="DAN-"+crypto.randomUUID(),g=token(),created=now();
  const ins=await env.DB.prepare("INSERT OR IGNORE INTO checkout_orders_v2(id,receipt_hash,receipt_enc,session_hash,gift_hash,gift_enc,payload_enc,product,mode,amount,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(id,h,await seal(env,id,"receipt",v.receipt),s,await hash(g),await seal(env,id,"gift",g),await seal(env,id,"payload",JSON.stringify(gift)),p,mode(env),spec.amount,"creating",created,created).run();
  if(!ins.meta?.changes){const row=await byReceipt(env.DB,h)||await pending(env.DB,s,p,mode(env));if(!row||row.session_hash!==s||row.product!==p||row.mode!==mode(env))fail(404,"Pedido no encontrado.");return json(await ownerOrder(row,env))}
@@ -236,9 +259,9 @@ async function giftRow(req,env){
  const row=await env.DB.prepare("SELECT * FROM checkout_orders_v2 WHERE gift_hash=? AND status='paid' AND expires_at>?").bind(h,now()).first();
  if(!row||row.mode!==mode(env)||!row.payload_enc)fail(404,"Regalo no encontrado o vencido.");return row;
 }
-async function gift(req,env){const row=await giftRow(req,env);return json({mode:row.mode,product:row.product,...(row.product==="mision"?{gift:JSON.parse(await unseal(env,row.id,"payload",row.payload_enc))}:{})})}
+async function gift(req,env){const row=await giftRow(req,env);return json({mode:row.mode,product:row.product,...(PRODUCTS[row.product]?.digital?{gift:JSON.parse(await unseal(env,row.id,"payload",row.payload_enc))}:{})})}
 async function download(req,env){
- const row=await giftRow(req,env);if(row.product==="mision")fail(404,"Archivo no encontrado.");
+ const row=await giftRow(req,env);if(PRODUCTS[row.product]?.digital)fail(404,"Archivo no encontrado.");
  const key="orders/"+row.id+".pdf";let file=await env.FILES.get(key);
  if(!file){
   const lock=await env.DB.prepare("UPDATE checkout_orders_v2 SET pdf_lock=? WHERE id=? AND pdf_lock<? AND status='paid' AND gift_hash=?").bind(now(),row.id,now()-120000,row.gift_hash).run();
@@ -257,7 +280,7 @@ export default {
   try{
    const u=new URL(req.url),path=u.pathname;
    if(u.origin!==APP)fail(404,"No encontrado.");
-   if(path===API+"/config"&&req.method==="GET"){const p=productOf(u.searchParams.get("product")||"mision");if(!p)fail(400,"Producto desconocido.");return json({enabled:enabled(env),mode:mode(env),amount:PRODUCTS[p].amount,currency:"CLP",expiresDays,product:p})}
+   if(path===API+"/config"&&req.method==="GET"){const p=productOf(u.searchParams.get("product")||"mision");if(!p)fail(400,"Producto desconocido.");return json({enabled:enabled(env),mode:mode(env),amount:PRODUCTS[p].amount,currency:"CLP",expiresDays,product:p,delivery:PRODUCTS[p].digital?"experience":"pdf"})}
    const routes={session:newSession,orders:createOrder,status,recover,share,gift,download};
    const name=path.startsWith(API+"/")?path.slice(API.length+1):"",cb=name==="confirmation"||name==="return";
    if(!cb&&!Object.hasOwn(routes,name))fail(404,"No encontrado.");

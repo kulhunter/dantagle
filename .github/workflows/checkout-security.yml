@@ -3,12 +3,18 @@ on:
   push:
     paths:
       - 'workers/dantagle-checkout/**'
+      - 'experiencias/**'
+      - 'aventura/**'
+      - 'abrelo-cuando/**'
       - 'taller/**'
       - 'mision/**'
       - '.github/workflows/checkout-security.yml'
   pull_request:
     paths:
       - 'workers/dantagle-checkout/**'
+      - 'experiencias/**'
+      - 'aventura/**'
+      - 'abrelo-cuando/**'
       - 'taller/**'
       - 'mision/**'
       - '.github/workflows/checkout-security.yml'
@@ -26,4 +32,4 @@ jobs:
         with:
           node-version: '24'
       - run: node --check taller/app.js && node --check mision/app.js && node --check workers/dantagle-checkout/index.mjs
-      - run: node --test workers/dantagle-checkout/test.mjs taller/test.mjs
+      - run: node --test workers/dantagle-checkout/test.mjs taller/test.mjs experiencias/game.test.mjs

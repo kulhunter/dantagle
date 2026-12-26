@@ -1,0 +1,22 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {levels,gameState,tick,ground} from "./game.js";
+test("three levels have reachable platforms, collectible memories and locked exits",()=>{
+ for(let i=0;i<levels.length;i++){
+  const l=levels[i],s=gameState(i);
+  assert.equal(l.stars.length,4);
+  for(let j=1;j<l.solids.length;j++){const [x,w]=l.solids[j-1];assert.ok(l.solids[j][0]-x-w<200)}
+  for(let j=0;j<4;j++){
+   const [x,y]=l.stars[j];const ledge=l.ledges.find(([px,py,w])=>x>=px&&x<=px+w&&Math.abs(y-(py-48))<4);assert.ok(ledge);
+   assert.ok(ground-ledge[1]<170);
+   s.x=x;s.y=ledge[1]-58;s.vy=0;s.grounded=true;tick(s,{});assert.ok(s.collected.has(j));
+  }
+  s.x=l.size-45;s.y=ground-58;assert.equal(tick(s,{}),true);
+  const locked=gameState(i);locked.x=l.size-45;assert.equal(tick(locked,{}),false);
+ }
+});
+test("jump, fall and persistent collected lights",()=>{
+ const s=gameState(0);tick(s,{jump:true});assert.ok(s.vy<0);assert.ok(s.y<ground-58);
+ for(let i=0;i<70;i++)tick(s,{});assert.equal(s.grounded,true);
+ s.collected.add(1);s.x=610;s.y=609;tick(s,{});s.y=640;tick(s,{});assert.ok(s.x<550);assert.ok(s.collected.has(1));
+});
