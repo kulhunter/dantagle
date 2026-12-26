@@ -2,3 +2,5 @@
 @media(max-width:700px){.fields,.milestone{grid-template-columns:repeat(2,minmax(0,1fr))}.fields label:first-child,.milestone label:first-of-type{grid-column:1/-1}.totals span{font-size:.72rem}}
 @media(max-width:340px){.fields{grid-template-columns:1fr}}
 @media print{header,.intro,.guide,footer,button,#reminder,.privacy,.status{display:none!important}body,.panel{background:white;border:none}.wrap{width:100%}.panel{padding:0}.milestone{break-inside:avoid}.totals div{border:1px solid var(--line)}input{border:0;padding:0}}
+.backup{margin-top:.5rem}.backup p{max-width:46rem;font-size:.9rem}.backup-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.75rem}
+@media print{.backup{display:none!important}}

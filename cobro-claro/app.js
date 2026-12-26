@@ -1,7 +1,8 @@
+import { maxAmount as max, maxBackupBytes, readBackup, writeBackup } from './backup.mjs';
+
 const $ = id => document.getElementById(id);
 const key = 'dantagle.cobro-claro.v1';
 const money = new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 });
-const max = 999999999999;
 const dateToday = () => {
   const d = new Date();
   return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
@@ -22,7 +23,7 @@ try {
 } catch { /* storage may be unavailable */ }
 const persist = () => {
   try { localStorage.setItem(key, JSON.stringify(plan)); }
-  catch { $('status').textContent = 'El navegador no permitió guardar. Descarga un CSV para conservar la copia.'; }
+  catch { $('status').textContent = 'El navegador no permitió guardar. Descarga un respaldo JSON para recuperar este plan.'; }
 };
 function badge(r, el) {
   const rest = r.amount - r.paid;
@@ -118,8 +119,11 @@ function saveCsv() {
   const list = [['Proyecto','Cliente','Total proyecto CLP','Concepto','Monto de cuota CLP','Abonado CLP','Pendiente CLP','Vencimiento (AAAA-MM-DD)']];
   for(const r of plan.rows)list.push([plan.project,plan.client,plan.total,r.name,r.amount,r.paid,r.amount-r.paid,r.due]);
   const csv = '\ufeff'+list.map(entry=>entry.map(escape).join(';')).join('\r\n')+'\r\n';
-  const url = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-  const a = document.createElement('a'); a.href = url; a.download = 'cobro-claro.csv';
+  download(csv, 'text/csv;charset=utf-8', 'cobro-claro.csv');
+}
+function download(content, type, filename) {
+  const url = URL.createObjectURL(new Blob([content], {type}));
+  const a = document.createElement('a'); a.href = url; a.download = filename;
   document.body.append(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
@@ -147,6 +151,38 @@ $('example').addEventListener('click',()=>{
 $('reset').addEventListener('click',()=>{
   if (hasData() && !confirm('¿Borrar el plan guardado en este navegador?')) return;
   replace(blank(),'Plan borrado.');
+});
+$('backup-export').addEventListener('click', () => {
+  try {
+    download(writeBackup(plan), 'application/json', 'cobro-claro-respaldo.json');
+    $('backup-status').textContent = 'Respaldo JSON preparado. Guárdalo en un lugar privado.';
+  } catch { $('backup-status').textContent = 'No pudimos crear el respaldo. Revisa los campos del plan.'; }
+});
+$('backup-import').addEventListener('click', () => $('backup-file').click());
+$('backup-file').addEventListener('change', async event => {
+  const file = event.target.files?.[0];
+  event.target.value = '';
+  if (!file) return;
+  const status = $('backup-status');
+  if (file.size > maxBackupBytes) {
+    status.textContent = 'El respaldo es demasiado grande. No se cambió tu plan.';
+    return;
+  }
+  let next;
+  try { next = readBackup(await file.text()); }
+  catch { status.textContent = 'Este archivo no es un respaldo JSON válido de Cobro Claro. No se cambió tu plan.'; return; }
+  if (!confirm('¿Reemplazar el plan actual por este respaldo? No se combinarán los datos. Puedes cancelar para guardar primero una copia del plan actual.')) {
+    status.textContent = 'Restauración cancelada. No se cambió tu plan.';
+    return;
+  }
+  try { localStorage.setItem(key, JSON.stringify(next)); }
+  catch { status.textContent = 'El navegador no permitió guardar. No se cambió tu plan.'; return; }
+  plan = next;
+  $('reminder').hidden = true;
+  $('draft').value = '';
+  $('status').textContent = '';
+  render();
+  status.textContent = 'Respaldo restaurado. Ya puedes editar tu plan.';
 });
 $('csv').addEventListener('click',saveCsv);
 $('print').addEventListener('click',()=>window.print());
