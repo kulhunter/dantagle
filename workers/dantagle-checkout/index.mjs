@@ -1,6 +1,18 @@
 import {makePDF} from "./pdf.mjs";
 // Dan Tagle checkout — Flow REST integration. Never expose credentials to clients.
-const APP = "https://dantagle.cl";
+const DEFAULT_APP_ORIGIN = "https://dantagle.cl";
+// Only an explicitly configured, canonical HTTPS origin is trusted. Neither
+// the Request URL nor forwarding headers can select callback/share targets.
+function appOrigin(env){
+ const value=env.APP_ORIGIN;
+ if(value===undefined)return DEFAULT_APP_ORIGIN;
+ try{
+  const u=new URL(value);
+  if(u.protocol!=="https:"||u.origin!==value||u.port||!u.hostname.includes("."))return null;
+  // An alternate origin may never run the production Flow environment.
+  return value===DEFAULT_APP_ORIGIN||env.FLOW_MODE==="sandbox"?value:null;
+ }catch{return null}
+}
 const API = "/api/checkout/v1";
 const PRODUCTS={
  mision:{title:"MISIÓN",amount:19900,digital:true},
@@ -14,7 +26,7 @@ const PRODUCTS={
  juegopersonalizado:{title:"¿QUIÉN NOS CONOCE?",amount:9900,fields:{group:50,occasion:55,names:85,place:65,memory:85,inside:75,note:140}}
 };
 const productOf=v=>typeof v==="string"&&Object.hasOwn(PRODUCTS,v)?v:null;
-const productPath=p=>APP+"/"+(productOf(p)||"mision")+"/";
+const productPath=(p,env)=>appOrigin(env)+"/"+(productOf(p)||"mision")+"/";
 function printableGift(v,p){
  const spec=PRODUCTS[p];if(!v||typeof v!=="object"||v.version!==1)fail(400,"Personalización inválida.");
  const gift={version:1,theme:["classic","midnight","modern"].includes(v.theme)?v.theme:"classic"};
@@ -172,7 +184,7 @@ async function ownerOrder(row,env){
  const out={status:row.status,orderId:row.id,product:row.product,mode:row.mode};
  if(row.status==="paid"&&row.expires_at<=now())return {...out,status:"expired"};
  if(row.receipt_enc)out.recoveryCode=await unseal(env,row.id,"receipt",row.receipt_enc);
- if(row.status==="paid")return {...out,expiresAt:row.expires_at,url:row.gift_enc?productPath(row.product)+"#regalo="+await unseal(env,row.id,"gift",row.gift_enc):null};
+ if(row.status==="paid")return {...out,expiresAt:row.expires_at,url:row.gift_enc?productPath(row.product,env)+"#regalo="+await unseal(env,row.id,"gift",row.gift_enc):null};
  if(row.status==="pending"&&row.flow_enc)out.checkoutUrl=JSON.parse(await unseal(env,row.id,"flow",row.flow_enc)).url;
  return out;
 }
@@ -191,7 +203,7 @@ async function createOrder(req,env){
  const ins=await env.DB.prepare("INSERT OR IGNORE INTO checkout_orders_v2(id,receipt_hash,receipt_enc,session_hash,gift_hash,gift_enc,payload_enc,product,mode,amount,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(id,h,await seal(env,id,"receipt",v.receipt),s,await hash(g),await seal(env,id,"gift",g),await seal(env,id,"payload",JSON.stringify(gift)),p,mode(env),spec.amount,"creating",created,created).run();
  if(!ins.meta?.changes){const row=await byReceipt(env.DB,h)||await pending(env.DB,s,p,mode(env));if(!row||row.session_hash!==s||row.product!==p||row.mode!==mode(env))fail(404,"Pedido no encontrado.");return json(await ownerOrder(row,env))}
  try{
-  const f=await flow(env,"/payment/create",{commerceOrder:id,subject:spec.title+" - Dan Tagle",currency:"CLP",amount:spec.amount,email,urlConfirmation:APP+API+"/confirmation",urlReturn:APP+API+"/return",timeout:86400},"POST");
+  const f=await flow(env,"/payment/create",{commerceOrder:id,subject:spec.title+" - Dan Tagle",currency:"CLP",amount:spec.amount,email,urlConfirmation:appOrigin(env)+API+"/confirmation",urlReturn:appOrigin(env)+API+"/return",timeout:86400},"POST");
   const url=checkoutURL(f.url,f.token);if(f.flowOrder===undefined||f.flowOrder===null)throw Error("Missing order");
   await env.DB.prepare("UPDATE checkout_orders_v2 SET status='pending',flow_hash=?,flow_enc=?,flow_order=?,updated_at=? WHERE id=? AND status='creating'").bind(await hash(f.token),await seal(env,id,"flow",JSON.stringify({token:f.token,url})),String(f.flowOrder),now(),id).run();
  }catch{await env.DB.prepare("UPDATE checkout_orders_v2 SET status='create_uncertain',updated_at=? WHERE id=? AND status='creating'").bind(now(),id).run()}
@@ -218,7 +230,7 @@ async function callback(req,env,isReturn){
  const row=await env.DB.prepare("SELECT * FROM checkout_orders_v2 WHERE flow_hash=?").bind(await hash(t)).first();
  if(row&&row.mode===mode(env)){try{await synchronize(row,env,!isReturn)}catch(e){if(!isReturn)throw e}}
  else if(!isReturn)fail(404,"Orden no encontrada.");
- return isReturn?new Response(null,{status:303,headers:{...headers,Location:productPath(row?.product)+"#pago"}}):json({ok:true});
+ return isReturn?new Response(null,{status:303,headers:{...headers,Location:productPath(row?.product,env)+"#pago"}}):json({ok:true});
 }
 async function status(req,env){
  const v=await readJSON(req,1024),p=productOf(v.product||"mision");if(!p)fail(400,"Producto desconocido.");
@@ -278,14 +290,14 @@ async function download(req,env){
 export default {
  async fetch(req,env){
   try{
-   const u=new URL(req.url),path=u.pathname;
-   if(u.origin!==APP)fail(404,"No encontrado.");
+   const u=new URL(req.url),path=u.pathname,origin=appOrigin(env);
+   if(!origin||u.origin!==origin)fail(404,"No encontrado.");
    if(path===API+"/config"&&req.method==="GET"){const p=productOf(u.searchParams.get("product")||"mision");if(!p)fail(400,"Producto desconocido.");return json({enabled:enabled(env),mode:mode(env),amount:PRODUCTS[p].amount,currency:"CLP",expiresDays,product:p,delivery:PRODUCTS[p].digital?"experience":"pdf"})}
    const routes={session:newSession,orders:createOrder,status,recover,share,gift,download};
    const name=path.startsWith(API+"/")?path.slice(API.length+1):"",cb=name==="confirmation"||name==="return";
    if(!cb&&!Object.hasOwn(routes,name))fail(404,"No encontrado.");
    if(req.method!=="POST")fail(405,"Método no admitido.");
-   if(!cb&&req.headers.get("Origin")!==APP)fail(403,"Origen no autorizado.");
+   if(!cb&&req.headers.get("Origin")!==origin)fail(403,"Origen no autorizado.");
    if(!ready(env))fail(503,"La activación aún no está disponible.");
    await edgeRate(req,env,cb?"CALLBACK_LIMIT":["session","orders","recover","share","download"].includes(name)?"WRITE_LIMIT":"READ_LIMIT",name);
    await init(env.DB);

@@ -1,0 +1,57 @@
+# Copy to a private local wrangler.staging.toml in this directory. Never use
+# this file to replace wrangler.toml or put Flow secrets in TOML.
+name = "dantagle-checkout-staging"
+main = "index.mjs"
+compatibility_date = "2026-12-25"
+keep_vars = false
+workers_dev = false
+preview_urls = false
+
+# Uncomment ONLY for the dedicated staging hostname; never dantagle.cl.
+# routes = [{ pattern = "checkout-staging.dantagle.example", custom_domain = true }]
+
+[vars]
+APP_ORIGIN = "https://checkout-staging.dantagle.example"
+FLOW_MODE = "sandbox"
+CHECKOUT_ENABLED = "false"
+PRODUCTION_APPROVED = "false"
+
+[assets]
+directory = ".staging-assets"
+run_worker_first = ["/api/checkout/*"]
+
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "dantagle-orders-v2-staging"
+# database_id = "INSERT_STAGING_D1_ID"
+
+# [[r2_buckets]]
+# binding = "FILES"
+# bucket_name = "dantagle-files-v2-staging"
+
+[browser]
+binding = "BROWSER"
+
+[[ratelimits]]
+name = "WRITE_LIMIT"
+namespace_id = "26012511"
+[ratelimits.simple]
+limit = 15
+period = 60
+
+[[ratelimits]]
+name = "READ_LIMIT"
+namespace_id = "26012512"
+[ratelimits.simple]
+limit = 60
+period = 60
+
+[[ratelimits]]
+name = "CALLBACK_LIMIT"
+namespace_id = "26012513"
+[ratelimits.simple]
+limit = 120
+period = 60
+
+[triggers]
+crons = ["17 5 * * *"]
