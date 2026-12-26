@@ -4,3 +4,4 @@
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 .audio-note{display:grid;gap:6px;justify-items:center;margin:16px 0;font-size:12px}.audio-note audio{max-width:100%;width:310px;height:44px}.letters-cover .audio-note label{color:#ffe2ca}
+.overlay{overflow:auto}.overlay-card{max-height:100%;overflow:auto}

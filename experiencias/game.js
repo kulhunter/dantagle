@@ -4,7 +4,7 @@ import {palettes,esc} from "./model.js";
 export const W=960,H=600,ground=490;
 export const levels=[
  {name:"El valle de los comienzos",sub:"Todo empezó con un encuentro",bg:"/mision/assets/valley.webp",tint:"#8bceac",size:2550,solids:[[0,550],[675,535],[1335,480],[1950,600]],ledges:[[290,382,155],[850,374,135],[1505,375,140],[2180,382,160]],stars:[[350,335],[915,327],[1570,328],[2280,335]],hazards:[1025,1700]},
- {name:"El jardín de los recuerdos",sub:"Cada paso guarda una historia",bg:"/mision/assets/valley.webp",tint:"#dfa9cb",size:2850,solids:[[0,600],[740,530],[1410,540],[2110,740]],ledges:[[350,378,130],[910,368,190],[1640,375,180],[2330,360,200]],stars:[[415,330],[980,320],[1730,327],[2430,312]],hazards:[490,1180,1820,2630]},
+ {name:"El jardín de los recuerdos",sub:"Cada paso guarda una historia",bg:"/mision/assets/valley.webp",tint:"#dfa9cb",size:2850,solids:[[0,600],[740,530],[1410,540],[2110,740]],ledges:[[350,378,130],[910,368,190],[1640,375,180],[2330,360,200]],stars:[[415,330],[980,320],[1730,327],[2430,312]],hazards:[490,1140,2630]},
  {name:"El observatorio de los sueños",sub:"Un futuro por descubrir",bg:"/mision/assets/observatory.webp",tint:"#a9b9ff",size:3000,solids:[[0,580],[735,540],[1425,575],[2160,840]],ledges:[[340,365,160],[925,368,155],[1600,358,190],[2400,350,180]],stars:[[420,317],[1002,320],[1695,310],[2490,302]],hazards:[470,1120,1860,2720]}
 ];
 export function gameState(level=0){return {level,x:80,y:ground-58,vy:0,grounded:true,face:1,collected:new Set(),checkpoint:80,frame:0,finished:false,notice:"",noticeTime:0}}
