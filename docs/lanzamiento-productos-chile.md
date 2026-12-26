@@ -30,3 +30,9 @@ Verificar rutas/HTTP, pruebas de navegador y estado de checkout por separado. Pa
 - `/juego-imprimible/kit-detectives/`: primera edición de muestra totalmente gratuita. Ocho pistas, cartas y diplomas en Carta, más guía privada de montaje. No es una compra ni un formato genérico vacío.
 - Nuestra aventura y Ábrelo cuando avisan el estado de publicación antes de mostrar precio; se puede exportar/importar un borrador en el dispositivo. El archivo contiene material personal: no es un enlace alojado ni una compra.
 - Verificación de páginas y checkout de solo lectura: `node scripts/smoke-public.mjs`. Para exigir un checkout real: `node scripts/smoke-public.mjs --require-checkout`. Que el primer comando pase no significa que la API de pago esté vendiendo.
+
+### Verificación posterior a la publicación — 26 de diciembre, 01:40 de Santiago
+
+Las nueve páginas del lanzamiento y el sitemap devolvieron HTTP 200, con las canónicas esperadas. Las dos páginas de regalos ya incluyen título visible y preguntas frecuentes en el HTML inicial. El verificador también detecta un `noindex` accidental en estas landings, URLs con parámetros o fragmentos en el sitemap y rutas de API en el sitemap. No imprime los valores que detecta. Esto verifica la publicación y algunas señales de indexabilidad, no la indexación en un buscador.
+
+Las dos configuraciones de checkout siguieron devolviendo HTTP 404; la prueba en modo estricto salió con código 2. El [host Sandbox documentado por Flow](https://developers.flow.cl/docs/quick-start) volvió a devolver una redirección HTTP 302 en una lectura sin credenciales; no se siguió la redirección ni se generó una orden en esta verificación. No hay venta, tráfico ni ingresos verificados.
