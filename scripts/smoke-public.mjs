@@ -3,6 +3,7 @@ import { pathToFileURL } from 'node:url';
 
 const canonicalOrigin='https://dantagle.cl';
 export const publicRoutes=Object.freeze(['/herramientas/','/cotizaciones/','/juego-imprimible/','/cobro-claro/','/album-fotos-qr-eventos/','/previsita-aire-acondicionado/','/juego-imprimible/kit-detectives/','/aventura/','/abrelo-cuando/']);
+export const publicDownloads=Object.freeze(['acertijos','imagenes','guia'].map(kind=>'/juego-imprimible/kit-detectives/detectives-'+kind+'.pdf'));
 const products=['aventura','abrelo-cuando'];
 
 export function originOnly(value, allowLoopbackHttp = false) {
@@ -42,11 +43,15 @@ export async function smoke({ site=canonicalOrigin, checkout=site, allowLoopback
     try {
       const u=new URL(value);
       return u.origin!==canonicalOrigin||!!(u.username||u.password||u.search||u.hash)||
-        /^\/api(?:\/|$)/i.test(u.pathname);
+        /^\/api(?:\/|$)/i.test(u.pathname)||publicDownloads.includes(u.pathname);
     } catch { return true }
   }).length;
   const sitemapOK=sitemap.status===200&&/^(?:application|text)\/xml\b/i.test(sitemap.type)&&missing.length===0&&unsafeCount===0;
-  const siteReady=pageChecks.every(c=>c.ok)&&sitemapOK;
+  const downloadChecks=await Promise.all(publicDownloads.map(async route=>{
+    const r=await probe(site,route);
+    return {route,status:r.status,ok:r.status===200&&/^application\/pdf\b/i.test(r.type)&&r.body.startsWith('%PDF-')};
+  }));
+  const siteReady=pageChecks.every(c=>c.ok)&&sitemapOK&&downloadChecks.every(c=>c.ok);
   const checkoutChecks=await Promise.all(products.map(async product=>{
     const path='/api/checkout/v1/config?product='+product;
     const r=await probe(checkout,path);
@@ -63,7 +68,7 @@ export async function smoke({ site=canonicalOrigin, checkout=site, allowLoopback
     if(expectedMode!=='either'&&config.mode!==expectedMode){result.reason='checkout is in the wrong mode';return result;}
     result.ready=true;result.reason='config available (no payment or order tested)';return result;
   }));
-  return {siteReady,pageChecks,sitemap:{status:sitemap.status,ok:sitemapOK,missing,unsafeCount},checkoutReady:checkoutChecks.every(c=>c.ready),checkoutChecks};
+  return {siteReady,pageChecks,downloadChecks,sitemap:{status:sitemap.status,ok:sitemapOK,missing,unsafeCount},checkoutReady:checkoutChecks.every(c=>c.ready),checkoutChecks};
 }
 
 export function exitStatus(result,requireCheckout){
@@ -76,6 +81,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
     const result=await smoke({site:v.site,checkout:v.checkout,allowLoopbackHttp:v['allow-loopback-http'],expectedMode:v['checkout-mode'],timeout:v.timeout?Number(v.timeout):undefined});
     if(v.json)process.stdout.write(JSON.stringify(result,null,2)+'\n');
     else{
+      for(const c of result.downloadChecks)console.log(c.ok?'PASS':'FAIL',c.status??'--',c.route);
       for(const c of result.pageChecks)console.log(c.ok?'PASS':'FAIL',c.status??'--',c.route,c.noindex?'noindex':!c.staticContent?'missing static content':'');
       console.log(result.sitemap.ok?'PASS':'FAIL',result.sitemap.status??'--','/sitemap.xml',result.sitemap.missing.join(' '),result.sitemap.unsafeCount?('unexpected URLs: '+result.sitemap.unsafeCount):'');
       for(const c of result.checkoutChecks) console.log(c.ready?'READY':'NOT READY',c.status??'--',c.product,c.mode??'',c.reason);
