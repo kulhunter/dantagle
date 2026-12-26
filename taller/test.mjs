@@ -4,7 +4,7 @@ import vm from "node:vm";
 import fs from "node:fs";
 const context=vm.createContext({window:{}});
 for(const file of ["vendor/chile-comunas.js","catalog.js","print.js"]){vm.runInContext(fs.readFileSync(new URL(file,import.meta.url),"utf8"),context)}
-const {TALLER,PrintStudio,CHILE_COMUNAS}=context.window;
+const {TALLER,CHILE_COMUNAS}=context.window;const {PrintStudio}=context;
 test("catalog contains six distinct products and all 346 commune options",()=>{
  assert.equal(CHILE_COMUNAS.length,346);assert.equal(new Set(CHILE_COMUNAS).size,346);assert.equal(Object.keys(TALLER).length,6);
 });

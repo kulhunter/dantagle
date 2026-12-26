@@ -30,7 +30,7 @@ function sanitize(value) {
   next.step = Math.max(0,Math.min(4, Math.floor(Number(value.step)||0)));
   return next;
 }
-const stored = () => { try { return sanitize(JSON.parse(localStorage.getItem(STORAGE)||"null")); } catch { return blank(); } };
+const stored = () => { try {const previous=localStorage.getItem(STORAGE);if(previous&&!sessionStorage.getItem(STORAGE))sessionStorage.setItem(STORAGE,previous);localStorage.removeItem(STORAGE);return sanitize(JSON.parse(sessionStorage.getItem(STORAGE)||"null"));} catch { return blank(); } };
 let draft = stored(), step = draft.step, currentView="landing", gameData=null, gameMode="demo", stage="intro", collected=0, constellation=0, gameAnswers=[], starOrder=[], foundLights=[], timers=[], toastTimer;
 const labels = ["Los protagonistas","El universo","El recuerdo","La pista secreta","La sorpresa"];
 const themeNames = {valley:"El valle encantado",night:"Bajo las estrellas",dawn:"El horizonte dorado"};
@@ -44,7 +44,7 @@ const track = (event,extra={}) => {
 const hasDraft = () => Boolean(draft.to || draft.from || draft.place || draft.memory || draft.question || draft.letter);
 function save() {
   draft.step=step;
-  try { localStorage.setItem(STORAGE, JSON.stringify(draft)); $("#save-status").textContent="Guardado en este dispositivo"; }
+  try { sessionStorage.setItem(STORAGE, JSON.stringify(draft)); $("#save-status").textContent="Guardado en esta pestaña"; }
   catch { $("#save-status").textContent="No se pudo guardar; conserva esta pestaña"; }
   $("#resume").hidden = !hasDraft();
 }
@@ -257,10 +257,8 @@ function renderGame(){
 }
 function moveTo(stageName){stage=stageName;renderGame();const h=$("#game-title");if(h){h.setAttribute("tabindex","-1");h.focus({preventScroll:true})}}
 const API="/api/checkout/v1";
-const RECEIPT_KEY="dantagle.mision.receipt.v1";
-let paymentGeneration=0;
-function getReceipt(){try{return localStorage.getItem(RECEIPT_KEY)||""}catch{return ""}}
-function setReceipt(r){try{localStorage.setItem(RECEIPT_KEY,r);return localStorage.getItem(RECEIPT_KEY)===r}catch{return false}}
+let paymentGeneration=0,currentOrder="",legacyCode="";
+try{legacyCode=localStorage.getItem("dantagle.mision.receipt.v1")||"";localStorage.removeItem("dantagle.mision.receipt.v1")}catch{}
 function newReceipt(){return Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,"0")).join("")}
 const validReceipt=r=>/^[a-f0-9]{64}$/.test(r);
 async function requestPayment(path,data){
@@ -290,17 +288,14 @@ async function loadCheckout(d){
   let config;try{config=await requestPayment("/config")}catch{}
   if(currentView!=="activation"||!container.isConnected)return;
   if(!config?.enabled){
-    container.innerHTML='<div class="honest"><strong>La activación de pago aún no está disponible.</strong><br>No se ha realizado ningún cobro. Puedes guardar el borrador y seguir jugando gratis.</div>'+(validReceipt(getReceipt())?'<button class="secondary" id="recover-existing">Consultar un pedido anterior</button>':"");
+    container.innerHTML='<div class="honest"><strong>La activación de pago aún no está disponible.</strong><br>No se ha realizado ningún cobro. Puedes guardar el borrador y seguir jugando gratis.</div>'+(true?'<button class="secondary" id="recover-existing">Consultar un pedido anterior</button>':"");
     $("#recover-existing")?.addEventListener("click",()=>showPayment());
     return;
   }
   let previous;
-  const existing=getReceipt();
-  if(validReceipt(existing)){
-    try{previous=await requestPayment("/status",{receipt:existing})}catch{
-      container.innerHTML='<div class="honest">No pudimos comprobar el estado de tu pedido anterior. Para evitar un cobro duplicado, revísalo antes de continuar.</div><button class="secondary" id="recover-existing">Consultar mi pedido</button>';
-      $("#recover-existing").onclick=()=>showPayment();return;
-    }
+  try{previous=await requestPayment("/status",{product:"mision"})}catch{
+    container.innerHTML='<div class="honest">No pudimos comprobar tu pedido. Revísalo antes de continuar.</div><button class="secondary" id="recover-existing">Consultar mi pedido</button>';
+    $("#recover-existing").onclick=()=>showPayment();return;
   }
   if(currentView!=="activation"||!container.isConnected)return;
   if(previous&&["pending","creating","create_uncertain","environment_mismatch"].includes(previous.status)){
@@ -313,11 +308,11 @@ async function loadCheckout(d){
     e.preventDefault();const btn=$("#pay-button"),feedback=$("#checkout-error");if(btn.disabled)return;
     if(previous?.status==="paid"&&!confirm("Se creará una nueva compra. ¿Guardaste el enlace o código de recuperación de tu misión anterior?"))return;
     const receipt=newReceipt();
-    if(!setReceipt(receipt)){feedback.textContent="Tu navegador no permite guardar el código de recuperación. Habilita el almacenamiento para continuar.";return;}
+
     btn.disabled=true;btn.textContent="Preparando el pago…";feedback.textContent="";
     try{
-      const order=await requestPayment("/orders",{receipt,email:$("#buyer-email").value,consent:$("#checkout-consent").checked,gift:d});
-      track("mision_checkout_started",{mode:config.mode});
+      await requestPayment("/session",{});const order=await requestPayment("/orders",{receipt,email:$("#buyer-email").value,consent:$("#checkout-consent").checked,gift:d});
+      currentOrder=order.orderId||"";track("mision_checkout_started",{mode:config.mode});
       if(order.status==="pending"&&order.checkoutUrl){navigateCheckout(order.checkoutUrl);return}
       showPayment();
     }catch(err){feedback.textContent="No se pudo iniciar el pago. Revisa tu pedido para evitar crear otro por error.";btn.textContent="Consultar estado del pedido";btn.type="button";btn.onclick=()=>showPayment();btn.disabled=false;}
@@ -332,26 +327,29 @@ function recoveryMarkup(receipt){
 function bindCopy(id,value){
   $(id)?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(value);toast("Copiado")}catch{const input=$(id)?.previousElementSibling;if(input?.select){input.select();toast("Selecciona y copia el texto")}}});
 }
-function showPayment(receipt=getReceipt()){
-  show("payment");setHash("#pago");const gen=++paymentGeneration;
-  if(!validReceipt(receipt)){
-    paymentPanel("Recupera tu misión",'<p>Usa el código de recuperación de tu pedido para consultar el estado y obtener su enlace.</p><form id="recovery-form"><div class="field"><label for="recovery-input">Código de recuperación</label><input id="recovery-input" required autocomplete="off" maxlength="64" pattern="[a-f0-9]{64}" placeholder="Pega el código"></div><button type="submit" class="primary">Consultar pedido →</button></form>','<a class="secondary" href="./">Volver a MISIÓN</a>');
-    $("#recovery-form").onsubmit=e=>{e.preventDefault();const code=$("#recovery-input").value.trim();if(validReceipt(code)){setReceipt(code);showPayment(code)}};return;
-  }
+function recoveryForm(){
+ paymentPanel("Recupera tu misión",'<p>Usa tu código de recuperación privado para consultar el pedido.</p><form id="recovery-form"><div class="field"><label for="recovery-input">Código de recuperación</label><input id="recovery-input" required autocomplete="off" maxlength="64" pattern="[a-f0-9]{64}" placeholder="Pega el código"></div><button type="submit" class="primary">Consultar pedido →</button><p id="recovery-error" role="status"></p></form>','<a class="secondary" href="./">Volver a MISIÓN</a>');
+ if(validReceipt(legacyCode))$("#recovery-input").value=legacyCode;
+ $("#recovery-form").onsubmit=async e=>{e.preventDefault();const code=$("#recovery-input").value.trim(),btn=e.target.querySelector("button");btn.disabled=true;try{await requestPayment("/session",{});const order=await requestPayment("/recover",{receipt:code,product:"mision"});currentOrder=order.orderId||"";legacyCode="";showPayment()}catch(err){$("#recovery-error").textContent=err.message;btn.disabled=false}};
+}
+function showPayment(){
+  show("payment");setHash("#pago");const gen=++paymentGeneration;let receipt="";
   paymentPanel("Estamos buscando tu regalo",'<p role="status">Verificando el estado de la compra…</p>'+recoveryMarkup(receipt));
   bindCopy("#copy-receipt",receipt);
   let retries=0;
   async function check(){
-    let order;try{order=await requestPayment("/status",{receipt})}catch{}
+    let order;try{order=await requestPayment("/status",{product:"mision",...(currentOrder?{orderId:currentOrder}:{})})}catch{}
     if(currentView!=="payment"||gen!==paymentGeneration)return;
+    if(order?.status==="not_found"){recoveryForm();return}if(order?.orderId)currentOrder=order.orderId;receipt=order?.recoveryCode||"";
     let title,body,actions;
     if(order?.status==="paid"){
       title="Tu misión está lista.";
       const test=order.mode==="sandbox"?'<p class="checkout-test">Regalo de prueba de Flow. No corresponde a una compra real.</p>':"";
-      body=test+'<p>El pago fue confirmado. Ahora puedes entregar una aventura que solo esa persona podrá descubrir.</p><div class="gift-link"><label for="gift-url">Tu enlace exclusivo</label><input id="gift-url" readonly value="'+esc(order.url)+'"><button class="primary" id="copy-gift">Copiar enlace del regalo <span>↗</span></button></div><p class="tiny">Disponible hasta '+esc(new Date(order.expiresAt).toLocaleDateString("es-CL"))+'. Comparte el enlace solo con quien tú quieras.</p>'+recoveryMarkup(receipt);
-      actions='<a class="secondary" id="open-gift" href="'+esc(order.url)+'">Abrir mi regalo</a><a class="secondary" href="./">Volver al inicio</a>';
-      paymentPanel(title,body,actions);bindCopy("#copy-gift",order.url);bindCopy("#copy-receipt",receipt);
-      $("#open-gift").onclick=e=>{e.preventDefault();location.hash=new URL(order.url).hash;openGift(location.hash.slice(8))};return;
+      body=test+'<p>El pago fue confirmado. Ahora puedes entregar tu aventura mediante un enlace privado.</p>'+(order.url?'<div class="gift-link"><label for="gift-url">Tu enlace exclusivo</label><input id="gift-url" readonly value="'+esc(order.url)+'"><button class="primary" id="copy-gift">Copiar enlace del regalo ↗</button></div><button class="secondary" id="revoke">Desactivar enlace</button>':'<p>El enlace está desactivado.</p>')+'<button class="secondary" id="rotate">Generar un nuevo enlace</button><button class="secondary" id="other-paid-order">Consultar otro pedido</button><p class="tiny">Disponible hasta '+esc(new Date(order.expiresAt).toLocaleDateString("es-CL"))+'.</p>'+recoveryMarkup(receipt);
+      actions=(order.url?'<a class="secondary" id="open-gift" href="'+esc(order.url)+'">Abrir mi regalo</a>':"")+'<a class="secondary" href="./">Volver al inicio</a>';
+      paymentPanel(title,body,actions);bindCopy("#copy-gift",order.url);bindCopy("#copy-receipt",receipt);$("#other-paid-order").onclick=()=>{++paymentGeneration;currentOrder="";recoveryForm()};
+      $("#open-gift")?.addEventListener("click",e=>{e.preventDefault();location.hash=new URL(order.url).hash;openGift(location.hash.slice(8))});
+      for(const [id,action] of [["#rotate","rotate"],["#revoke","revoke"]])$(id)?.addEventListener("click",async()=>{if(!confirm("El enlace anterior dejará de funcionar. ¿Continuar?"))return;try{await requestPayment("/share",{orderId:order.orderId,action});showPayment()}catch(err){toast(err.message)}});return;
     }
     if(order?.status==="pending"||order?.status==="creating"){
       title="Estamos confirmando tu pago";
@@ -367,9 +365,9 @@ function showPayment(receipt=getReceipt()){
       title="No pudimos verificar el pago";body='<p>Tu código sigue guardado. No vuelvas a pagar; intenta consultar nuevamente en unos momentos.</p>'+recoveryMarkup(receipt);actions='<button class="secondary" id="refresh-order">Consultar estado</button>';
     }
     paymentPanel(title,body,actions);bindCopy("#copy-receipt",receipt);
-    $("#other-order")?.addEventListener("click",()=>showPayment(""));
+    $("#other-order")?.addEventListener("click",()=>{++paymentGeneration;currentOrder="";recoveryForm()});
     $("#reopen-flow")?.addEventListener("click",()=>{try{navigateCheckout(order.checkoutUrl)}catch{toast("Enlace de pago inválido")}});
-    $("#refresh-order")?.addEventListener("click",()=>showPayment(receipt));
+    $("#refresh-order")?.addEventListener("click",()=>showPayment());
     if(order&&["pending","creating"].includes(order.status)&&retries++<20)later(check,15000);
   }
   check();
@@ -457,7 +455,7 @@ if(hasDraft())$("#resume").hidden=false;
 const footer=$(".site-footer");
 const recoverOrder=document.createElement("button");recoverOrder.className="quiet";recoverOrder.type="button";recoverOrder.textContent="Recuperar regalo";recoverOrder.onclick=()=>showPayment();footer.append(recoverOrder);
 const deleteDraft=document.createElement("button");deleteDraft.type="button";deleteDraft.className="quiet";deleteDraft.textContent="Borrar borrador";
-deleteDraft.addEventListener("click",()=>{if(!hasDraft()){toast("No tienes un borrador guardado.");return}if(!confirm("¿Eliminar tu misión guardada de este dispositivo? Esta acción no se puede deshacer."))return;try{localStorage.removeItem(STORAGE)}catch{}draft=blank();step=0;$("#resume").hidden=true;toast("Borrador eliminado.")});footer.append(deleteDraft);
+deleteDraft.addEventListener("click",()=>{if(!hasDraft()){toast("No tienes un borrador guardado.");return}if(!confirm("¿Eliminar tu misión guardada de este dispositivo? Esta acción no se puede deshacer."))return;try{sessionStorage.removeItem(STORAGE);localStorage.removeItem(STORAGE)}catch{}draft=blank();step=0;$("#resume").hidden=true;toast("Borrador eliminado.")});footer.append(deleteDraft);
 const restore=document.createElement("button");restore.type="button";restore.className="quiet";restore.textContent="Importar borrador";
 const restoreInput=document.createElement("input");restoreInput.type="file";restoreInput.accept=".json,application/json";restoreInput.hidden=true;footer.append(restore,restoreInput);
 restore.addEventListener("click",()=>restoreInput.click());

@@ -1,18 +1,51 @@
 name = "dantagle-checkout"
 main = "index.mjs"
-compatibility_date = "2026-12-01"
-keep_vars = true
-workers_dev = true
+compatibility_date = "2026-12-25"
+keep_vars = false
+workers_dev = false
+preview_urls = false
 
-# Before deploying with Wrangler, add the actual D1 database ID:
+[vars]
+FLOW_MODE = "sandbox"
+CHECKOUT_ENABLED = "false"
+PRODUCTION_APPROVED = "false"
+
+# Fill in the real database ID and activate this section before deploying:
 # [[d1_databases]]
 # binding = "DB"
-# database_name = "dantagle-orders"
+# database_name = "dantagle-orders-v2-sandbox"
 # database_id = "INSERT_ACTUAL_DATABASE_ID"
 
-# Configure dantagle.cl/api/checkout/* as a Worker route in the dashboard.
-# Configure FLOW_API_KEY and FLOW_SECRET_KEY as dashboard Secrets.
-# FLOW_MODE and CHECKOUT_ENABLED are dashboard Text variables.
-# Keep CHECKOUT_ENABLED=false until sandbox validation and production readiness.
+# Create this PRIVATE bucket first (disable public dev URL/custom domains):
+# [[r2_buckets]]
+# binding = "FILES"
+# bucket_name = "dantagle-files-v2-sandbox"
+
+[browser]
+binding = "BROWSER"
+
+[[ratelimits]]
+name = "WRITE_LIMIT"
+namespace_id = "26012501"
+[ratelimits.simple]
+limit = 15
+period = 60
+
+[[ratelimits]]
+name = "READ_LIMIT"
+namespace_id = "26012502"
+[ratelimits.simple]
+limit = 60
+period = 60
+
+[[ratelimits]]
+name = "CALLBACK_LIMIT"
+namespace_id = "26012503"
+[ratelimits.simple]
+limit = 120
+period = 60
+
+# Deploy ONLY after configuring secrets and the canonical route in Cloudflare.
+# routes = ... must be declared at top level (see README).
 [triggers]
 crons = ["17 5 * * *"]

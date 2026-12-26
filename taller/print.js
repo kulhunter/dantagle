@@ -77,5 +77,5 @@
  lines.forEach(([title,text],i)=>{pages.push(sh("EL PEQUEÑO GRAN VIAJE",'<div class="story-spread story-theme-'+esc(d.theme)+'"><div class="story-picture '+(i<6?"scene scene-"+i:"")+'"><img src="'+(i<6?"/taller/story-scenes.webp":art)+'" alt="Ilustración del bosque mágico"><div class="story-star">'+["✦","◇","☾","✧","✷","✦","♡"][i]+'</div></div><div class="story-text"><span class="caps">'+(i===6?"DEDICATORIA":"CAPÍTULO "+(i+1))+'</span><h2>'+esc(title)+'</h2><p>'+esc(text)+'</p>'+(i===6?'<small>Con amor, '+esc(d.from)+'</small>':"")+'</div></div>',i+2,"story-sheet"));});
  return pages;
  }
- window.PrintStudio={esc,chunk,presets,generic,render:(kind,d)=>kind==="board"?board(d):kind==="board-personal"?board({...d,boardBrand:"MI TABLERO"}):kind==="invite"?invitation(d):kind==="story"?story(d):deck(d,kind)};
+ globalThis.PrintStudio={esc,chunk,presets,generic,render:(kind,d)=>kind==="board"?board(d):kind==="board-personal"?board({...d,boardBrand:"MI TABLERO"}):kind==="invite"?invitation(d):kind==="story"?story(d):deck(d,kind)};
 })();
