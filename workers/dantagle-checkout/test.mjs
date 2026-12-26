@@ -13,6 +13,8 @@ const BROWSER={async quickAction(action,opts){assert.equal(action,"pdf");assert.
 const limiter={async limit(){return {success:true}}};
 const env={DB,FILES,BROWSER,WRITE_LIMIT:limiter,READ_LIMIT:limiter,CALLBACK_LIMIT:limiter,FLOW_API_KEY:"fake-test-key",FLOW_SECRET_KEY:"fake-test-secret",FLOW_MODE:"sandbox",CHECKOUT_ENABLED:"true",DATA_ENCRYPTION_KEY:randomBytes(32).toString("hex"),RATE_LIMIT_KEY:randomBytes(32).toString("hex")};
 const API="https://dantagle.cl/api/checkout/v1";
+const STAGE="https://checkout-staging.dantagle.example";
+const STAGE_API=STAGE+"/api/checkout/v1";
 const mission={version:1,to:"Alex",from:"Sam",place:"Nuestra cita",memory:"Un día especial",question:"¿Dónde fue?",answer:"Plaza",wrong1:"Cine",wrong2:"Parque",letter:"Te quiero",wish:"",photo:"",occasion:"Porque sí",theme:"valley",symbol:"✦"};
 const invite={version:1,theme:"classic",event:"Mi cumpleaños",names:"Alex <script>alert(1)</script>",date:"14 febrero",time:"19:00",place:"Jardín",address:"Santiago",note:"Te esperamos",rsvp:""};
 const code=()=>randomBytes(32).toString("hex");
@@ -24,7 +26,7 @@ globalThis.fetch=async (url,init)=>{
  const p=Object.fromEntries((init.method==="POST"?init.body:u.searchParams).entries());
  assert.equal(p.apiKey,env.FLOW_API_KEY);
  const expected=createHmac("sha256",env.FLOW_SECRET_KEY).update(Object.keys(p).filter(x=>x!=="s").sort().map(k=>k+p[k]).join("")).digest("hex");assert.equal(p.s,expected);
- if(u.pathname.endsWith("/create")){creates++;assert.ok(["19900","9900","14900"].includes(p.amount));assert.equal(p.currency,"CLP");assert.equal(p.urlConfirmation,API+"/confirmation");const flowOrder=creates,t="fake-token-"+flowOrder;payments.set(t,{commerceOrder:p.commerceOrder,flowOrder,amount:Number(p.amount),currency:"CLP",status:1});return Response.json({url:"https://sandbox.flow.cl/app/web/pay.php",token:t,flowOrder})}
+ if(u.pathname.endsWith("/create")){creates++;assert.ok(["19900","9900","14900"].includes(p.amount));assert.equal(p.currency,"CLP");const target=p.email==="staging@example.com"?STAGE_API:API;assert.equal(p.urlConfirmation,target+"/confirmation");assert.equal(p.urlReturn,target+"/return");const flowOrder=creates,t="fake-token-"+flowOrder;payments.set(t,{commerceOrder:p.commerceOrder,flowOrder,amount:Number(p.amount),currency:"CLP",status:1});return Response.json({url:"https://sandbox.flow.cl/app/web/pay.php",token:t,flowOrder})}
  return Response.json(payments.get(p.token));
 };
 const call=(path,body,cookie="",e=env,extra={})=>worker.fetch(new Request(API+path,{method:body===undefined?"GET":"POST",headers:{"Content-Type":"application/json",Origin:"https://dantagle.cl","CF-Connecting-IP":"192.0.2.1",Cookie:cookie,...extra},...(body===undefined?{}:{body:JSON.stringify(body)})}),e);
@@ -117,4 +119,40 @@ test("digital experiences: server price, validated payload, paid-only persistent
   assert.equal((await call("/download",{giftId:id})).status,404);
   assert.equal((await call("/share",{orderId:o.orderId,action:"revoke"},c)).status,200);assert.equal((await call("/gift",{giftId:id})).status,404);
  }
+});
+
+test("staging: only configured HTTPS origin; callbacks and gift links never use forwarding headers",async()=>{
+ sql.prepare("DELETE FROM checkout_rate_v2").run();
+ const stage={...env,APP_ORIGIN:STAGE};
+ const invoke=(path,{base=STAGE_API,origin=STAGE,body,cookie="",e=stage,headers={}}={})=>worker.fetch(new Request(base+path,{
+  method:body===undefined?"GET":"POST",
+  headers:{"Content-Type":"application/json",...(origin===null?{}:{Origin:origin}),Cookie:cookie,"CF-Connecting-IP":"192.0.2.3",...headers},
+  ...(body===undefined?{}:{body:body instanceof URLSearchParams?body:JSON.stringify(body)})
+ }),e);
+ for(const configured of ["","http://checkout-staging.dantagle.example",STAGE+"/",STAGE+"/path",STAGE+"?x=1","https://user@checkout-staging.dantagle.example",STAGE+":8443"]){
+  assert.equal((await invoke("/config",{e:{...stage,APP_ORIGIN:configured}})).status,404);
+ }
+ assert.equal((await invoke("/config",{e:{...stage,FLOW_MODE:"production",PRODUCTION_APPROVED:"true"}})).status,404);
+ assert.equal((await invoke("/config",{base:API})).status,404);
+ assert.equal((await invoke("/config",{base:"https://unapproved.example/api/checkout/v1"})).status,404);
+ assert.equal((await (await invoke("/config",{e:{...stage,CHECKOUT_ENABLED:"false"}})).json()).enabled,false);
+ assert.equal((await invoke("/session",{origin:"https://dantagle.cl",body:{}})).status,403);
+ assert.equal((await invoke("/session",{origin:null,body:{}})).status,403);
+ const sess=await invoke("/session",{body:{}});
+ assert.equal(sess.status,200);
+ const cookie=sess.headers.get("set-cookie").split(";")[0];
+ const gift={version:1,from:"Alex",to:"Sam",message:"Sandbox",photo:"",audio:"",color:0,otherColor:2,memories:["Encuentro","Viaje","Futuro"]};
+ const created=await invoke("/orders",{cookie,body:{product:"aventura",receipt:code(),gift,email:"staging@example.com",consent:true},headers:{"X-Forwarded-Host":"evil.example","X-Forwarded-Proto":"http"}});
+ assert.equal(created.status,200);
+ const pending=await created.json(),token=rawFlow(pending);
+ payments.get(token).status=2;
+ const cb=(path,t,options={})=>invoke(path,{origin:null,body:new URLSearchParams({token:t}),headers:{"Content-Type":"application/x-www-form-urlencoded",Host:"evil.example"},...options});
+ assert.equal((await cb("/confirmation",token,{base:API})).status,404);
+ assert.equal((await cb("/confirmation","not-a-known-token")).status,404);
+ assert.equal((await cb("/confirmation",token)).status,200);
+ const back=await cb("/return",token);
+ assert.equal(back.status,303);assert.equal(back.headers.get("location"),STAGE+"/aventura/#pago");
+ const paid=await (await invoke("/status",{cookie,body:{product:"aventura",orderId:pending.orderId}})).json();
+ assert.equal(new URL(paid.url).origin,STAGE);
+ assert.deepEqual((await (await invoke("/gift",{body:{giftId:shareId(paid)}})).json()).gift,gift);
 });

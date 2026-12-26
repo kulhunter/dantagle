@@ -2,6 +2,59 @@
 
 V2 cubre MISIÓN y los seis imprimibles. GitHub Pages sirve las vistas previas; Worker, D1, R2 y Browser Run sirven pedidos, pago y archivos privados. **La API está cerrada por defecto a cobros. No se ha probado una compra real.** No copiar claves a GitHub, a código HTML, a chats ni a capturas. Si se compartieron antes, revocarlas y generar otras en Flow.
 
+## Staging aislado para las dos experiencias
+
+Una rama de GitHub no da por sí sola un checkout en otro hostname. El Worker
+acepta `APP_ORIGIN` como un origen HTTPS canónico y exacto (sin ruta, barra final
+ni puerto alternativo). Si se omite, conserva `https://dantagle.cl`. Si se
+configura un origen alternativo, sólo se admite `FLOW_MODE=sandbox`, incluso
+aunque se marque `PRODUCTION_APPROVED=true`. Las URLs de confirmación, retorno
+y regalo salen de ese ajuste, no del encabezado de la petición.
+
+1. Preparar una rama / copia de trabajo y un hostname HTTPS exclusivo de
+   staging en Cloudflare. Copiar `wrangler.staging.example.toml` a
+   `wrangler.staging.toml` local; excluir ese archivo y `.staging-assets/`
+   del repo. Cambiar el ejemplo por el hostname real **en la ruta y en
+   `APP_ORIGIN`** (sin añadir una ruta en producción). Crear sólo para
+   staging una base D1 y un bucket R2 privado, y rellenar sus bindings. Mantener
+   igualmente `BROWSER` y los limitadores: la comprobación de disponibilidad
+   es compartida con los imprimibles.
+2. Desde la raíz, generar sólo los assets públicos que requiere esta prueba
+   (no publicar el repositorio como assets):
+   ```sh
+   dest=workers/dantagle-checkout/.staging-assets
+   mkdir -p "$dest"/{aventura,abrelo-cuando,experiencias/vendor}
+   cp aventura/index.html "$dest/aventura/"
+   cp abrelo-cuando/index.html "$dest/abrelo-cuando/"
+   cp experiencias/{app.js,game.js,model.js,style.css,cartas.webp} "$dest/experiencias/"
+   cp -R experiencias/vendor/. "$dest/experiencias/vendor/"
+   cp _headers politica-de-privacidad.html "$dest/"
+   ```
+   Probar directamente `/aventura/` y `/abrelo-cuando/`. Este build mínimo
+   no busca desplegar el home, el catálogo general ni los imprimibles.
+3. Desplegar **sólo el Worker de staging**, primero con checkout desactivado y
+   usando siempre `--config wrangler.staging.toml` desde
+   `workers/dantagle-checkout`. En ese mismo Worker guardar mediante
+   `wrangler secret put NOMBRE --config wrangler.staging.toml` las credenciales
+   **Flow Sandbox** (`FLOW_API_KEY`, `FLOW_SECRET_KEY`) y claves exclusivas de
+   staging de 32 bytes (64 hex) para `DATA_ENCRYPTION_KEY` y
+   `RATE_LIMIT_KEY`. Nunca copiar secretos a Git, capturas, chats ni TOML.
+   Confirmar JSON `enabled:false, mode:"sandbox"` en
+   `GET /api/checkout/v1/config?product=aventura` y para `abrelo-cuando`.
+4. Para prueba de integración, activar `CHECKOUT_ENABLED` **sólo en ese
+   archivo de staging**. Mantener `PRODUCTION_APPROVED=false`. Flow debe
+   poder hacer POST a `/api/checkout/v1/confirmation`, y la redirección del
+   navegador debe poder hacer POST a `/api/checkout/v1/return`; no bloquear
+   esas rutas con un login intermediario. Ambas verifican la orden con Flow.
+   Comprar sólo con instrumentos de prueba de Sandbox, confirmar el retorno,
+   abrir el enlace en otro navegador, reiniciar sesión, rotar/revocar el
+   enlace y comprobar que no se entrega con pago pendiente o rechazado.
+   Al terminar, volver a desactivar el checkout de staging.
+
+Referencias: [entornos Cloudflare Workers](https://developers.cloudflare.com/workers/wrangler/environments/),
+[assets estáticos en Workers](https://developers.cloudflare.com/workers/static-assets/),
+[guía Flow Sandbox](https://developers.sandbox.flow.cl/docs/quick-start).
+
 ## Instalación y pruebas (sandbox primero)
 
 1. Cloudflare > Workers & Pages > dantagle-checkout. Crear **D1** `dantagle-orders-v2-sandbox` y **R2 privado** `dantagle-files-v2-sandbox`. Desactivar URL pública r2.dev y dominios públicos del bucket. No reutilizar base/bucket de producción ni habilitar almacenamiento público.
