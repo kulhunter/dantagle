@@ -5,6 +5,7 @@ on:
       - 'workers/dantagle-checkout/**'
       - 'experiencias/**'
       - 'previsita-aire-acondicionado/**'
+      - 'cotizaciones/**'
       - 'cobro-claro/**'
       - 'aventura/**'
       - 'abrelo-cuando/**'
@@ -19,6 +20,7 @@ on:
       - 'workers/dantagle-checkout/**'
       - 'experiencias/**'
       - 'previsita-aire-acondicionado/**'
+      - 'cotizaciones/**'
       - 'cobro-claro/**'
       - 'aventura/**'
       - 'abrelo-cuando/**'
@@ -42,7 +44,7 @@ jobs:
         with:
           node-version: '24'
       - run: node --check taller/app.js && node --check mision/app.js && node --check workers/dantagle-checkout/index.mjs
-      - run: node --test workers/dantagle-checkout/test.mjs taller/test.mjs experiencias/game.test.mjs experiencias/draft-backup.test.mjs scripts/smoke-public.test.mjs cobro-claro/backup.test.mjs
+      - run: node --test workers/dantagle-checkout/test.mjs taller/test.mjs experiencias/game.test.mjs experiencias/draft-backup.test.mjs scripts/smoke-public.test.mjs cobro-claro/backup.test.mjs cotizaciones/previsit.test.mjs
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -69,3 +71,13 @@ jobs:
             sleep 0.1
           done
           node album-fotos-qr-eventos/cover.smoke.cjs
+      - name: Test locally pasted PreVisita quote data
+        run: |
+          python3 -m http.server 8911 --bind 127.0.0.1 >/tmp/quote-ci.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            curl -fsS http://127.0.0.1:8911/cotizaciones/ >/dev/null 2>&1 && break
+            sleep 0.1
+          done
+          node cotizaciones/previsit.browser.cjs

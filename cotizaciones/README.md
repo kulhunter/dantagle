@@ -9,3 +9,9 @@ Se evaluó [SimplyInvoice](https://github.com/SimplyInvoice/SimplyInvoice) (MIT)
 **Hipótesis comercial, no precio publicado:** el generador genérico ya existe gratis. Probar $9.990 CLP por un pack para instaladores con formatos de visita, alcance reutilizable y plantilla editable de entrega. Comparar contra $14.990 CLP solo después de observar instalaciones reales y validar que se reutiliza semanalmente. La herramienta actual no promete venta ni cobra.
 
 Sirve el directorio padre por HTTP (p. ej. `python3 -m http.server 8000`) y abre `http://localhost:8000/cotizaciones/`.
+
+## Importar datos de previsita
+
+Pega el mensaje completo generado por `/previsita-aire-acondicionado/`. Se reconocen solo su formato y sus opciones; solo se completan campos vacíos de comuna, equipo y acceso. No se importan precios, datos de contacto, recorrido como cañería incluida ni notas libres. Los filtros descartan ejemplos comunes de datos sensibles, no sustituyen la revisión del instalador. El importador no lee el portapapeles por sí solo, no guarda la ficha ni solicita red.
+
+Pruebas: `node --test cotizaciones/previsit.test.mjs`. Con Playwright instalado y el sitio servido en localhost:8911, ejecuta `node cotizaciones/previsit.browser.cjs` (también acepta `DAN_TEST_URL`, `DAN_PLAYWRIGHT` y `DAN_CHROMIUM`).

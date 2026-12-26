@@ -60,3 +60,5 @@ La revista de recuerdos permite subir una foto a la portada con un toque, conser
 ### Primer artículo de adquisición para PreVisita Clima
 
 La [guía de instalación estándar](https://dantagle.cl/previsita-aire-acondicionado/instalacion-estandar/) responde una búsqueda distinta al formulario: qué comparar al recibir dos ofertas. Tiene seis comprobaciones, un ejemplo y un mensaje reutilizable. Lee la guía o vuelve a la ficha aunque JavaScript esté desactivado. No pretende ofrecer un valor de mercado ni enseñar a intervenir la instalación. Se enlaza desde PreVisita y Herramientas, con URL canónica y sitemap; no hay evidencia de impresiones ni indexación.
+
+Material reutilizable: [piloto PreVisita de cinco cotizaciones](piloto-previsita-clima.md) y [planilla vacía](piloto-previsita-plantilla.csv). El protocolo mide preguntas repetidas y omisiones, no ventas supuestas.

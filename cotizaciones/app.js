@@ -1,3 +1,4 @@
+import { readPrevisit } from './previsit.mjs';
 import { compute, hundredths, positivePrice } from './calculations.mjs';
 
 const $ = id => document.getElementById(id);
@@ -122,10 +123,35 @@ function requireValid() {
 }
 function reset() {
   logoVersion++;
-  form.reset(); input('issued').value = today();
+  form.reset(); $('previsit-status').textContent = ''; input('issued').value = today();
   $('doc-logo').removeAttribute('src'); show('doc-logo', false);
   $('lines').replaceChildren(); addLine(); clearStatus(); render();
 }
+const previsitText = $('previsit-text');
+const previsitStatus = $('previsit-status');
+previsitText.addEventListener('input', () => { previsitStatus.textContent = ''; });
+$('apply-previsit').addEventListener('click', () => {
+  const incoming = readPrevisit(previsitText.value);
+  if (!incoming) {
+    previsitStatus.textContent = 'No reconocimos la ficha. Pega el mensaje completo de la herramienta de previsita, sin agregar otros textos.';
+    return;
+  }
+  const names = { location: 'ubicación/comuna', equipment: 'equipo', access: 'acceso' };
+  const added = [];
+  const kept = [];
+  for (const [field, label] of Object.entries(names)) {
+    if (!incoming[field]) continue;
+    if (value(field)) kept.push(label);
+    else {
+      input(field).value = incoming[field];
+      added.push(label);
+    }
+  }
+  const sentence = added.length ? 'Importé: ' + added.join(', ') + '.' : 'No había datos nuevos para importar.';
+  previsitStatus.textContent = sentence + (kept.length ? ' Conservé lo ya escrito en: ' + kept.join(', ') + '.' : '');
+  previsitText.value = '';
+  render();
+});
 form.addEventListener('input', () => { clearStatus(); render(); });
 form.noValidate = true;
 form.addEventListener('submit', event => {
