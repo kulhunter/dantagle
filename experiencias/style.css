@@ -5,3 +5,5 @@
 
 .audio-note{display:grid;gap:6px;justify-items:center;margin:16px 0;font-size:12px}.audio-note audio{max-width:100%;width:310px;height:44px}.letters-cover .audio-note label{color:#ffe2ca}
 .overlay{overflow:auto}.overlay-card{max-height:100%;overflow:auto}
+
+.hero-price[hidden]{display:none}.draft-actions{display:grid;gap:8px;margin-top:15px}.draft-actions button,.draft-actions label{width:100%;cursor:pointer}.draft-actions input[type=file]{max-width:100%;font-size:.75rem}.draft-actions input[type=file]:focus-visible{outline:2px solid currentColor}
