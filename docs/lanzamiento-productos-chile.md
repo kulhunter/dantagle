@@ -56,3 +56,7 @@ Hay tres resultados distintos: la landing devuelve HTTP 200, el Worker informa c
 El catálogo `/productos/` muestra Nuestra aventura y Ábrelo cuando como borradores locales, sin un precio que sugiera que ya se pueden comprar. También lleva a la descarga de Detectives en casa. Estos tres enlaces se ven aunque el navegador no ejecute JavaScript, y la edición del resto del catálogo sigue funcionando con JavaScript. El índice `/herramientas/` enlaza al cotizador como paso separado, al respaldo de Cobro Claro y al kit gratuito.
 
 La revista de recuerdos permite subir una foto a la portada con un toque, conserva los pies y el orden del resto, y sigue exportando como PDF A4 mediante el navegador. Antes de probar una versión comercial, medir el valor de la revista armada frente a los álbumes colaborativos; la herramienta publicada no recibe fotos de invitados ni genera QR.
+
+### Primer artículo de adquisición para PreVisita Clima
+
+La [guía de instalación estándar](https://dantagle.cl/previsita-aire-acondicionado/instalacion-estandar/) responde una búsqueda distinta al formulario: qué comparar al recibir dos ofertas. Tiene seis comprobaciones, un ejemplo y un mensaje reutilizable. Lee la guía o vuelve a la ficha aunque JavaScript esté desactivado. No pretende ofrecer un valor de mercado ni enseñar a intervenir la instalación. Se enlaza desde PreVisita y Herramientas, con URL canónica y sitemap; no hay evidencia de impresiones ni indexación.
