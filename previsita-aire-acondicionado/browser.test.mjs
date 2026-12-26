@@ -9,6 +9,8 @@ const staticFiles = new Map([
   ['', ['index.html', 'text/html']],
   ['app.js', ['app.js', 'text/javascript']],
   ['style.css', ['style.css', 'text/css']],
+  ['instalacion-estandar/', ['instalacion-estandar/index.html', 'text/html']],
+  ['instalacion-estandar/guia.css', ['instalacion-estandar/guia.css', 'text/css']],
 ]);
 const path = '/previsita-aire-acondicionado/';
 const server = createServer(async (req, res) => {
@@ -56,4 +58,21 @@ try{
   console.log(device+': 6 escenarios, descarga, limpieza, sin desborde, red externa ni almacenamiento.');
   await context.close();
  }
+ for(const settings of [{viewport:{width:1280,height:800}},devices['iPhone SE']]){
+   const context=await browser.newContext({...settings,javaScriptEnabled:false});
+   const page=await context.newPage();
+   const requests=[];
+   page.on('request',r=>requests.push(r.url()));
+   assert.equal((await page.goto(base+path)).status(),200);
+   await page.getByRole('link',{name:/Qué incluye una instalación estándar/}).click();
+   assert.equal(new URL(page.url()).pathname,path+'instalacion-estandar/');
+   assert.match(await page.locator('h1').textContent(),/instalación estándar de aire acondicionado/);
+   assert.equal(await page.locator('.comparacion li').count(),6);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+   await page.getByRole('link',{name:'Armar mi ficha para el técnico'}).click();
+   assert.equal(new URL(page.url()).pathname,path);
+   assert.ok(requests.every(url=>url.startsWith(base+'/')));
+   await context.close();
+ }
+ console.log('Guía sin JavaScript: navegación de ida y vuelta, seis puntos y sin desborde en escritorio e iPhone SE.');
 }finally{await browser?.close();if (!remote) await new Promise(resolve=>server.close(resolve))}
