@@ -10,8 +10,8 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Cobro Claro: plan de pagos para freelancers">
 <meta property="og:description" content="Separa anticipo, hitos y saldo. Lleva las fechas y copia un recordatorio cuando lo necesites.">
-<link rel="stylesheet" href="style.css">
-<script src="app.js" type="module"></script>
+<link rel="stylesheet" href="style.css?v=2">
+<script src="app.js?v=2" type="module"></script>
 </head>
 <body>
 <header><div class="wrap bar"><a href="/" class="brand">Dan Tagle <span>/ herramientas</span></a><span class="tag">GRATIS · SIN CUENTA</span></div></header>
@@ -42,7 +42,17 @@
 <button id="print" type="button">Imprimir / guardar PDF</button>
 <button id="reset" type="button">Borrar plan</button>
 </div>
-<p class="privacy">El plan se guarda solo en este navegador. Si borras sus datos, pierdes el plan. Guarda un CSV o PDF si quieres conservar una copia.</p>
+<p class="privacy">El plan se guarda solo en este navegador. Si borras sus datos, pierdes el plan. Descarga un respaldo JSON para recuperar tu plan; el CSV y el PDF son para consulta.</p>
+<details class="backup">
+<summary>Respaldar o restaurar mi plan</summary>
+<p>El JSON conserva el plan completo para volver a editarlo en Cobro Claro. El archivo puede incluir nombres y montos: guárdalo en privado. No se sube a ningún servidor.</p>
+<div class="backup-actions">
+<button id="backup-export" type="button">Descargar respaldo JSON</button>
+<button id="backup-import" type="button">Elegir respaldo JSON</button>
+<input id="backup-file" type="file" accept=".json,application/json" hidden>
+</div>
+<p class="status" id="backup-status" role="status"></p>
+</details>
 <p class="status" id="status" role="status" aria-live="polite"></p>
 </section>
 <section id="reminder" class="panel" hidden>
