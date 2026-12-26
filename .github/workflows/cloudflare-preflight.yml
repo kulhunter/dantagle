@@ -1,0 +1,77 @@
+name: Cloudflare read-only preflight
+on:
+  push:
+    branches: ['feature/cloudflare-preflight']
+    paths: ['.github/workflows/cloudflare-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  access:
+    if: ${{ github.repository == 'kulhunter/dantagle' && github.ref == 'refs/heads/feature/cloudflare-preflight' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN }}
+      ACCOUNT_HINT: ${{ vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID || vars.CF_ACCOUNT_ID || secrets.CF_ACCOUNT_ID }}
+      SANDBOX_KEY_PRESENT: ${{ secrets.FLOW_SANDBOX_API_KEY != '' }}
+      SANDBOX_SECRET_PRESENT: ${{ secrets.FLOW_SANDBOX_SECRET_KEY != '' }}
+    steps:
+      - name: Check only dantagle.cl and its checkout
+        shell: bash
+        run: |
+          set +x
+          python3 - <<'PY'
+          import json, os, re
+          from urllib.error import HTTPError, URLError
+          from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+
+          token = os.environ.get('CF_TOKEN', '').strip()
+          hint = os.environ.get('ACCOUNT_HINT', '').strip()
+          base = 'https://api.cloudflare.com/client/v4/'
+          domain = 'dantagle.cl'
+          client = build_opener(NoRedirect())
+          def get(path):
+              try:
+                  with client.open(Request(base + path, headers={
+                      'Authorization': 'Bearer ' + token, 'Accept': 'application/json',
+                  }), timeout=12) as response:
+                      info = json.loads(response.read(524288))
+                      return response.status, info.get('result') if info.get('success') else None
+              except HTTPError as error:
+                  return error.code, None
+              except (URLError, TimeoutError, ValueError):
+                  return 'unavailable', None
+
+          def valid_id(x):
+              return isinstance(x, str) and bool(re.fullmatch('[0-9a-fA-F]{32}', x))
+
+          print('Flow Sandbox credential pair available to this job: ' +
+                ('yes' if all(os.environ.get(x, '').lower() == 'true' for x in
+                   ['SANDBOX_KEY_PRESENT','SANDBOX_SECRET_PRESENT']) else 'no'))
+          if not token:
+              print('No Cloudflare token available under CLOUDFLARE_API_TOKEN or CF_API_TOKEN.')
+              raise SystemExit(1)
+          code, result = get('user/tokens/verify')
+          if (not isinstance(result, dict) or result.get('status') != 'active') and valid_id(hint):
+              code, result = get('accounts/' + hint + '/tokens/verify')
+          active = isinstance(result, dict) and result.get('status') == 'active'
+          print(f'Token verification: HTTP {code}; active: {"yes" if active else "not confirmed"}')
+          code, zones = get('zones?name=dantagle.cl&per_page=10')
+          match = next((z for z in zones if isinstance(z, dict) and z.get('name') == domain), None) if isinstance(zones, list) else None
+          print(f'Exact zone dantagle.cl read: HTTP {code}; found: {"yes" if match else "not confirmed"}')
+          account = (match or {}).get('account', {}).get('id')
+          if not valid_id(account):
+              print('Worker check skipped: account ownership could not be verified from the target zone.')
+          elif valid_id(hint) and hint.lower() != account.lower():
+              print('Worker check stopped: configured account and target zone disagree.')
+              raise SystemExit(1)
+          else:
+              for worker in ('dantagle-checkout','dantagle-checkout-staging'):
+                  status, settings = get('accounts/' + account + '/workers/scripts/' + worker + '/settings')
+                  print(f'{worker} settings read: HTTP {status}; found: {"yes" if settings is not None else "not confirmed"}')
+          print('Read-only: no deployments, DNS changes, secret values, or payment requests.')
+          PY
