@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 570" width="660" height="570">
+  <defs>
+    <radialGradient id="room" cx=".62" cy=".48" r=".8" gradientTransform="matrix(1 0 0 .9 0 .06)"><stop stop-color="#58644a"/><stop offset=".65" stop-color="#304437"/><stop offset="1" stop-color="#1c2e26"/></radialGradient>
+    <radialGradient id="paper"><stop stop-color="#efe6c6"/><stop offset="1" stop-color="#c6aa75"/></radialGradient>
+    <linearGradient id="brass" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#dbc38d"/><stop offset=".28" stop-color="#94714c"/><stop offset=".5" stop-color="#d8b77c"/><stop offset=".67" stop-color="#72543a"/><stop offset="1" stop-color="#c6a573"/></linearGradient>
+    <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#bcb489" stroke-opacity=".13" stroke-width="1"/></pattern>
+    <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".48" fill="#f8e8b0" opacity=".22"/></pattern>
+  </defs>
+  <path fill="url(#room)" d="M0 0h660v570H0z"/><path fill="url(#grid)" d="M0 0h660v570H0z"/><path fill="url(#dots)" opacity=".4" d="M0 0h660v570H0z"/>
+  <path d="M22 22h616v526H22z M30 30h600v510H30z" fill="none" stroke="#c4a97a" stroke-opacity=".6"/>
+  <g fill="none" stroke="#c4a97a" stroke-opacity=".85"><path d="M22 51V22h29m558 0h29v29m0 468v29h-29m-558 0H22v-29" stroke-width="2.5"/><path d="M52 81h556m-556 405h556"/></g>
+  <g fill="#e7d2a3" font-family="Georgia,serif"><text x="57" y="66" font-size="17" letter-spacing="3">PUERTO ARRAYÁN</text><text x="603" y="66" font-size="15" letter-spacing="2" text-anchor="end">CASO 01</text></g>
+  <g stroke="#b9ad84" fill="none" opacity=".35"><path d="M72 469V190q0-77 93-78t93 78v279M87 469V197q0-67 78-70t78 70v272M402 468V190q0-77 93-78t93 78v279M417 468V197q0-67 78-70t78 70v271"/><path d="M72 212h186m144 0h186M99 222v229m132-229v229m198-229v229m132-229v229M72 461h186m144 0h186"/></g>
+  <g transform="rotate(-13 291 337)"><path d="M109 235h354v216H109z" fill="#111d17" opacity=".4" transform="translate(8 9)"/><path d="M109 235h354v216H109z" fill="#ddcca2"/><path d="M116 242h340v202H116z" fill="none" stroke="#9b8460"/><path d="M131 278h305m-305 14h305m-305 15h305m-305 14h305m-305 14h305m-305 14h305m-305 14h305m-305 14h305m-305 14h305m-305 14h305m-305 14h305" stroke="#a28e68" stroke-width=".6"/><path d="M147 401l74-74 49 37 63-77 72 26M148 410l74-74 49 37 63-77 71 26" fill="none" stroke="#6e7258" stroke-width="1.4"/><g fill="#8b493a" stroke="#ddcca2" stroke-width="2"><circle cx="146" cy="405" r="4.5"/><circle cx="222" cy="331" r="4.5"/><circle cx="272" cy="368" r="4.5"/></g><text x="132" y="262" fill="#49503c" font-family="Georgia,serif" font-size="13" letter-spacing="2.5">PLANO DE ANDENES</text></g>
+  <path d="M439 170c34-52 95-35 109 18 15 58-37 161-29 203 5 25 36 34 57 16" fill="none" stroke="#16231b" stroke-width="10" opacity=".65"/>
+  <path d="M439 170c34-52 95-35 109 18 15 58-37 161-29 203 5 25 36 34 57 16" fill="none" stroke="#bd9b63" stroke-width="5" stroke-dasharray="4 6"/>
+  <g transform="rotate(13 372 285)">
+    <ellipse cx="378" cy="301" rx="128" ry="139" fill="#14251b" opacity=".35"/>
+    <path d="M363 146v-19c0-14 20-14 20 0v20" fill="none" stroke="#ceb284" stroke-width="5"/><rect x="357" y="139" width="30" height="35" rx="7" fill="url(#brass)" stroke="#69492e" stroke-width="1.6"/>
+    <circle cx="372" cy="288" r="125" fill="#503d2b" stroke="#d4b881" stroke-width="2"/><circle cx="372" cy="284" r="119" fill="url(#brass)" stroke="#774f2f" stroke-width="2"/>
+    <circle cx="372" cy="284" r="107" fill="url(#paper)" stroke="#705639" stroke-width="4"/><circle cx="372" cy="284" r="98" fill="none" stroke="#776446" stroke-dasharray="1 6"/><circle cx="372" cy="284" r="85" fill="none" stroke="#8d7450" stroke-opacity=".55"/>
+    <g fill="#4a422f" font-family="Georgia,serif" font-size="21" text-anchor="middle"><text x="372" y="211">XII</text><text x="447" y="291">III</text><text x="372" y="368">VI</text><text x="296" y="291">IX</text></g>
+    <path d="M373 298l-12-10-28-39 46 32-6 17zM361 289l13 7 59-49-65 30z" fill="#3b3f2c"/><circle cx="372" cy="284" r="6" fill="#8e5140"/><circle cx="372" cy="284" r="2" fill="#dbba75"/>
+    <text x="372" y="327" fill="#6a5540" text-anchor="middle" font-family="Georgia,serif" font-size="12" letter-spacing="3">ARRAYÁN</text>
+  </g>
+  <g fill="#e7d2a3" font-family="system-ui,sans-serif" font-size="12" letter-spacing="2"><text x="57" y="520">ARCHIVO FERROVIARIO</text><text x="603" y="520" text-anchor="end">MISTERIO EN PAPEL</text></g>
+</svg>
