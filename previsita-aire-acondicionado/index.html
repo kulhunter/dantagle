@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ficha para pedir una cotización de aire acondicionado en Chile</title>
+<meta name="description" content="Antes de hablar con el técnico, arma una ficha de instalación de aire acondicionado: comuna, equipo, distancia aproximada, acceso y visita. Copia o descarga el resumen gratis.">
+<link rel="canonical" href="https://dantagle.cl/previsita-aire-acondicionado/">
+<meta property="og:type" content="website"><meta property="og:title" content="Ficha para pedir una cotización de aire acondicionado"><meta property="og:description" content="Reúne los datos que ya conoces, descarga la ficha o copia el mensaje para tu técnico. No necesitas fotos, cuenta ni dirección exacta."><meta property="og:url" content="https://dantagle.cl/previsita-aire-acondicionado/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="./style.css"><script defer src="./app.js"></script>
+</head>
+<body>
+<header class="mast shell"><a class="brand" href="/"><b>DT.</b> dantagle.cl</a><a href="/cotizaciones/">Soy instalador <span aria-hidden="true">↗</span></a></header>
+<main class="shell">
+<section class="hero" aria-labelledby="title"><p class="tag">HERRAMIENTAS PARA TRABAJAR · CHILE</p>
+<h1 id="title">Antes de pedir una cotización de <em>aire acondicionado.</em></h1>
+<p>Reúne en un solo mensaje lo que ya sabes de tu instalación. Marca «No lo sé» cuando falten datos y deja que el técnico los confirme.</p>
+<div class="badges"><span>Sin fotos obligatorias</span><span>Sin dirección exacta</span><span>Sin registro</span></div>
+</section>
+<noscript><p>Activa JavaScript para armar y descargar la ficha. Los datos se procesan en el navegador.</p></noscript>
+<div class="workspace">
+<section aria-labelledby="form-title" class="card editor">
+ <p class="tag">01 / TUS DATOS DEL PROYECTO</p><h2 id="form-title">Describe el lugar y el equipo</h2>
+ <form id="form" autocomplete="off">
+  <label for="comuna">Comuna <span>(obligatorio)</span></label>
+  <input id="comuna" name="comuna" required maxlength="50" placeholder="Ej.: Macul" aria-describedby="comuna-help">
+  <p class="hint" id="comuna-help">No pongas tu dirección, teléfono ni RUT.</p>
+  <label for="equipo">¿Ya tienes equipo?</label>
+  <select id="equipo" name="equipo"><option>No lo sé todavía</option><option>Ya tengo el equipo</option><option>Necesito equipo e instalación</option><option>Quiero reemplazar un equipo existente</option></select>
+  <label for="modelo">Modelo o capacidad <span>(opcional)</span></label>
+  <input id="modelo" name="modelo" maxlength="90" placeholder="Ej.: split mural, 12.000 BTU">
+  <label for="distancia">Distancia aproximada entre las unidades</label>
+  <select id="distancia" name="distancia"><option>No lo sé</option><option>Hasta 3 m aprox.</option><option>Más de 3 m y hasta 5 m aprox.</option><option>Más de 5 m y hasta 10 m aprox.</option><option>Más de 10 m aprox.</option></select>
+  <label for="acceso">¿Cómo se accede al lugar de la unidad exterior?</label>
+  <select id="acceso" name="acceso"><option>No lo sé</option><option>A nivel de piso</option><option>Desde un balcón o terraza</option><option>Fachada, techo u otro acceso elevado</option><option>Otro acceso o por confirmar</option></select>
+  <label for="electricidad">¿Qué sabes de la alimentación eléctrica prevista?</label>
+  <select id="electricidad" name="electricidad"><option>No lo sé; que lo revise el técnico</option><option>Veo un punto eléctrico cerca, sin verificar</option><option>No identifico un punto eléctrico cerca</option><option>El técnico ya revisó ese punto</option></select>
+  <p class="hint">Indica solo lo que ya conoces. No pruebes ni manipules la instalación para completar la ficha.</p>
+  <label for="visita">¿Quieres una visita técnica?</label>
+  <select id="visita" name="visita"><option>Primero quiero conversar con el técnico</option><option>Sí, quiero coordinar una visita</option><option>Quiero saber si la visita tiene costo</option><option>Ya tengo una visita coordinada</option></select>
+  <div class="actions"><button class="quiet" type="button" id="example">Ver un ejemplo</button><button class="quiet" type="button" id="clear">Limpiar</button></div>
+ </form>
+</section>
+<section aria-labelledby="preview-title" class="card output">
+ <p class="tag">02 / RESUMEN PARA COMPARTIR</p><h2 id="preview-title">Tu ficha de previsita</h2>
+ <p>Compártela solo con el técnico que tú elijas. Aquí no se agenda ni se envía nada.</p>
+ <label class="screen-reader" for="preview">Texto de la ficha</label><textarea id="preview" rows="13" readonly spellcheck="false"></textarea>
+ <div class="actions"><button type="submit" form="form" class="primary" id="copy">Copiar para WhatsApp</button><button type="button" id="download">Descargar .txt</button></div>
+ <p id="status" class="hint status" role="status"></p>
+ <p class="note">Esta ficha no calcula un precio ni certifica que la instalación sea viable. El técnico debe confirmar recorrido, acceso y condiciones en terreno cuando corresponda.</p>
+</section>
+</div>
+<section class="faq"><h2>Antes de hablar con el instalador</h2>
+<details><summary>¿Tengo que medir la distancia?</summary><p>No. Si ya tienes una referencia aproximada, indícala; si no, marca «No lo sé». El recorrido definitivo se confirma con el técnico.</p></details>
+<details><summary>¿Necesito subir fotos o dejar mi dirección?</summary><p>No. La ficha te pide la comuna para dar contexto. Si el técnico requiere otros antecedentes, decides qué compartir y por qué canal.</p></details>
+<details><summary>¿Qué hago si soy instalador?</summary><p>Puedes usar el <a href="/cotizaciones/">cotizador de instalaciones</a> para armar tu propuesta en CLP y compartirla en PDF.</p></details>
+</section>
+</main>
+<footer class="mast shell"><a href="/">dantagle.cl</a><span>Tus respuestas no se guardan en el sitio.</span></footer>
+</body>
+</html>

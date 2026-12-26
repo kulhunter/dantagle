@@ -1,5 +1,6 @@
 import {products,demo,blank,esc,money,palettes} from "./model.js";
 import {startGame} from "./game.js";
+import {decodeBackup,encodeBackup,MAX_BACKUP_BYTES} from "./draft-backup.js";
 const product=document.body.dataset.product,P=products[product],root=document.querySelector("#app"),$=q=>root.querySelector(q),API="/api/checkout/v1";
 let draft=blank(product),step=0,stopGame=null,serial=0,orderId="",preview=false,opened=new Set(),giftData=null;
 const key="dan.exp.draft."+product;
@@ -10,10 +11,55 @@ function click(q,fn){$(q)?.addEventListener("click",fn)}
 function field(label,k,value,max,area=false,placeholder=""){return '<div class="field"><label for="f-'+k+'">'+esc(label)+'</label>'+(area?'<textarea':'<input type="text"')+' id="f-'+k+'" required maxlength="'+max+'" placeholder="'+esc(placeholder)+'"'+(area?'>'+esc(value)+'</textarea>':' value="'+esc(value)+'">')+'</div>'}
 const audioHtml=d=>d.audio&&/^data:audio\/(mpeg|mp4|ogg|webm|wav);base64,[A-Za-z0-9+/=]+$/.test(d.audio)?'<div class="audio-note"><label>Escucha mi mensaje</label><audio controls preload="metadata" src="'+esc(d.audio)+'"></audio></div>':"";
 const photoHtml=d=>d.photo&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(d.photo)?'<img class="photo-thumb" src="'+esc(d.photo)+'" alt="Recuerdo personal">':"";
+
+const saleReady=config=>config?.enabled===true&&config.amount===P.price&&config.delivery==="experience"&&["sandbox","production"].includes(config.mode);
+async function refreshPublication(revision){
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),4000);
+ let config;
+ try{
+  const response=await fetch(API+"/config?product="+product,{cache:"no-store",credentials:"same-origin",signal:controller.signal});
+  if(response.ok)config=await response.json();
+ }catch{}finally{clearTimeout(timer);}
+ if(revision!==serial)return;
+ const el=$("#publication-status"),price=$("#publication-price");
+ if(!el)return;
+ if(saleReady(config)&&config.mode==="production"){
+  price.hidden=false;
+  el.textContent="Personaliza y prueba gratis. Pagas solo si quieres publicar tu regalo.";
+ }else if(saleReady(config)&&config.mode==="sandbox"){
+  el.textContent="Entorno de prueba: la publicación no genera un cobro real.";
+ }else{
+  el.textContent="Editor y vista previa gratis. Los pagos y la publicación de enlaces aún no están activos.";
+ }
+}
+function downloadDraft(){
+ const status=$("#backup-status");
+ try{
+  const url=URL.createObjectURL(new Blob([encodeBackup(product,draft)],{type:"application/json"}));
+  const link=document.createElement("a");link.href=url;link.download=product+"-borrador.json";
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  status.textContent="Borrador descargado. El archivo contiene tu personalización; guárdalo en privado.";
+ }catch(error){status.textContent=error.message;}
+}
+async function importDraft(event){
+ const input=event.currentTarget,file=input.files[0];
+ if(!file)return;
+ const status=$("#backup-status"),revision=serial;
+ try{
+  if(file.size>MAX_BACKUP_BYTES)throw new Error("El archivo supera el tamaño máximo.");
+  const next=decodeBackup(product,await file.text());
+  if(revision!==serial)return;
+  if(!confirm("¿Reemplazar el borrador abierto por el archivo seleccionado?"))return;
+  draft=next;save();step=0;editor();
+ }catch(error){if(revision===serial)status.textContent=error.message;}finally{input.value="";}
+}
+
 function hero(){
- ++serial;preview=false;history.replaceState(null,"",location.pathname);document.querySelector(".nav").hidden=false;
- mount('<section class="hero"><div><div class="eyebrow">'+P.tag+'</div><h1>'+P.headline+'</h1><p>'+P.desc+'</p><div class="hero-price"><strong>'+money(P.price)+'</strong><span>CLP · pago único</span></div><div class="actions"><button class="primary" id="create">'+P.label+' →</button><button class="secondary" id="demo">Ver ejemplo</button></div><p class="micro">Personaliza y prueba gratis. Pagas solo cuando quieras publicar tu regalo.</p><button class="secondary" style="margin-top:12px;padding:8px 12px;min-height:36px;font-size:12px" id="recover">Recuperar mi compra</button></div><div class="hero-art '+(product==="abrelo-cuando"?"letter-art":"")+'">'+(product==="abrelo-cuando"?'<img src="'+P.image+'" alt="Sobres de cartas" id="hero-photo"><div class="envelope-big" aria-hidden="true"><span class="seal">♡</span></div>':"")+'<div class="art-copy"><div class="eyebrow" style="color:#fce0a0">EDICIÓN PARA DOS</div><h2>'+P.title+'</h2><p>'+esc(P.delivery)+'</p></div></div></section><div class="featurebar">'+P.features.map(x=>'<span><i>✦</i>'+esc(x)+'</span>').join("")+'</div><section class="lower"><h2>De tus recuerdos a un regalo.</h2><div class="examples"><div class="example"><div class="eyebrow">Personaliza</div><h3>Que lleve sus nombres</h3><p>Escribe sus momentos y la sorpresa que quieres entregar.</p></div><div class="example"><div class="eyebrow">Prueba</div><h3>Vívelo antes de pagar</h3><p>La vista previa es interactiva, no una imagen estática.</p></div><div class="example"><div class="eyebrow">Entrega</div><h3>Un enlace para esa persona</h3><p>Comparte el regalo privado por WhatsApp o donde quieras. No requiere cuenta para recibirlo.</p></div></div></section>');
- $("#hero-photo")?.addEventListener("error",e=>e.target.remove());click("#create",()=>{step=0;editor()});click("#demo",()=>experience(demo(product),true));click("#recover",()=>statusPage());
+ const revision=++serial;preview=false;history.replaceState(null,"",location.pathname);document.querySelector(".nav").hidden=false;
+ mount('<section class="hero"><div><div class="eyebrow">'+P.tag+'</div><h1>'+P.headline+'</h1><p>'+P.desc+'</p><div class="hero-price" id="publication-price" hidden><strong>'+money(P.price)+'</strong><span>CLP · pago único</span></div><div class="actions"><button class="primary" id="create">'+P.label+' →</button><button class="secondary" id="demo">Ver ejemplo</button></div><p class="micro" id="publication-status" role="status">Editor y vista previa gratis. Consultando la disponibilidad de publicación…</p><button class="secondary" style="margin-top:12px;padding:8px 12px;min-height:36px;font-size:12px" id="recover">Recuperar mi compra</button></div><div class="hero-art '+(product==="abrelo-cuando"?"letter-art":"")+'">'+(product==="abrelo-cuando"?'<img src="'+P.image+'" alt="Sobres de cartas" id="hero-photo"><div class="envelope-big" aria-hidden="true"><span class="seal">♡</span></div>':"")+'<div class="art-copy"><div class="eyebrow" style="color:#fce0a0">EDICIÓN PARA DOS</div><h2>'+P.title+'</h2><p>'+esc(P.delivery)+'</p></div></div></section><div class="featurebar">'+P.features.map(x=>'<span><i>✦</i>'+esc(x)+'</span>').join("")+'</div><section class="lower"><h2>De tus recuerdos a un regalo.</h2><div class="examples"><div class="example"><div class="eyebrow">Personaliza</div><h3>Que lleve sus nombres</h3><p>Escribe sus momentos y la sorpresa que quieres entregar.</p></div><div class="example"><div class="eyebrow">Prueba</div><h3>Vívelo antes de pagar</h3><p>La vista previa es interactiva, no una imagen estática.</p></div><div class="example"><div class="eyebrow">Entrega</div><h3>Un enlace para esa persona</h3><p>Comparte el regalo privado por WhatsApp o donde quieras. No requiere cuenta para recibirlo.</p></div></div></section>');
+ $("#hero-photo")?.addEventListener("error",e=>e.target.remove());click("#create",()=>{step=0;editor()});click("#demo",()=>experience(demo(product),true));click("#recover",()=>statusPage());void refreshPublication(revision);
 }
 function editor(){
  ++serial;history.replaceState(null,"",location.pathname);
@@ -24,9 +70,11 @@ function editor(){
  if(product==="aventura"){fields=draft.memories.map((v,i)=>field(["¿Cómo empezó todo?","Un recuerdo inolvidable","Algo que quieren vivir juntos"][i],"memory"+i,v,280,true,["Cuéntame cómo se conocieron…","Un día que nunca olvidarían…","Un sueño que compartan…"][i])).join("")}
  else{fields=draft.letters.map((v,i)=>'<div class="field"><label for="title'+i+'">Sobre '+(i+1)+' · Ábrelo cuando…</label><input required id="title'+i+'" maxlength="65" value="'+esc(v.title)+'"><textarea required aria-label="Mensaje del sobre '+(i+1)+'" id="letter'+i+'" maxlength="900" placeholder="Escribe una carta para este momento…">'+esc(v.message)+'</textarea></div>').join("")}
  }else{fields=field(product==="aventura"?"La carta al final":"Dedicatoria de bienvenida","message",draft.message,900,true,"Escribe algo que venga de ti…")+'<div class="field"><label for="photo">Una fotografía (opcional)</label><input type="file" id="photo" accept="image/jpeg,image/png,image/webp"><small>Se optimiza en tu dispositivo. No se envía hasta iniciar la compra.</small><div id="photo-preview">'+photoHtml(draft)+'</div><button type="button" id="remove-photo" class="secondary" '+(draft.photo?"":"hidden")+'>Quitar fotografía</button><p id="photo-status" class="micro"></p></div><div class="field"><label for="audio">Un mensaje de voz (opcional)</label><input type="file" id="audio" accept="audio/mpeg,audio/mp4,audio/ogg,audio/webm,audio/wav"><small>Sube un audio breve de hasta 135 KB. No se envía hasta iniciar la compra.</small><div id="audio-preview">'+audioHtml(draft)+'</div><button type="button" id="remove-audio" class="secondary" '+(draft.audio?"":"hidden")+'>Quitar audio</button><p id="audio-status" class="micro"></p></div>'; }
- mount('<div class="stepper">'+P.steps.map((x,i)=>'<div class="'+(i===step?"active":i<step?"done":"")+'"><i></i><span>'+esc(x)+'</span></div>').join("")+'</div><section class="editor"><div class="panel"><div class="eyebrow">'+P.title+'</div><h2>'+P.steps[step]+'</h2><form id="editor-form">'+fields+'<div id="editor-error" role="alert" class="error"></div><div class="editor-nav"><button class="secondary" type="button" id="back">'+(step?"Anterior":"Volver")+'</button><button class="primary" type="submit">'+(step===2?"Ver mi regalo →":"Continuar →")+'</button></div></form></div><aside class="side-card"><div class="picture '+(product==="abrelo-cuando"?"letter":"")+'">'+(product==="abrelo-cuando"?'<div class="envelope-big" style="margin:50px auto"><span class="seal">♡</span></div>':"")+'</div><div class="side-copy"><div class="eyebrow">TU EDICIÓN</div><h2 id="side-title">'+esc(draft.to||"Alguien especial")+'</h2><p id="side-note">'+esc(draft.from?"De "+draft.from:P.delivery)+'</p><p class="micro">El borrador queda en esta pestaña.</p></div></aside></section>');
+ mount('<div class="stepper">'+P.steps.map((x,i)=>'<div class="'+(i===step?"active":i<step?"done":"")+'"><i></i><span>'+esc(x)+'</span></div>').join("")+'</div><section class="editor"><div class="panel"><div class="eyebrow">'+P.title+'</div><h2>'+P.steps[step]+'</h2><form id="editor-form">'+fields+'<div id="editor-error" role="alert" class="error"></div><div class="editor-nav"><button class="secondary" type="button" id="back">'+(step?"Anterior":"Volver")+'</button><button class="primary" type="submit">'+(step===2?"Ver mi regalo →":"Continuar →")+'</button></div></form></div><aside class="side-card"><div class="picture '+(product==="abrelo-cuando"?"letter":"")+'">'+(product==="abrelo-cuando"?'<div class="envelope-big" style="margin:50px auto"><span class="seal">♡</span></div>':"")+'</div><div class="side-copy"><div class="eyebrow">TU EDICIÓN</div><h2 id="side-title">'+esc(draft.to||"Alguien especial")+'</h2><p id="side-note">'+esc(draft.from?"De "+draft.from:P.delivery)+'</p><p class="micro">El borrador queda en esta pestaña. Descarga una copia si quieres retomarlo después.</p><div class="draft-actions"><button type="button" class="secondary" id="backup-draft">Descargar borrador</button><label class="secondary" for="import-draft">Cargar borrador</label><input type="file" id="import-draft" accept=".json,application/json"><p class="micro" role="status" id="backup-status"></p></div></div></aside></section>');
  function reflect(){if(step===0){draft.from=$("#f-from").value;draft.to=$("#f-to").value;$("#side-title").textContent=draft.to||"Alguien especial";$("#side-note").textContent=draft.from?"De "+draft.from:P.delivery}else if(step===1){if(product==="aventura")draft.memories=draft.memories.map((_,i)=>$("#f-memory"+i).value);else draft.letters=draft.letters.map((_,i)=>({title:$("#title"+i).value,message:$("#letter"+i).value}))}else draft.message=$("#f-message").value;save()}
  $("#editor-form").addEventListener("input",reflect);
+ click("#backup-draft",()=>{reflect();downloadDraft()});
+ $("#import-draft").addEventListener("change",importDraft);
  root.querySelectorAll("[data-palette]").forEach(b=>b.onclick=()=>{draft[b.dataset.palette]=+b.dataset.value;root.querySelectorAll('[data-palette="'+b.dataset.palette+'"]').forEach(x=>x.setAttribute("aria-pressed",String(x===b)));save()});
  click("#back",()=>{reflect();if(step){step--;editor()}else hero()});
  $("#editor-form").onsubmit=e=>{e.preventDefault();reflect();const values=step===0?[draft.to,draft.from]:step===1?(product==="aventura"?draft.memories:draft.letters.flatMap(x=>[x.title,x.message])):[draft.message];if(values.some(x=>!x.trim())){$("#editor-error").textContent="Completa los campos antes de continuar.";return}if(step<2){step++;editor()}else experience(draft,true)};
@@ -57,7 +105,7 @@ async function checkout(){
  if(giftData!==draft||!draft.to.trim()||!draft.from.trim()||!draft.message.trim()||(product==="aventura"?draft.memories.some(x=>!x.trim()):draft.letters.some(x=>!x.title.trim()||!x.message.trim()))){step=0;editor();return}
  history.replaceState(null,"",location.pathname);const gen=++serial;payment("Tu regalo está listo para publicar.",'<p>Comprobando el pago seguro…</p>');
  let config;try{config=await call("/config?product="+product)}catch{}if(gen!==serial)return;
- if(!config?.enabled||config.amount!==P.price||config.delivery!=="experience"){payment("Tu regalo está listo.",'<p>La vista previa ya funciona. La publicación de pago todavía no está habilitada. No realizaremos ningún cobro.</p><button class="primary" id="again">Volver a mi regalo</button><button class="secondary" id="edit">Editar mi regalo</button><button class="secondary" id="recover">Recuperar mi compra</button>');click("#again",()=>experience(draft,true));click("#edit",()=>{step=0;editor()});click("#recover",statusPage);return}
+ if(!saleReady(config)){payment("Tu regalo está listo.",'<p>La vista previa ya funciona. La publicación de pago todavía no está habilitada. No realizaremos ningún cobro.</p><button class="primary" id="again">Volver a mi regalo</button><button class="secondary" id="edit">Editar mi regalo</button><button class="secondary" id="recover">Recuperar mi compra</button>');click("#again",()=>experience(draft,true));click("#edit",()=>{step=0;editor()});click("#recover",statusPage);return}
  let old;try{old=await call("/status",{product})}catch{payment("No pudimos verificar tu pedido.",'<button class="secondary" id="recover">Consultar pedido</button>');click("#recover",statusPage);return}
  if(old&&["pending","creating","create_uncertain"].includes(old.status)){orderId=old.orderId;statusPage();return}
  payment("Publica tu regalo.",'<p>'+esc(P.delivery)+' Enlace privado por 365 días desde la confirmación del pago.</p><div class="hero-price"><strong>'+money(P.price)+'</strong><span>CLP · pago único</span></div>'+(config.mode==="sandbox"?'<p class="status">Modo de prueba · sin cobro real</p>':"")+'<form id="pay"><div class="field"><label for="email">Correo electrónico</label><input id="email" type="email" required maxlength="254" autocomplete="email" placeholder="tu@correo.cl"></div><label class="consent"><input type="checkbox" id="consent" required> Autorizo almacenar mi personalización durante la vigencia del enlace y confirmo que tengo permiso para compartir su contenido. <a href="/politica-de-privacidad.html" target="_blank" rel="noopener">Privacidad</a></label><button class="primary" type="submit">Continuar a Flow →</button><p id="err" role="alert" class="error"></p></form><button class="secondary" id="edit">Volver al regalo</button>');

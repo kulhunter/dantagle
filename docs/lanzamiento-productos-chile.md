@@ -23,3 +23,10 @@ Señales de compra, no estimaciones de tráfico: [Prummo](https://prummo.app/es-
 ## Informe de la mañana
 
 Verificar rutas/HTTP, pruebas de navegador y estado de checkout por separado. Para ventas: informar solo pedidos pagados verificados y el importe, sin nombres, y separar sandbox y simulaciones. Para SEO: distinguir URL publicada, sitemap enviado, indexación e impresiones; son estados distintos y ningún ranking queda probado por una noche de trabajo.
+
+## Herramientas de la segunda tanda
+
+- `/previsita-aire-acondicionado/`: formulario breve para que el cliente entregue información útil antes de hablar con un técnico; no pide dirección ni fotos, no guarda ni envía respuestas. Complementa el cotizador, no confunde un resumen con un presupuesto firme.
+- `/juego-imprimible/kit-detectives/`: primera edición de muestra totalmente gratuita. Ocho pistas, cartas y diplomas en Carta, más guía privada de montaje. No es una compra ni un formato genérico vacío.
+- Nuestra aventura y Ábrelo cuando avisan el estado de publicación antes de mostrar precio; se puede exportar/importar un borrador en el dispositivo. El archivo contiene material personal: no es un enlace alojado ni una compra.
+- Verificación de páginas y checkout de solo lectura: `node scripts/smoke-public.mjs`. Para exigir un checkout real: `node scripts/smoke-public.mjs --require-checkout`. Que el primer comando pase no significa que la API de pago esté vendiendo.

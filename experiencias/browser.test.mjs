@@ -22,13 +22,15 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const base='http://127.0.0.1:'+server.address().port;
 let browser;
 try{
- browser=await chromium.launch({headless:true});
+ browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE});
  for(const mode of ['desktop','mobile']){
  const ctx=await browser.newContext(mode==='mobile'?{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2}:{viewport:{width:1366,height:900}});
  const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
  const visible=async s=>{await page.locator(s).waitFor({state:'visible',timeout:7000})};
  const layout=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow '+mode);
  await page.goto(base+'/aventura/');await visible('#create');await layout();
+ await page.waitForFunction(()=>document.querySelector('#publication-status')?.textContent.includes('todavía')||document.querySelector('#publication-status')?.textContent.includes('aún no'));
+ assert.equal(await page.locator('#publication-price').isVisible(),false);
  await page.locator('#demo').click();await visible('canvas');await page.locator('#over-next').click();await layout();
  const initial=await page.locator('canvas').evaluate(c=>c.toDataURL());
  if(mode==='mobile'){
@@ -37,7 +39,15 @@ try{
  assert.notEqual(await page.locator('canvas').evaluate(c=>c.toDataURL()),initial);
  await page.locator('#leave').click();await visible('#create');
  await page.goto(base+'/abrelo-cuando/');await visible('#create');await layout();await page.locator('#create').click();
- await page.locator('#f-from').fill('Daniel');await page.locator('#f-to').fill('Persona especial');await page.locator('button[type=submit]').click();
+ await page.locator('#f-from').fill('Daniel');await page.locator('#f-to').fill('Persona especial');
+ const pendingBackup=page.waitForEvent('download');await page.locator('#backup-draft').click();
+ const backup=await pendingBackup;assert.equal(backup.suggestedFilename(),'abrelo-cuando-borrador.json');
+ const saved=await readFile(await backup.path());
+ await page.locator('#f-to').fill('Nombre de reemplazo');
+ page.once('dialog',dialog=>dialog.accept());
+ await page.locator('#import-draft').setInputFiles({name:'copia.json',mimeType:'application/json',buffer:saved});
+ await page.waitForFunction(()=>document.querySelector('#f-to')?.value==='Persona especial');
+ await page.locator('button[type=submit]').click();
  for(let i=0;i<5;i++){await page.locator('#title'+i).fill('Momento '+i);await page.locator('#letter'+i).fill('Mensaje exclusivo '+i)}
  await page.locator('button[type=submit]').click();await page.locator('#f-message').fill('Una dedicatoria única');await page.locator('button[type=submit]').click();
  await visible('.letters-cover');assert.ok((await page.locator('h1').textContent()).includes('Persona especial'));await layout();await page.locator('#open-letters').click();await layout();

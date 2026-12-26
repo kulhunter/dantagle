@@ -32,7 +32,7 @@ jobs:
         with:
           node-version: '24'
       - run: node --check taller/app.js && node --check mision/app.js && node --check workers/dantagle-checkout/index.mjs
-      - run: node --test workers/dantagle-checkout/test.mjs taller/test.mjs experiencias/game.test.mjs
+      - run: node --test workers/dantagle-checkout/test.mjs taller/test.mjs experiencias/game.test.mjs experiencias/draft-backup.test.mjs
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 10
