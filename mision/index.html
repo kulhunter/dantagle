@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MISIÓN — Convierte sus recuerdos en una aventura | Dan Tagle</title>
+<meta name="description" content="Crea un juego de aventura protagonizado por alguien especial. Personaliza los recuerdos, las pistas y el final, y juega una vista previa gratuita.">
+<meta name="theme-color" content="#111b1a">
+<link rel="canonical" href="https://dantagle.cl/mision/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="MISIÓN — Hay historias que merecen ser jugadas">
+<meta property="og:description" content="Una aventura que solo esa persona podría vivir. Crea y prueba tu misión personalizada.">
+<meta property="og:image" content="https://dantagle.cl/mision/assets/valley.webp">
+<meta property="og:url" content="https://dantagle.cl/mision/">
+<link rel="preload" href="assets/valley.webp" as="image">
+<link rel="preload" href="assets/fraunces.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="./" aria-label="MISIÓN inicio"><span class="brandmark" aria-hidden="true">✦</span><span>MISIÓN<span class="branddot">.</span></span></a>
+  <a class="parent-brand" href="/productos/">por <strong>Dan Tagle</strong></a>
+  <button class="quiet top-draft" id="resume" hidden>Continuar mi misión <span>↗</span></button>
+  <a class="quiet top-products" href="/productos/">Productos <span>↗</span></a>
+</header>
+<main id="app">
+  <section id="landing">
+    <div class="hero">
+      <div class="hero-art"></div><div class="hero-vignette"></div>
+      <div class="firefly-layer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="hero-inner">
+        <div class="eyebrow"><span class="tiny-star">✦</span> Una aventura hecha de recuerdos</div>
+        <h1>Hay historias que<br class="desktop-break"> merecen ser <em>jugadas.</em></h1>
+        <p>Convierte lo que han vivido juntos en un mundo de pistas, luces secretas y una sorpresa que nadie más podría encontrar.</p>
+        <div class="hero-actions">
+          <button class="primary" id="start">Crear mi misión <span aria-hidden="true">→</span></button>
+          <button class="outline" id="demo"><span aria-hidden="true">▶</span> Jugar un ejemplo</button>
+        </div>
+        <p class="price-note">Crea y prueba gratis · Edición completa propuesta: US$19,90 · Sin suscripción</p>
+      </div>
+      <div class="scene-caption"><span class="tiny-star">✦</span> El valle de los recuerdos</div>
+    </div>
+    <section class="details" aria-labelledby="details-title">
+      <div class="detail-heading"><h2 id="details-title">No es solo un juego.<br> <em>Es su historia.</em></h2><p>Tú conoces los detalles que importan. MISIÓN los convierte en una aventura para explorar, descubrir y recordar.</p></div>
+      <div class="chapter-cards">
+        <article><div class="chapter-pic pic-path"><span class="chapter-symbol">✦</span></div><h3>Luces de la memoria</h3><p>Encuentra fragmentos ocultos de un recuerdo real.</p></article>
+        <article><div class="chapter-pic pic-bridge"><span class="chapter-symbol">◇</span></div><h3>El puente secreto</h3><p>Solo quien conoce tu historia sabe cómo cruzarlo.</p></article>
+        <article><div class="chapter-pic pic-stars"><span class="chapter-symbol">✧</span></div><h3>El observatorio</h3><p>Un mensaje que espera al final del viaje.</p></article>
+      </div>
+      <button class="primary details-cta" id="start-bottom">Crear mi misión gratis <span>→</span></button>
+      <p class="tiny">La edición completa todavía no está a la venta. Puedes jugar y crear tu vista previa.</p>
+    </section>
+    <footer class="site-footer"><a href="/productos/">Productos de Dan Tagle</a><a href="/politica-de-privacidad.html">Privacidad</a></footer>
+  </section>
+
+  <section id="builder" class="builder" hidden>
+    <div class="wizard-head">
+      <div class="wizard-title"><button id="leave-editor" class="icon-button" aria-label="Volver al inicio">←</button><span>Tu aventura</span><span id="save-status" class="save-status" aria-live="polite"></span></div>
+      <div class="progress-meta"><span id="step-label"></span><span id="step-count"></span></div>
+      <div class="progress-track" role="progressbar" aria-label="Progreso de creación" aria-valuemin="0" aria-valuemax="5" aria-valuenow="1" id="progress"><div id="progress-fill"></div></div>
+    </div>
+    <div class="wizard-grid">
+      <section id="step-body" class="step-body" aria-labelledby="step-title"></section>
+      <aside class="live-card" aria-label="Vista previa de tu historia">
+        <div id="live-visual" class="live-visual"><div class="live-shade"></div><div class="live-content"><span class="seal">✦</span><div id="live-title">Una aventura para alguien especial</div><small id="live-occasion">Un regalo para recordar</small></div></div>
+        <div class="live-info"><div><strong>Tu misión toma forma</strong><p id="live-summary">Los detalles que agregues aparecerán en el juego.</p></div><span id="live-count" aria-label="Detalles completos">0/5</span></div>
+        <div id="live-steps" class="live-steps"></div>
+      </aside>
+    </div>
+    <div class="wizard-footer">
+      <button id="prev" class="secondary back-button">← Atrás</button>
+      <div id="wizard-feedback" class="wizard-feedback" role="status"></div>
+      <button id="next" class="primary next-button">Continuar <span>→</span></button>
+    </div>
+  </section>
+
+  <section id="game" class="game-shell" hidden>
+    <div class="game-toolbar"><button class="icon-button" id="game-exit" aria-label="Volver">←</button><span id="game-mode">Vista previa</span><span class="game-progress" id="game-progress" aria-live="polite">✦ 0/3</span></div>
+    <div class="game-stage" id="game-stage">
+      <div class="game-background" id="game-background"></div>
+      <div class="game-shade"></div>
+      <div class="firefly-layer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <div id="game-content" class="game-content"></div>
+      <div id="hotspots" class="hotspots"></div>
+      <div id="game-feedback" class="game-feedback" aria-live="polite"></div>
+    </div>
+    <div class="game-bottom" id="game-bottom"></div>
+    <div class="map-progress" id="map-progress" aria-label="Capítulos"></div>
+  </section>
+  <section id="activation" class="activation" hidden></section>
+</main>
+<noscript><p class="noscript">Activa JavaScript para crear y explorar tu misión.</p></noscript>
+<div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>
