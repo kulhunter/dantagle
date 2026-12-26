@@ -19,29 +19,28 @@ y regalo salen de ese ajuste, no del encabezado de la petición.
    staging una base D1 y un bucket R2 privado, y rellenar sus bindings. Mantener
    igualmente `BROWSER` y los limitadores: la comprobación de disponibilidad
    es compartida con los imprimibles.
-2. Desde la raíz, generar sólo los assets públicos que requiere esta prueba
-   (no publicar el repositorio como assets):
+2. Desde la raíz, empaquetar sólo los archivos públicos que requieren los dos
+   editores, en una carpeta nueva fuera del repositorio. Desde la rama de
+   integración el script detecta si corresponde incluir el respaldo de
+   borradores; también comprueba los tipos y referencias estáticas conocidas.
+   No copiar el repositorio entero: el paquete excluye cuentas, secretos,
+   otros productos y la portada del sitio.
+
    ```sh
-   dest=workers/dantagle-checkout/.staging-assets
-   mkdir -p "$dest"/{aventura,abrelo-cuando,experiencias/vendor}
-   cp aventura/index.html "$dest/aventura/"
-   cp abrelo-cuando/index.html "$dest/abrelo-cuando/"
-   cp experiencias/{app.js,game.js,model.js,draft-backup.js,style.css,cartas.webp} "$dest/experiencias/"
-   cp -R experiencias/vendor/. "$dest/experiencias/vendor/"
-   cp _headers politica-de-privacidad.html "$dest/"
+   scratch="$(mktemp -d)"
+   node workers/dantagle-checkout/prepare-staging-assets.mjs "$scratch/site"
+   WRANGLER_SEND_METRICS=false npx --yes wrangler@4.177.0 deploy \
+     --config workers/dantagle-checkout/wrangler.staging.example.toml \
+     --assets "$scratch/site" --dry-run --outdir "$scratch/bundle"
    ```
-   Probar directamente `/aventura/` y `/abrelo-cuando/`. Este build mínimo
-   no busca desplegar el home, el catálogo general ni los imprimibles.
-   Antes de configurar DNS, bindings o credenciales, validar el paquete desde
-   la raíz con `WRANGLER_SEND_METRICS=false npx --yes wrangler@4.177.0 deploy
-   --config workers/dantagle-checkout/wrangler.staging.example.toml --dry-run
-   --outdir /tmp/dantagle-staging-bundle` (en una línea). La plantilla conserva
-   los recursos de prueba sin conectar y el checkout apagado; `--dry-run` no
-   despliega nada. El bundle debe incluir `taller/print.js` y usar únicamente
-   `.staging-assets/` como raíz pública.
+
+   El ensayo de empaquetado no despliega ni contacta Flow. La plantilla
+   tiene checkout apagado y no conecta los recursos reales.
+   En el entorno de staging, probar `/aventura/` y `/abrelo-cuando/`.
 3. Desplegar **sólo el Worker de staging**, primero con checkout desactivado y
    usando siempre `--config wrangler.staging.toml` desde
-   `workers/dantagle-checkout`. En ese mismo Worker guardar mediante
+   `workers/dantagle-checkout` y `--assets "$scratch/site"` con el paquete
+   preparado en el paso anterior. En ese mismo Worker guardar mediante
    `wrangler secret put NOMBRE --config wrangler.staging.toml` las credenciales
    **Flow Sandbox** (`FLOW_API_KEY`, `FLOW_SECRET_KEY`) y claves exclusivas de
    staging de 32 bytes (64 hex) para `DATA_ENCRYPTION_KEY` y
