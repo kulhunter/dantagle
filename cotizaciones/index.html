@@ -6,7 +6,7 @@
 <meta name="description" content="Cotiza instalación de aire acondicionado: mano de obra, equipo, cañería extra, visita y acceso. Genera una propuesta en CLP con IVA opcional, PDF y texto para WhatsApp.">
 <link rel="canonical" href="https://dantagle.cl/cotizaciones/">
 <meta property="og:type" content="website"><meta property="og:title" content="Cotizador de aire acondicionado en Chile"><meta property="og:description" content="Cotiza equipo, instalación base, cañería adicional y visita. Genera una propuesta con IVA opcional, PDF y resumen para WhatsApp."><meta property="og:url" content="https://dantagle.cl/cotizaciones/">
-<link rel="stylesheet" href="./style.css"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><script type="module" src="./app.js"></script>
+<link rel="stylesheet" href="./style.css?v=import1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><script type="module" src="./app.js?v=import1"></script>
 </head>
 <body>
 <header class="mast"><a class="brand" href="/"><span>DT.</span> dantagle.cl</a><span class="tag">HERRAMIENTAS · CHILE</span></header>
@@ -32,6 +32,15 @@
     <label>Fecha de emisión <span>*</span><input name="issued" type="date" required></label>
     <label>Válida hasta <small>Opcional</small><input name="expires" type="date"></label>
    </div></fieldset>
+   <details class="previsit" id="previsit-import">
+    <summary>Importar ficha de previsita</summary>
+    <p class="hint" id="previsit-help">Pega el texto completo que te envió el cliente. Solo completa comuna, equipo y acceso si están vacíos. No importa precios, contactos ni metros incluidos.</p>
+    <label for="previsit-text">Texto de la ficha</label>
+    <textarea id="previsit-text" rows="5" maxlength="1800" spellcheck="false" aria-describedby="previsit-help" placeholder="Hola, quisiera pedir una cotización para instalar aire acondicionado."></textarea>
+    <button type="button" class="ghost" id="apply-previsit">Aplicar datos a la cotización</button>
+    <p class="hint" id="previsit-status" role="status" aria-atomic="true"></p>
+    <a class="hint" href="/previsita-aire-acondicionado/">Ver la ficha que recibe el cliente ↗</a>
+   </details>
    <fieldset><legend>Alcance de la instalación</legend>
     <div class="fields">
      <label>Equipo / capacidad<input name="equipment" maxlength="100" placeholder="Ej.: split mural, 12.000 BTU"></label>
