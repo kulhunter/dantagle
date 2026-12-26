@@ -25,6 +25,13 @@
   <url><loc>https://dantagle.cl/firma.html</loc><lastmod>2026-04-26</lastmod><priority>0.8</priority></url>
   <url><loc>https://dantagle.cl/pass.html</loc><lastmod>2026-04-26</lastmod><priority>0.8</priority></url>
 
+  <!-- Laboratorio de herramientas gratuitas -->
+  <url><loc>https://dantagle.cl/herramientas/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://dantagle.cl/cotizaciones/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://dantagle.cl/cobro-claro/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://dantagle.cl/juego-imprimible/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://dantagle.cl/album-fotos-qr-eventos/</loc><lastmod>2026-12-26</lastmod></url>
+
   <!-- Blog Archive (High Value Strategy) -->
   <url><loc>https://dantagle.cl/blog/el-trafico-web-esta-muriendo-google.html</loc><lastmod>2026-04-26</lastmod><priority>0.7</priority></url>
   <url><loc>https://dantagle.cl/blog/el-cm-murio-orquestador-comunidades.html</loc><lastmod>2026-04-26</lastmod><priority>0.7</priority></url>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cobro Claro: plan de pagos para freelancers en Chile | Dan Tagle</title>
+<meta name="description" content="Organiza el anticipo, los hitos y el saldo de tus proyectos en pesos chilenos. Copia recordatorios de pago, descarga un CSV o imprime tu plan. Gratis, sin cuenta.">
+<link rel="canonical" href="https://dantagle.cl/cobro-claro/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Cobro Claro: plan de pagos para freelancers">
+<meta property="og:description" content="Separa anticipo, hitos y saldo. Lleva las fechas y copia un recordatorio cuando lo necesites.">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" type="module"></script>
+</head>
+<body>
+<header><div class="wrap bar"><a href="/" class="brand">Dan Tagle <span>/ herramientas</span></a><span class="tag">GRATIS · SIN CUENTA</span></div></header>
+<main class="wrap">
+<section class="intro">
+<p class="eyebrow">COBRO CLARO / 01</p>
+<h1>Que no se te quede un pago en el aire.</h1>
+<p>Arma un plan de pagos en pesos chilenos, registra lo que ya te pagaron y ten listo un recordatorio para cada cuota.</p>
+<a class="button primary" href="#plan">Armar mi plan</a>
+</section>
+<section id="plan" class="panel">
+<div class="section-head"><div><h2>Plan de pagos</h2><p>Puedes usar el nombre del cliente o un alias. No se guardan datos bancarios.</p></div><button type="button" id="example">Cargar ejemplo</button></div>
+<div class="fields">
+<label>Proyecto<input id="project" maxlength="120" placeholder="Ej. Diseño de tienda"></label>
+<label>Cliente <small>opcional</small><input id="client" maxlength="120" placeholder="Ej. Tienda Norte"></label>
+<label>Total del proyecto en CLP<input id="total" inputmode="numeric" type="number" min="0" max="999999999999" step="1" placeholder="600000"></label>
+</div>
+<div class="totals">
+<div><span>Por asignar</span><strong id="unassigned">$0</strong></div>
+<div><span>Recibido</span><strong id="received">$0</strong></div>
+<div><span>Pendiente del total</span><strong id="pending">$0</strong></div>
+</div>
+<p id="validation" class="validation"></p>
+<div id="milestones" class="milestones"></div>
+<button id="add" type="button">+ Agregar hito</button>
+<div class="outputs">
+<button id="csv" type="button" class="primary">Descargar CSV</button>
+<button id="print" type="button">Imprimir / guardar PDF</button>
+<button id="reset" type="button">Borrar plan</button>
+</div>
+<p class="privacy">El plan se guarda solo en este navegador. Si borras sus datos, pierdes el plan. Guarda un CSV o PDF si quieres conservar una copia.</p>
+<p class="status" id="status" role="status" aria-live="polite"></p>
+</section>
+<section id="reminder" class="panel" hidden>
+<h2>Recordatorio de pago</h2>
+<p>Puedes editar el texto antes de copiarlo. Cobro Claro no envía nada por ti.</p>
+<label for="draft">Texto para copiar</label>
+<textarea id="draft" rows="5"></textarea>
+<button class="primary" id="copy" type="button">Copiar texto</button>
+<p id="copy-status" role="status"></p>
+</section>
+<section class="guide">
+<h2>Cómo organizar el cobro de un proyecto</h2>
+<ol><li><strong>Acuerda un anticipo.</strong> Anota cuánto se paga antes de empezar y pon una fecha.</li><li><strong>Vincula los hitos a entregables.</strong> Nómbralos de forma que el cliente sepa qué está pagando, por ejemplo “Primera maqueta aprobada”.</li><li><strong>Deja visible el saldo final.</strong> Marca el dinero recibido recién cuando lo tengas. Si hay un atraso, copia el recordatorio y envíalo tú por el canal acordado.</li></ol>
+<h2>Preguntas frecuentes</h2>
+<details><summary>¿Puedo incluir IVA?</summary><p>Ingresa el total acordado con tu cliente, con IVA incluido si corresponde. Cobro Claro no calcula impuestos ni reemplaza documentos tributarios.</p></details>
+<details><summary>¿Mi cliente puede abrir el plan desde su celular?</summary><p>No hay enlace compartido por ahora. Puedes guardar el plan en PDF y enviárselo tú.</p></details>
+<details><summary>¿La herramienta cobra o envía mensajes automáticamente?</summary><p>No. Solo organiza montos y fechas, y prepara un texto que puedes copiar. No conecta cuentas, no procesa pagos y no envía recordatorios.</p></details>
+</section>
+</main>
+<footer class="wrap"><a href="/">Dan Tagle</a> / Cobro Claro · Herramienta gratuita</footer>
+</body></html>

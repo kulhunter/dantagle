@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self' blob: data:">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Álbum de fotos para eventos: crea una revista imprimible | Dan Tagle</title>
+<meta name="description" content="Crea una revista imprimible con las fotos de tu matrimonio, cumpleaños o celebración. Prueba el editor gratis. Tus fotos no salen de tu dispositivo.">
+<link rel="canonical" href="https://dantagle.cl/album-fotos-qr-eventos/">
+<meta property="og:title" content="La fiesta desde todos · Revista de fotos para eventos">
+<meta property="og:description" content="Elige tus fotos y convierte la celebración en una revista para guardar, imprimir o enviar como PDF.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_CL">
+<meta property="og:url" content="https://dantagle.cl/album-fotos-qr-eventos/">
+<link rel="stylesheet" href="./styles.css">
+<script type="module" src="./album.js"></script>
+</head>
+<body>
+<header class="top shell"><a href="/productos/" class="brand">DAN TAGLE <span>·</span> PRODUCTOS</a><a href="#editor">Ir al editor <span class="nav-arrow" aria-hidden="true"></span></a></header>
+<main>
+<section class="hero shell" aria-labelledby="hero-title">
+ <div class="hero-copy"><p class="eyebrow"><span></span> ESTUDIO DE RECUERDOS / 01</p>
+ <h1 id="hero-title">La fiesta<br>desde <em>todos.</em></h1>
+ <p class="lede">Las fotos que no estaban en el plan suelen ser las mejores. Conviértelas en una revista para guardar, imprimir o compartir en PDF.</p>
+ <a class="button primary" href="#editor">Armar mi revista <span class="nav-arrow" aria-hidden="true"></span></a><p class="fine">Gratis · Sin cuenta · Tus fotos no se suben</p></div>
+ <div class="hero-art" aria-hidden="true">
+  <div class="hero-paper"><div class="paper-header"><span>ARCHIVO PERSONAL</span><span>VOL. 01</span></div><div class="cover-art art-1"></div><div class="cover-type">Una noche<br><em>en el puerto.</em></div><div class="paper-header"><span>VALPARAÍSO, CHILE</span><span>EDICIÓN DE MUESTRA</span></div></div>
+  <span class="tag">EL DÍA DESPUÉS<br>DE LA FIESTA.</span>
+ </div>
+</section>
+<section class="steps"><div class="shell steps-grid">
+ <article><b>01</b><h2>Una portada tuya</h2><p>Escribe el nombre de la celebración y elige el estilo de tu revista.</p></article>
+ <article><b>02</b><h2>Tus mejores fotos</h2><p>Elige, ordena y agrega pies de foto. La primera imagen será la portada.</p></article>
+ <article><b>03</b><h2>Lista para guardar</h2><p>Imprime tu revista o elige «Guardar como PDF» en el menú de impresión.</p></article>
+</div></section>
+<section class="editor shell" id="editor" aria-labelledby="editor-title">
+ <p class="eyebrow"><span></span> EL TALLER</p><h2 id="editor-title">Edita tu recuerdo.</h2><p>La muestra usa ilustraciones originales. Cámbialas por las fotos de tu matrimonio, cumpleaños o celebración.</p>
+ <div class="workspace">
+  <div class="controls">
+   <h3>Detalles de la edición</h3>
+   <label for="title">Nombre de la celebración</label><input id="title" maxlength="75" value="Una noche en el puerto">
+   <div class="pair"><div><label for="place">Lugar</label><input id="place" maxlength="46" value="Valparaíso, Chile"></div><div><label for="date">Fecha</label><input id="date" type="date" value="2026-12-12"></div></div>
+   <label for="note">Nota de apertura</label><textarea id="note" rows="3" maxlength="240">Brindamos cuando el sol se escondió. La sobremesa duró un poquito más.</textarea>
+   <label for="theme">Estilo</label><select id="theme"><option value="ink">Tinta y naranja</option><option value="sea">Azul y cobre</option><option value="rose">Vino y rosa</option></select>
+   <h3>Tus fotos <span id="count"></span></h3>
+   <div class="uploader"><label class="file-choice" for="files">Elegir fotos del dispositivo</label><input id="files" type="file" accept=".jpg,.jpeg,.png,.webp" multiple></div>
+   <p class="fine">JPG, PNG o WebP. Hasta 12 fotos de 12 MB cada una. Si tu iPhone guarda en HEIC, exporta primero a JPG.</p>
+   <p id="status" class="status" role="status" aria-live="polite"></p>
+   <ol id="photos" class="photo-list" aria-label="Fotos de la revista"></ol>
+   <button type="button" class="button primary" id="print">Imprimir / guardar PDF <span class="nav-arrow" aria-hidden="true"></span></button>
+   <p class="fine">El borrador dura lo que esta pestaña. Guarda el PDF antes de cerrar.</p>
+   <button type="button" class="text-button" id="demo">Volver a la muestra</button>
+  </div>
+  <div class="preview"><div class="preview-label">VISTA PREVIA <span>FORMATO A4</span></div><div id="magazine" data-theme="ink"></div></div>
+ </div>
+ <noscript>Activa JavaScript para editar y generar tu revista en tu dispositivo.</noscript>
+</section>
+<section class="faq shell" aria-labelledby="faq-title">
+ <p class="eyebrow"><span></span> ANTES DE EMPEZAR</p><h2 id="faq-title">Preguntas frecuentes.</h2>
+ <details><summary>¿Es un álbum colaborativo con código QR?</summary><p>Todavía no. Hoy solo está disponible el editor local de revistas. No crea un QR de subida ni aloja una galería para invitados. Puedes pedir las fotos por el medio que ya uses y luego seleccionarlas aquí.</p></details>
+ <details><summary>¿Cómo comparto la revista?</summary><p>Pulsa «Imprimir / guardar PDF» y elige «Guardar como PDF». En iPhone, abre la vista previa de impresión y usa «Compartir» para guardar o enviar el PDF. El archivo también lo puedes enviar por WhatsApp o correo. También puedes mandarlo a imprimir en A4. El resultado no es una página web alojada.</p></details>
+ <details><summary>¿Qué pasa con mis fotos?</summary><p>El editor trabaja en esta pestaña y no envía tus fotos al servidor ni las guarda entre sesiones. Tú decides con quién compartir el PDF terminado.</p></details>
+</section>
+</main>
+<footer class="site-footer shell"><a href="/productos/">DAN TAGLE · PRODUCTOS</a><span>Hecho para recordar.</span></footer>
+<template id="photo-row"><li><div class="thumb"></div><div class="photo-field"><label></label><input maxlength="90" placeholder="Escribe un pie de foto"><div class="photo-actions"><button type="button" data-action="up">↑</button><button type="button" data-action="down">↓</button><button type="button" data-action="remove">Quitar</button></div></div></li></template>
+</body>
+</html>
