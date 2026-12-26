@@ -73,7 +73,7 @@ export function launchAdventure(root, data, { onExit = () => {}, onFinish = () =
     root.replaceChildren();
   };
   function emit(type) {
-    try { onEvent(type, {}); } catch { /* optional hooks cannot stop a chapter */ }
+    try { onEvent(type, type === 'game_finished' ? {} : { stage: phase + 1 }); } catch { /* optional hooks cannot stop a chapter */ }
   }
   const E = (tag, className, text) => {
     const el = document.createElement(tag);
