@@ -2,7 +2,7 @@ import { parseArgs } from 'node:util';
 import { pathToFileURL } from 'node:url';
 
 const canonicalOrigin='https://dantagle.cl';
-export const publicRoutes=Object.freeze(['/herramientas/','/cotizaciones/','/juego-imprimible/','/cobro-claro/','/album-fotos-qr-eventos/','/previsita-aire-acondicionado/','/juego-imprimible/kit-detectives/','/aventura/','/abrelo-cuando/']);
+export const publicRoutes=Object.freeze(['/herramientas/','/cotizaciones/','/juego-imprimible/','/cobro-claro/','/album-fotos-qr-eventos/','/previsita-aire-acondicionado/','/juego-imprimible/kit-detectives/','/aventura/','/abrelo-cuando/','/productos/']);
 export const publicDownloads=Object.freeze(['acertijos','imagenes','guia'].map(kind=>'/juego-imprimible/kit-detectives/detectives-'+kind+'.pdf'));
 const products=['aventura','abrelo-cuando'];
 

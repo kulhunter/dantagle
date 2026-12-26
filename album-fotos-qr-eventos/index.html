@@ -12,8 +12,8 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_CL">
 <meta property="og:url" content="https://dantagle.cl/album-fotos-qr-eventos/">
-<link rel="stylesheet" href="./styles.css">
-<script type="module" src="./album.js"></script>
+<link rel="stylesheet" href="./styles.css?v=2">
+<script type="module" src="./album.js?v=2"></script>
 </head>
 <body>
 <header class="top shell"><a href="/productos/" class="brand">DAN TAGLE <span>·</span> PRODUCTOS</a><a href="#editor">Ir al editor <span class="nav-arrow" aria-hidden="true"></span></a></header>
@@ -30,7 +30,7 @@
 </section>
 <section class="steps"><div class="shell steps-grid">
  <article><b>01</b><h2>Una portada tuya</h2><p>Escribe el nombre de la celebración y elige el estilo de tu revista.</p></article>
- <article><b>02</b><h2>Tus mejores fotos</h2><p>Elige, ordena y agrega pies de foto. La primera imagen será la portada.</p></article>
+ <article><b>02</b><h2>Tus mejores fotos</h2><p>Elige, ordena y agrega pies de foto. Puedes llevar cualquier imagen a la portada.</p></article>
  <article><b>03</b><h2>Lista para guardar</h2><p>Imprime tu revista o elige «Guardar como PDF» en el menú de impresión.</p></article>
 </div></section>
 <section class="editor shell" id="editor" aria-labelledby="editor-title">
@@ -46,7 +46,8 @@
    <div class="uploader"><label class="file-choice" for="files">Elegir fotos del dispositivo</label><input id="files" type="file" accept=".jpg,.jpeg,.png,.webp" multiple></div>
    <p class="fine">JPG, PNG o WebP. Hasta 12 fotos de 12 MB cada una. Si tu iPhone guarda en HEIC, exporta primero a JPG.</p>
    <p id="status" class="status" role="status" aria-live="polite"></p>
-   <ol id="photos" class="photo-list" aria-label="Fotos de la revista"></ol>
+   <p class="fine" id="photo-help">Usa ↑ y ↓ para ordenar. «Usar de portada» lleva esa foto al comienzo sin cambiar el orden de las demás.</p>
+   <ol id="photos" aria-describedby="photo-help" class="photo-list" aria-label="Fotos de la revista"></ol>
    <button type="button" class="button primary" id="print">Imprimir / guardar PDF <span class="nav-arrow" aria-hidden="true"></span></button>
    <p class="fine">El borrador dura lo que esta pestaña. Guarda el PDF antes de cerrar.</p>
    <button type="button" class="text-button" id="demo">Volver a la muestra</button>
@@ -63,6 +64,6 @@
 </section>
 </main>
 <footer class="site-footer shell"><a href="/productos/">DAN TAGLE · PRODUCTOS</a><span>Hecho para recordar.</span></footer>
-<template id="photo-row"><li><div class="thumb"></div><div class="photo-field"><label></label><input maxlength="90" placeholder="Escribe un pie de foto"><div class="photo-actions"><button type="button" data-action="up">↑</button><button type="button" data-action="down">↓</button><button type="button" data-action="remove">Quitar</button></div></div></li></template>
+<template id="photo-row"><li><div class="thumb"></div><div class="photo-field"><label></label><input maxlength="90" placeholder="Escribe un pie de foto"><div class="photo-actions"><button type="button" data-action="up">↑</button><button type="button" data-action="down">↓</button><button type="button" data-action="remove">Quitar</button><button type="button" data-action="cover">Usar de portada</button></div></div></li></template>
 </body>
 </html>
