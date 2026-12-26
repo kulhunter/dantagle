@@ -44,7 +44,7 @@ jobs:
         with:
           node-version: '24'
       - run: node --check taller/app.js && node --check mision/app.js && node --check workers/dantagle-checkout/index.mjs
-      - run: node --test workers/dantagle-checkout/test.mjs taller/test.mjs experiencias/game.test.mjs experiencias/draft-backup.test.mjs scripts/smoke-public.test.mjs cobro-claro/backup.test.mjs cotizaciones/previsit.test.mjs
+      - run: node --test workers/dantagle-checkout/test.mjs taller/test.mjs experiencias/game.test.mjs experiencias/draft-backup.test.mjs scripts/smoke-public.test.mjs cobro-claro/backup.test.mjs cotizaciones/previsit.test.mjs aventura/crear/funnel.test.mjs aventura/crear/play.test.mjs
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -61,6 +61,7 @@ jobs:
       - run: node previsita-aire-acondicionado/browser.test.mjs
       - run: node cobro-claro/browser.test.mjs
       - run: node taller/hub.browser.test.mjs
+      - run: node aventura/crear/journey.browser.test.mjs
       - name: Test local album cover selection
         run: |
           python3 -m http.server 8439 --bind 127.0.0.1 >/tmp/album-ci.log 2>&1 &
