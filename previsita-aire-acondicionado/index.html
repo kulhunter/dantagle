@@ -7,7 +7,7 @@
 <link rel="canonical" href="https://dantagle.cl/previsita-aire-acondicionado/">
 <meta property="og:type" content="website"><meta property="og:title" content="Ficha para pedir una cotización de aire acondicionado"><meta property="og:description" content="Reúne los datos que ya conoces, descarga la ficha o copia el mensaje para tu técnico. No necesitas fotos, cuenta ni dirección exacta."><meta property="og:url" content="https://dantagle.cl/previsita-aire-acondicionado/">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<link rel="stylesheet" href="./style.css"><script defer src="./app.js"></script>
+<link rel="stylesheet" href="./style.css?v=guidance1"><script defer src="./app.js?v=guidance1"></script>
 </head>
 <body>
 <header class="mast shell"><a class="brand" href="/"><b>DT.</b> dantagle.cl</a><a href="/cotizaciones/">Soy instalador <span aria-hidden="true">↗</span></a></header>
@@ -30,20 +30,21 @@
   <label for="modelo">Modelo o capacidad <span>(opcional)</span></label>
   <input id="modelo" name="modelo" maxlength="90" placeholder="Ej.: split mural, 12.000 BTU">
   <label for="distancia">Distancia aproximada entre las unidades</label>
-  <select id="distancia" name="distancia"><option>No lo sé</option><option>Hasta 3 m aprox.</option><option>Más de 3 m y hasta 5 m aprox.</option><option>Más de 5 m y hasta 10 m aprox.</option><option>Más de 10 m aprox.</option></select>
+  <select id="distancia" name="distancia"><option data-check="recorrido entre las unidades">No lo sé</option><option>Hasta 3 m aprox.</option><option>Más de 3 m y hasta 5 m aprox.</option><option>Más de 5 m y hasta 10 m aprox.</option><option data-review="recorrido largo declarado">Más de 10 m aprox.</option></select>
   <label for="acceso">¿Cómo se accede al lugar de la unidad exterior?</label>
-  <select id="acceso" name="acceso"><option>No lo sé</option><option>A nivel de piso</option><option>Desde un balcón o terraza</option><option>Fachada, techo u otro acceso elevado</option><option>Otro acceso o por confirmar</option></select>
+  <select id="acceso" name="acceso"><option data-check="acceso a la unidad exterior">No lo sé</option><option>A nivel de piso</option><option data-check="acceso desde el balcón o la terraza">Desde un balcón o terraza</option><option data-review="acceso exterior elevado">Fachada, techo u otro acceso elevado</option><option data-check="acceso a la unidad exterior">Otro acceso o por confirmar</option></select>
   <label for="electricidad">¿Qué sabes de la alimentación eléctrica prevista?</label>
-  <select id="electricidad" name="electricidad"><option>No lo sé; que lo revise el técnico</option><option>Veo un punto eléctrico cerca, sin verificar</option><option>No identifico un punto eléctrico cerca</option><option>El técnico ya revisó ese punto</option></select>
+  <select id="electricidad" name="electricidad"><option data-check="alimentación eléctrica">No lo sé; que lo revise el técnico</option><option data-check="alimentación eléctrica">Veo un punto eléctrico cerca, sin verificar</option><option data-review="punto eléctrico por revisar">No identifico un punto eléctrico cerca</option><option>El técnico ya revisó ese punto</option></select>
   <p class="hint">Indica solo lo que ya conoces. No pruebes ni manipules la instalación para completar la ficha.</p>
   <label for="visita">¿Quieres una visita técnica?</label>
-  <select id="visita" name="visita"><option>Primero quiero conversar con el técnico</option><option>Sí, quiero coordinar una visita</option><option>Quiero saber si la visita tiene costo</option><option>Ya tengo una visita coordinada</option></select>
+  <select id="visita" name="visita"><option>Primero quiero conversar con el técnico</option><option data-visit="request">Sí, quiero coordinar una visita</option><option data-visit="price">Quiero saber si la visita tiene costo</option><option data-visit="scheduled">Ya tengo una visita coordinada</option></select>
   <div class="actions"><button class="quiet" type="button" id="example">Ver un ejemplo</button><button class="quiet" type="button" id="clear">Limpiar</button></div>
  </form>
 </section>
 <section aria-labelledby="preview-title" class="card output">
  <p class="tag">02 / RESUMEN PARA COMPARTIR</p><h2 id="preview-title">Tu ficha de previsita</h2>
  <p>Compártela solo con el técnico que tú elijas. Aquí no se agenda ni se envía nada.</p>
+ <aside class="guidance" aria-labelledby="guidance-title" hidden id="guidance-box"><h3 id="guidance-title">Siguiente paso sugerido</h3><p id="guidance" role="status" aria-atomic="true"></p></aside>
  <label class="screen-reader" for="preview">Texto de la ficha</label><textarea id="preview" rows="13" readonly spellcheck="false"></textarea>
  <div class="actions"><button type="submit" form="form" class="primary" id="copy">Copiar para WhatsApp</button><button type="button" id="download">Descargar .txt</button></div>
  <p id="status" class="hint status" role="status"></p>
