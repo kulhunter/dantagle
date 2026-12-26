@@ -51,6 +51,7 @@ name = "CALLBACK_LIMIT"
 namespace_id = "26012513"
 [ratelimits.simple]
 limit = 120
+period = 60
 
 [triggers]
 crons = ["17 5 * * *"]

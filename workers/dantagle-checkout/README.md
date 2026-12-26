@@ -32,6 +32,13 @@ y regalo salen de ese ajuste, no del encabezado de la petición.
    ```
    Probar directamente `/aventura/` y `/abrelo-cuando/`. Este build mínimo
    no busca desplegar el home, el catálogo general ni los imprimibles.
+   Antes de configurar DNS, bindings o credenciales, validar el paquete desde
+   la raíz con `WRANGLER_SEND_METRICS=false npx --yes wrangler@4.177.0 deploy
+   --config workers/dantagle-checkout/wrangler.staging.example.toml --dry-run
+   --outdir /tmp/dantagle-staging-bundle` (en una línea). La plantilla conserva
+   los recursos de prueba sin conectar y el checkout apagado; `--dry-run` no
+   despliega nada. El bundle debe incluir `taller/print.js` y usar únicamente
+   `.staging-assets/` como raíz pública.
 3. Desplegar **sólo el Worker de staging**, primero con checkout desactivado y
    usando siempre `--config wrangler.staging.toml` desde
    `workers/dantagle-checkout`. En ese mismo Worker guardar mediante
