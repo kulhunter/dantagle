@@ -50,3 +50,9 @@ Hay tres resultados distintos: la landing devuelve HTTP 200, el Worker informa c
 ### Imprimibles: muestra gratuita, serie pagada solo si se valida
 
 [Mundo Pequemagia](https://payhip.com/b/Yg9pP) vende una búsqueda de cumpleaños en PDF y tiene un [pack de actividades](https://payhip.com/b/bnCyJ). [Zalunira Chile](https://cl.zalunira.net/) ofrece búsquedas, investigaciones y kits para edades distintas. Esto demuestra que la categoría tiene oferta pagada, no sus ventas ni el volumen de búsqueda. Detectives en casa se mantiene como muestra original: mismo caso en dos modos por edad, con instrucciones de montaje separadas del material infantil. Si hay uso real, el producto para probar es una serie de tres expedientes originales para distintas edades, no ponerle precio retroactivo a la muestra. Medir descargas totales y, solo con personas que acepten la prueba, tiempo de preparación y si pudieron empezar sin pedir ayuda.
+
+### Catálogo sin una promesa falsa de compra
+
+El catálogo `/productos/` muestra Nuestra aventura y Ábrelo cuando como borradores locales, sin un precio que sugiera que ya se pueden comprar. También lleva a la descarga de Detectives en casa. Estos tres enlaces se ven aunque el navegador no ejecute JavaScript, y la edición del resto del catálogo sigue funcionando con JavaScript. El índice `/herramientas/` enlaza al cotizador como paso separado, al respaldo de Cobro Claro y al kit gratuito.
+
+La revista de recuerdos permite subir una foto a la portada con un toque, conserva los pies y el orden del resto, y sigue exportando como PDF A4 mediante el navegador. Antes de probar una versión comercial, medir el valor de la revista armada frente a los álbumes colaborativos; la herramienta publicada no recibe fotos de invitados ni genera QR.

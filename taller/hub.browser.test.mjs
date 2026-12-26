@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { resolve,sep,extname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const { chromium,devices } = createRequire(new URL('../experiencias/package.json',import.meta.url))('playwright');
+const root=resolve(fileURLToPath(new URL('../',import.meta.url)));
+const remote=process.env.SITE_ORIGIN;
+const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp'};
+const server=createServer(async(req,res)=>{
+  const path=new URL(req.url,'http://127.0.0.1').pathname;
+  const name=resolve(root,'.'+path+(path.endsWith('/')?'index.html':''));
+  if(!name.startsWith(root+sep)||!types[extname(name)])return res.writeHead(404).end();
+  try{return res.writeHead(200,{'content-type':types[extname(name)]}).end(await readFile(name));}
+  catch{return res.writeHead(404).end();}
+});
+if(!remote)await new Promise(done=>server.listen(0,'127.0.0.1',done));
+const origin=remote?new URL(remote).origin:'http://127.0.0.1:'+server.address().port;
+let browser;
+try{
+  browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,args:['--no-sandbox','--disable-dev-shm-usage']});
+  for(const options of [{viewport:{width:1280,height:800},javaScriptEnabled:true},{...devices['iPhone 11'],javaScriptEnabled:false}]){
+    const context=await browser.newContext(options);
+    const page=await context.newPage(),errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    assert.equal((await page.goto(origin+'/productos/')).status(),200);
+    for(const [path,headline,label] of [
+      ['/aventura/','Nuestra aventura','Borrador local'],
+      ['/abrelo-cuando/','Ábrelo cuando','Borrador local'],
+      ['/juego-imprimible/kit-detectives/','Detectives en casa','Kit gratuito']
+    ]){
+      const card=page.locator('#hub-grid > a[href="'+path+'"]');
+      await card.waitFor();
+      assert.equal(await card.count(),1);
+      assert.equal(await card.locator('h2').textContent(),headline);
+      const text=await card.innerText();
+      assert.ok(text.includes(label));
+      assert.doesNotMatch(text,/\$\s*\d|\bcomprar\b/i);
+    }
+    if(options.javaScriptEnabled){
+      await page.locator('#hub-grid a[href="/micomuna/"]').waitFor();
+      assert.equal(await page.locator('#hub-grid a[href="/aventura/"]').count(),1);
+    }
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    await page.locator('a[href="/juego-imprimible/kit-detectives/"]').click();
+    await page.locator('a[download][href="./detectives-guia.pdf"]').waitFor();
+    assert.equal(new URL(page.url()).pathname,'/juego-imprimible/kit-detectives/');
+    assert.deepEqual(errors,[]);
+    console.log(options.javaScriptEnabled?'Desktop con JS: catálogo existente y cards únicas.':'iPhone 11 emulado sin JS: cards, estados y navegación visibles.');
+    await context.close();
+  }
+}finally{await browser?.close();if(!remote)await new Promise(done=>server.close(done));}

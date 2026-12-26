@@ -96,8 +96,9 @@ function render(focusId = null, action = null) {
     input.addEventListener('input', () => { photo.caption = input.value; drawMagazine(); });
     for (const button of row.querySelectorAll('button')) {
       const action = button.dataset.action;
-      const verb = { up: 'Subir', down: 'Bajar', remove: 'Quitar' }[action];
-      button.setAttribute('aria-label', verb + ' ' + photo.name);
+      const verb = { up: 'Subir', down: 'Bajar', remove: 'Quitar', cover: 'Usar de portada' }[action];
+      button.setAttribute('aria-label', verb + ': ' + photo.name);
+      if (action === 'cover' && i === 0) button.hidden = true;
       button.disabled = action === 'up' ? i === 0 : action === 'down' ? i === photos.length - 1 : false;
     }
     row.addEventListener('click', event => {
@@ -107,6 +108,12 @@ function render(focusId = null, action = null) {
         if (photo.url) URL.revokeObjectURL(photo.url);
         photos.splice(i, 1);
         render(photos[i]?.id ?? photos[i - 1]?.id, 'remove');
+      } else if (button.dataset.action === 'cover') {
+        if (i === 0) return;
+        photos.splice(i, 1);
+        photos.unshift(photo);
+        render(photo.id, 'cover');
+        $('status').textContent = photo.name + ' ahora es la portada.';
       } else {
         const j = i + (button.dataset.action === 'up' ? -1 : 1);
         if (j < 0 || j >= photos.length) return;
@@ -121,7 +128,7 @@ function render(focusId = null, action = null) {
   $('print').disabled = photos.length === 0;
   if (focusId !== null) {
     const row = list.querySelector('[data-id="' + focusId + '"]');
-    const target = row?.querySelector('button[data-action="' + action + '"]:not(:disabled)') ?? row?.querySelector('input');
+    const target = row?.querySelector('button[data-action="' + action + '"]:not(:disabled):not([hidden])') ?? row?.querySelector('input');
     (target ?? $('files')).focus();
   }
   drawMagazine();
@@ -173,7 +180,7 @@ $('files').addEventListener('change', async event => {
       try { selected.push(await loadFile(file)); } catch { skipped.push(file.name); }
     }
     const beyond = Math.max(0, files.length - (maxPhotos - previous.length));
-    if (selected.length) photos = [...previous, ...selected];
+    if (selected.length) photos = [...photos.filter(photo => !photo.art), ...selected];
     const pieces = [];
     if (selected.length) pieces.push(selected.length + (selected.length === 1 ? ' foto añadida.' : ' fotos añadidas.'));
     if (skipped.length) pieces.push('No pudimos abrir ' + skipped.length + (skipped.length === 1 ? ' foto.' : ' fotos.') + ' Revisa el formato y tamaño.');

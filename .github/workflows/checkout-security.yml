@@ -9,6 +9,8 @@ on:
       - 'aventura/**'
       - 'abrelo-cuando/**'
       - 'taller/**'
+      - 'productos/**'
+      - 'album-fotos-qr-eventos/**'
       - 'mision/**'
       - 'scripts/smoke-public*.mjs'
       - '.github/workflows/checkout-security.yml'
@@ -21,6 +23,8 @@ on:
       - 'aventura/**'
       - 'abrelo-cuando/**'
       - 'taller/**'
+      - 'productos/**'
+      - 'album-fotos-qr-eventos/**'
       - 'mision/**'
       - 'scripts/smoke-public*.mjs'
       - '.github/workflows/checkout-security.yml'
@@ -54,3 +58,14 @@ jobs:
       - run: node experiencias/browser.test.mjs
       - run: node previsita-aire-acondicionado/browser.test.mjs
       - run: node cobro-claro/browser.test.mjs
+      - run: node taller/hub.browser.test.mjs
+      - name: Test local album cover selection
+        run: |
+          python3 -m http.server 8439 --bind 127.0.0.1 >/tmp/album-ci.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            curl -fsS http://127.0.0.1:8439/album-fotos-qr-eventos/ >/dev/null 2>&1 && break
+            sleep 0.1
+          done
+          node album-fotos-qr-eventos/cover.smoke.cjs
