@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cotizador de instalación de aire acondicionado en Chile | PDF y WhatsApp</title>
+<meta name="description" content="Cotiza instalación de aire acondicionado: mano de obra, equipo, cañería extra, visita y acceso. Genera una propuesta en CLP con IVA opcional, PDF y texto para WhatsApp.">
+<link rel="canonical" href="https://dantagle.cl/cotizaciones/">
+<meta property="og:type" content="website"><meta property="og:title" content="Cotizador de aire acondicionado en Chile"><meta property="og:description" content="Cotiza equipo, instalación base, cañería adicional y visita. Genera una propuesta con IVA opcional, PDF y resumen para WhatsApp."><meta property="og:url" content="https://dantagle.cl/cotizaciones/">
+<link rel="stylesheet" href="./style.css"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><script type="module" src="./app.js"></script>
+</head>
+<body>
+<header class="mast"><a class="brand" href="/"><span>DT.</span> dantagle.cl</a><span class="tag">HERRAMIENTAS · CHILE</span></header>
+<main>
+<section class="hero">
+ <div><p class="kicker">01 / HERRAMIENTAS PARA TRABAJAR</p>
+ <h1>Cotiza instalaciones<br> <em>de aire acondicionado.</em></h1>
+ <p class="lede">Separa mano de obra, equipo, cañería extra y acceso. Entrega una propuesta en CLP con el alcance claro, en PDF o lista para pegar en WhatsApp.</p>
+ <div class="buttons"><a class="primary" href="#editor">Crear una cotización <span aria-hidden="true">↘</span></a><button id="example" type="button" class="ghost">Cargar un ejemplo</button></div>
+ <p class="trust">Gratis · Sin cuenta · Tus datos no salen del navegador</p></div>
+ <aside class="hero-art" aria-hidden="true"><span>CLP</span><div><small>DOCUMENTO / 001</small><b>Cotización</b><i></i><i></i><i></i><strong>$156.574</strong></div></aside>
+</section>
+<noscript><p>Activa JavaScript para usar el editor interactivo y generar tu cotización.</p></noscript>
+<div class="workspace" id="editor">
+ <section class="form-pane" aria-labelledby="editor-title">
+  <p class="kicker">01 / EDITOR</p><h2 id="editor-title">Completa tu cotización</h2>
+  <form id="quote" autocomplete="off">
+   <fieldset><legend>Tu negocio y tu cliente</legend><div class="fields">
+    <label>Tu nombre o empresa <span>*</span><input name="business" required maxlength="100" placeholder="Tu empresa"></label>
+    <label>Cliente o empresa <span>*</span><input name="customer" required maxlength="100" placeholder="Para quién es"></label>
+    <label>Logo <small>PNG, JPG o WebP · 2 MB</small><input id="logo" type="file" accept="image/png,image/jpeg,image/webp"></label><label>Tu contacto <small>Opcional</small><input name="contact" maxlength="100" placeholder="Correo o teléfono"></label>
+    <label>Folio <small>Opcional</small><input name="folio" maxlength="30" placeholder="COT-001"></label>
+    <label>Fecha de emisión <span>*</span><input name="issued" type="date" required></label>
+    <label>Válida hasta <small>Opcional</small><input name="expires" type="date"></label>
+   </div></fieldset>
+   <fieldset><legend>Alcance de la instalación</legend>
+    <div class="fields">
+     <label>Equipo / capacidad<input name="equipment" maxlength="100" placeholder="Ej.: split mural, 12.000 BTU"></label>
+     <label>Ubicación o comuna<input name="location" maxlength="80" placeholder="Ej.: Macul, Santiago"></label>
+     <label>Acceso o altura<input name="access" maxlength="100" placeholder="Ej.: exterior accesible desde terraza"></label>
+     <label>Metros incluidos en el servicio base<input name="included" inputmode="decimal" maxlength="8" placeholder="Ej.: 3"></label>
+    </div>
+    <p class="hint">Describe lo que observaste o lo que debes confirmar en visita. Esta herramienta no valida condiciones de instalación.</p>
+   </fieldset>
+   <fieldset><legend>Partidas y adicionales</legend>
+    <div class="presets" aria-label="Agregar partida sugerida"><button type="button" data-preset="Equipo de aire acondicionado">+ Equipo</button><button type="button" data-preset="Cañería adicional (m)">+ Cañería por metro</button><button type="button" data-preset="Acceso especial o trabajo en altura">+ Acceso</button><button type="button" data-preset="Visita técnica">+ Visita</button><button type="button" data-preset="Materiales y accesorios">+ Materiales</button></div>
+    <p class="hint">Las partidas opcionales se muestran aparte y no se suman al total.</p>
+    <p class="hint">Ingresa precios unitarios en pesos, sin IVA. Puedes usar valores como 25.000.</p>
+    <div id="lines"></div><button id="add-line" class="ghost" type="button">+ Agregar ítem</button>
+   </fieldset>
+   <fieldset><legend>Descuento e IVA</legend>
+    <div class="fields">
+      <label>Descuento (%)<input name="discount" inputmode="decimal" value="0" maxlength="6" aria-describedby="discount-hint"></label>
+      <label class="check"><input name="vat" type="checkbox"><span>Agregar IVA (19%)</span></label>
+    </div><p id="discount-hint" class="hint">Primero se aplica el descuento. Si activas el IVA, se suma después.</p>
+   </fieldset>
+   <fieldset><legend>Condiciones <small>Opcional</small></legend><label class="visually-hidden" for="notes">Condiciones, plazos y forma de pago</label><textarea name="notes" id="notes" rows="3" maxlength="900" placeholder="Ej.: Plazo de entrega de 10 días hábiles. 50% de anticipo."></textarea></fieldset>
+   <p id="form-error" class="error" role="alert" hidden></p>
+   <button class="primary full" type="submit">Imprimir o guardar PDF <span aria-hidden="true">↗</span></button>
+   <p class="hint">En el diálogo de impresión elige «Guardar como PDF». No se envía al cliente automáticamente.</p>
+   <button id="copy" class="ghost full" type="button">Copiar resumen para WhatsApp</button>
+   <p id="copy-status" class="hint" role="status" hidden></p><textarea id="copy-fallback" rows="6" aria-label="Resumen para copiar manualmente" readonly hidden></textarea>
+   <button id="clear" class="link-button" type="button">Limpiar todo</button>
+  </form>
+ </section>
+ <section class="preview" aria-labelledby="preview-title">
+  <p class="kicker">02 / VISTA PREVIA</p><h2 id="preview-title">Así la verá tu cliente</h2>
+  <article id="document" class="sheet" aria-label="Documento de cotización">
+    <header class="quote-title"><div><img id="doc-logo" alt="" hidden><div id="doc-business" class="business">Tu empresa</div><div id="doc-contact" class="quiet" hidden></div></div><div><strong>Cotización</strong><div id="doc-folio" class="quiet" hidden></div></div></header>
+    <dl class="details"><div><dt>Preparado para</dt><dd id="doc-customer">Nombre del cliente</dd></div><div><dt>Emisión</dt><dd id="doc-issued">—</dd></div><div id="expires-block" hidden><dt>Válida hasta</dt><dd id="doc-expires"></dd></div></dl>
+    <section id="scope-block" class="scope" hidden><h3>Alcance</h3><p id="doc-scope"></p></section>
+    <table><thead><tr><th scope="col">Descripción</th><th scope="col">Cant.</th><th scope="col">Unitario</th><th scope="col">Importe</th></tr></thead><tbody id="doc-lines"><tr><td colspan="4" class="empty">Agrega un ítem para verlo aquí.</td></tr></tbody></table>
+    <dl class="totals"><div><dt>Subtotal</dt><dd id="doc-subtotal">$0</dd></div><div id="discount-block" hidden><dt>Descuento</dt><dd id="doc-discount"></dd></div><div id="vat-block" hidden><dt>IVA (19%)</dt><dd id="doc-vat"></dd></div><div class="grand"><dt>Total <small>CLP</small></dt><dd id="doc-total">$0</dd></div></dl>
+    <section id="optional-block" class="conditions" hidden><h3>Opcionales · No incluidos en el total</h3><ul id="doc-optional"></ul></section>
+    <section id="notes-block" class="conditions" hidden><h3>Condiciones</h3><p id="doc-notes"></p></section>
+    <footer class="quote-footer"><span id="tax-status">Sin IVA agregado</span><span>Cotización comercial · No es factura ni boleta</span></footer>
+  </article>
+ </section>
+</div>
+<section class="faq"><p class="kicker">GUÍA RÁPIDA</p><h2>Preguntas sobre las cotizaciones</h2>
+ <details><summary>¿Se agrega el IVA automáticamente?</summary><p>No. Activa la casilla si corresponde a tu cotización. La <a href="https://www.sii.cl/preguntas_frecuentes/impuestos_mensuales/001_130_0572.htm">tasa general informada por el SII es 19%</a>. La herramienta no determina si tu operación está afecta, exenta o bajo otro régimen.</p></details>
+ <details><summary>¿La cotización sirve como factura?</summary><p>No. Es una propuesta comercial que detalla precios y condiciones. No emite ni reemplaza una boleta o factura.</p></details>
+ <details><summary>¿Puedo enviar la cotización por WhatsApp?</summary><p>Sí. Elige «Imprimir o guardar PDF», guarda el archivo desde el navegador y adjúntalo en WhatsApp o en un correo.</p></details>
+ <details><summary>¿Se guardan mis datos?</summary><p>No se suben a un servidor ni se guarda un borrador. Guarda tu PDF antes de cerrar o recargar la página.</p></details>
+</section>
+</main><footer class="site-footer"><a href="/">dantagle.cl</a><span>Herramientas para trabajar. Hecho para Chile.</span></footer>
+<template id="line-template"><div class="line"><label class="description">Descripción <input class="item-name" maxlength="160" placeholder="Producto o servicio"></label><label>Cantidad <input class="item-qty" inputmode="decimal" maxlength="8" value="1"></label><label>Unitario CLP <input class="item-price" inputmode="numeric" maxlength="14" placeholder="25.000"></label><label class="item-option"><input type="checkbox" class="item-optional"> Opcional</label><button type="button" class="remove" title="Quitar ítem">×</button></div></template>
+</body></html>

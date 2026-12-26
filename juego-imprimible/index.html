@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Búsqueda del tesoro para imprimir | Dan Tagle</title>
+<meta name="description" content="Crea una búsqueda del tesoro personalizada para cumpleaños, juntas y celebraciones. Edita las pistas y guarda tu kit en PDF o imprímelo en tamaño Carta.">
+<link rel="canonical" href="https://dantagle.cl/juego-imprimible/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Operación Tesoro: búsqueda del tesoro para imprimir">
+<meta property="og:description" content="Convierte tu casa o tu próxima junta en una misión. Personaliza, imprime y esconde las pistas.">
+<meta property="og:url" content="https://dantagle.cl/juego-imprimible/">
+<link rel="stylesheet" href="./style.css">
+<script defer src="./hunt.js"></script>
+</head>
+<body>
+<header class="top screen"><a href="/" class="brand">DAN TAGLE <small>LAB DE JUEGOS</small></a><a href="#editor">Crear mi búsqueda ↗</a></header>
+<main>
+<section class="hero screen"><div>
+<p class="eyebrow">01 / JUEGO PARA IMPRIMIR</p>
+<h1>Operación<br><em>Tesoro</em><span>.</span></h1>
+<p>Convierte el cumpleaños, la junta o una tarde en casa en una misión de verdad. Arma la ruta, corta las pistas y deja que empiece la búsqueda.</p>
+<a href="#editor" class="action">Crear mi kit <span aria-hidden="true">↘</span></a>
+</div>
+<svg aria-hidden="true" class="map" viewBox="0 0 360 310" fill="none">
+<defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M0 24V0H24" stroke="#eee6b5" opacity=".16"/></pattern></defs>
+<rect x="1" y="1" width="358" height="308" rx="24" fill="#253830" stroke="#73856a"/>
+<rect x="16" y="16" width="328" height="278" rx="16" fill="url(#grid)" stroke="#73856a"/>
+<path d="M46 264c18-46 36-43 55-64s68-14 56-54-33-29-7-55 50-8 73 2 26-39 63-38" stroke="#f6c45c" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 9"/>
+<circle cx="46" cy="264" r="12" fill="#263830" stroke="#f6c45c" stroke-width="2"/><circle cx="157" cy="146" r="8" fill="#f6c45c"/>
+<path d="m274 41 25 27m0-27-25 27" stroke="#ff7861" stroke-width="6" stroke-linecap="round"/>
+<path d="m281 176 9 32 32 9-32 9-9 32-9-32-32-9 32-9z" fill="#d9e5a7"/><circle cx="281" cy="217" r="30" stroke="#d9e5a7"/>
+<text x="38" y="54" fill="#d9e5a7" font-size="11" font-family="monospace">MAPA // MISIÓN 001</text>
+</svg></section>
+<section class="intro screen" aria-label="Cómo funciona"><ol><li><b>01</b> Personaliza la misión.</li><li><b>02</b> Imprime y corta las pistas.</li><li><b>03</b> Esconde todo y juega.</li></ol></section>
+<section id="editor" class="studio screen">
+<div class="section-title"><p class="eyebrow">TU MESA DE TRABAJO</p><h2>Arma la ruta.</h2><p>Puedes partir con una ruta lista y adaptar cada rincón a tu espacio.</p></div>
+<noscript><p>Activa JavaScript para editar y generar el kit desde tu navegador.</p></noscript>
+<div class="studio-grid"><form id="form">
+<div class="field-grid">
+<label>Nombre o equipo<input id="recipient" maxlength="42" placeholder="Ej.: Equipo Luna"></label>
+<label>Tema<select id="theme"><option value="detectives">Caso secreto</option><option value="bosque">Bosque encantado</option><option value="espacio">Misión espacial</option></select></label>
+</div>
+<label>Nombre de la misión <span class="muted">(opcional)</span><input id="title" maxlength="65" placeholder="Usar el nombre del tema"></label>
+<div class="cluebar"><div><h3>Pistas y escondites</h3><p>El escondite es la respuesta. Solo se imprime en la guía del anfitrión.</p></div><button type="button" id="preset">Cargar ejemplo</button></div>
+<div id="clues"></div>
+<button type="button" id="add">＋ Agregar pista</button>
+<p class="privacy">Este borrador se guarda en este navegador si permite almacenamiento. No se envía a ningún servidor.</p>
+</form><aside class="preview" aria-label="Vista previa del kit">
+<p class="eyebrow">VISTA PREVIA</p>
+<div id="preview-card"></div>
+<label class="guide"><input id="guide" type="checkbox" checked> Incluir guía privada del anfitrión</label>
+<p id="count"></p>
+<button type="submit" form="form" class="action" id="print">Imprimir o guardar PDF <span aria-hidden="true">↗</span></button>
+<p class="privacy">En el diálogo de impresión, selecciona Carta, escala 100 % y desactiva los encabezados si aparecen.</p>
+<p id="status" role="status"></p>
+</aside></div>
+</section>
+<section class="questions screen"><p class="eyebrow">ANTES DE EMPEZAR</p><h2>Detrás del juego</h2>
+<details><summary>¿Cómo escondo las pistas?</summary><p>Entrega la pista 1 en mano. Esconde la pista 2 en la respuesta de la 1, y repite con el resto. La respuesta de la última pista es el escondite del tesoro.</p></details>
+<details><summary>¿Qué necesito?</summary><p>Hojas tamaño Carta, tijeras y un premio. Si juegan niñas y niños, deja todas las pistas al alcance y evita lugares peligrosos o frágiles.</p></details>
+<details><summary>¿Puedo imprimir sin color?</summary><p>Sí. Las tarjetas se reconocen por número, texto y marco. También puedes guardar el kit como PDF desde la opción de impresión de tu navegador.</p></details>
+</section>
+<section id="print-pages" aria-label="Kit de búsqueda del tesoro"></section>
+</main>
+<footer class="screen"><a href="/">Dan Tagle</a> · Taller de experiencias</footer>
+</body></html>
