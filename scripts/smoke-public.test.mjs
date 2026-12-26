@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { smoke, exitStatus, originOnly, publicRoutes } from './smoke-public.mjs';
+import { smoke, exitStatus, originOnly, publicRoutes, publicDownloads } from './smoke-public.mjs';
 
 test('strict HTTPS rejects plain non-loopback or embedded secrets',()=>{
   assert.throws(()=>originOnly('http://example.test',true));
@@ -22,6 +22,10 @@ test('mock sandbox + production-like 404 preserve separate status and use GET on
       res.writeHead(200,{'content-type':'application/xml'});
       return res.end(publicRoutes.filter(path=>seo!=='missing-route'||path!=='/juego-imprimible/kit-detectives/').map(path=>'<loc>https://dantagle.cl'+path+'</loc>').join('')+(seo==='private-url'?'<loc>https://dantagle.cl/aventura/?share=private-value</loc>':''));
     }
+    if(publicDownloads.includes(u.pathname)){
+      res.writeHead(200,{'content-type':seo==='bad-mime'?'text/html':'application/pdf'});
+      return res.end(seo==='bad-pdf'?'<!doctype html>':'%PDF-1.4');
+    }
     if(u.pathname==='/api/checkout/v1/config'){
       if(profile==='missing'){res.writeHead(404,{'content-type':'text/html'});return res.end('Do not echo this entire response!');}
       res.writeHead(200,{'content-type':'application/json'});
@@ -39,6 +43,7 @@ test('mock sandbox + production-like 404 preserve separate status and use GET on
   let result=await smoke(options);
   assert.equal(result.siteReady,true);
   assert.equal(result.checkoutReady,true);
+  assert.ok(result.downloadChecks.every(check=>check.ok));
   assert.equal(exitStatus(result,true),0);
   assert.doesNotMatch(JSON.stringify(result),/do not echo/i);
   profile='production';
@@ -62,6 +67,12 @@ test('mock sandbox + production-like 404 preserve separate status and use GET on
     assert.equal(result.siteReady,false);
     assert.equal(result.pageChecks.find(c=>c.route===route)[flag],flag==='noindex');
     assert.equal(exitStatus(result,false),1);
+  }
+  for(const state of ['bad-mime','bad-pdf']){
+    seo=state;
+    result=await smoke(options);
+    assert.equal(result.siteReady,false);
+    assert.ok(result.downloadChecks.every(check=>!check.ok));
   }
   seo='missing-route';
   result=await smoke(options);
