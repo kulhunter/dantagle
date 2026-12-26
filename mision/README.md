@@ -20,3 +20,6 @@ Mantener el editor como interfaz previa al pago. Un servicio de confianza debe r
 ## Recursos
 
 Arte original generado para MISIÓN. Fuentes DM Sans y Fraunces bajo SIL Open Font License (archivos de licencia en assets). No depende de código, marca o diseños de otros videojuegos.
+
+## Activación y Flow
+El flujo de compra se conecta a /api/checkout/v1, servido por el Worker del repositorio en workers/dantagle-checkout. Precio fijo $19.900 CLP, pago único, enlace de regalo durante 12 meses. La interfaz consulta disponibilidad antes de ofrecer el pago; si faltan credenciales, base de datos, modo o la habilitación, la demo permanece gratuita. El comprador recupera el enlace con su código privado. La integración requiere configurar y probar el Worker.

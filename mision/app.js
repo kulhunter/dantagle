@@ -56,7 +56,7 @@ function clearTimers() { timers.forEach(clearTimeout); timers=[]; }
 function later(fn,ms) { timers.push(setTimeout(fn,ms)); }
 function show(view) {
   clearTimers(); currentView=view;
-  for (const id of ["landing","builder","game","activation"]) $("#"+id).hidden=id!==view;
+  for (const id of ["landing","builder","game","activation","payment"]) $("#"+id).hidden=id!==view;
   $("#resume").hidden=view!=="landing"||!hasDraft();
   $(".top-products").hidden=view!=="landing";
   window.scrollTo({top:0,behavior:"instant"});
@@ -209,7 +209,7 @@ function setMap(current){
   $("#map-progress").innerHTML=parts.map(([symbol,label],i)=>(i?'<span class="map-divider" aria-hidden="true"></span>':'')+'<span class="map-step '+(i<=current?"active":"")+'"><span class="map-dot">'+(i<current?"✓":symbol)+'</span>'+label+'</span>').join("");
 }
 function syncGameProgress() {
-  $("#game-mode").textContent=gameMode==="demo"?"Ejemplo jugable":"Tu vista previa";
+  $("#game-mode").textContent=gameMode==="demo"?"Ejemplo jugable":gameMode==="recipient"?"Tu regalo":"Tu vista previa";
   $("#game-progress").textContent=stage==="stars"?"✧ "+constellation+"/3":(stage==="intro"||stage==="collect"?"✦ "+collected+"/3":stage==="reward"?"✓ Misión completada":"✦ 3/3");
 }
 function renderGame(){
@@ -251,19 +251,143 @@ function renderGame(){
     background.className="game-background final";
     setMap(2);
     content.innerHTML='<div class="game-panel"><span class="seal">'+esc(d.symbol)+'</span><div class="eyebrow">Mensaje de '+esc(d.from)+'</div><h2 id="game-title">Para '+esc(d.to)+'</h2><p class="memory-note">'+esc(d.letter)+'</p>'+(d.wish?'<p class="mini" style="color:#f3d99d">✦ '+esc(d.wish)+'</p>':"")+'</div>';
-    bottom.innerHTML='<p>'+ (gameMode==="demo"?"Esta era una historia de ejemplo. La tuya puede ser completamente diferente.":"Así verá el final quien juegue tu misión. Puedes volver a modificarlo.")+'</p><button class="primary" data-action="finish">'+(gameMode==="demo"?"Crear mi propia misión":"Continuar a la activación")+' <span>→</span></button>';
+    bottom.innerHTML='<p>'+ (gameMode==="demo"?"Esta era una historia de ejemplo. La tuya puede ser completamente diferente.":gameMode==="recipient"?"Esta aventura fue creada especialmente para ti.":"Así verá el final quien juegue tu misión. Puedes volver a modificarlo.")+'</p><button class="primary" data-action="finish">'+(gameMode==="demo"?"Crear mi propia misión":gameMode==="recipient"?"Jugar otra vez":"Continuar a la activación")+' <span>→</span></button>';
     track("mision_preview_completed",{mode:gameMode});
   }
 }
 function moveTo(stageName){stage=stageName;renderGame();const h=$("#game-title");if(h){h.setAttribute("tabindex","-1");h.focus({preventScroll:true})}}
+const API="/api/checkout/v1";
+const RECEIPT_KEY="dantagle.mision.receipt.v1";
+let paymentGeneration=0;
+function getReceipt(){try{return localStorage.getItem(RECEIPT_KEY)||""}catch{return ""}}
+function setReceipt(r){try{localStorage.setItem(RECEIPT_KEY,r);return localStorage.getItem(RECEIPT_KEY)===r}catch{return false}}
+function newReceipt(){return Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,"0")).join("")}
+const validReceipt=r=>/^[a-f0-9]{64}$/.test(r);
+async function requestPayment(path,data){
+  const r=await fetch(API+path,{method:data?"POST":"GET",cache:"no-store",credentials:"same-origin",...(data?{headers:{"Content-Type":"application/json"},body:JSON.stringify(data)}:{})});
+  let v;try{v=await r.json()}catch{throw Error("La conexión de pago todavía no está disponible.")}
+  if(!r.ok)throw Error(v.error||"No pudimos completar la solicitud.");
+  return v;
+}
+function navigateCheckout(u){
+  const url=new URL(u);
+  if(url.protocol!=="https:"||!(url.hostname==="flow.cl"||url.hostname.endsWith(".flow.cl")))throw Error("No pudimos verificar el enlace de pago.");
+  location.assign(url.href);
+}
+function setHash(h){history.replaceState(null,"",location.pathname+location.search+h)}
 function showActivation(){
   show("activation");
   track("mision_activation_view");
   const d=gameData;
-  $("#activation").innerHTML='<div class="activation-grid"><div class="activation-cover"><div class="live-visual" data-theme="'+esc(d.theme)+'"><div class="live-shade"></div><div class="live-content"><span class="seal">'+esc(d.symbol)+'</span><div>Una misión para '+esc(d.to)+'</div><small>De '+esc(d.from)+' · '+esc(d.occasion)+'</small></div></div><div class="activation-summary"><h3>Tu aventura ya existe.</h3><p>La diseñaste tú, y la acabas de jugar. Puedes guardarla en este dispositivo y volver a editarla cuando quieras.</p></div></div><div class="activation-card"><div class="eyebrow">Tu misión personalizada</div><h1>Un regalo que nadie más podría crear.</h1><p>La edición completa está diseñada para compartir tu aventura sin que quien la recibe tenga que crear una cuenta.</p><div class="big-price">US$19,90 <small>precio propuesto</small></div><ul class="benefits"><li>Una aventura de tres capítulos con sus recuerdos</li><li>Tu pista secreta, fotografía y dedicatoria</li><li>Enlace y código QR para entregar la misión (por habilitar)</li><li>Pago único, sin suscripciones</li></ul><div class="honest"><strong>La activación de pago aún no está disponible.</strong><br>No se ha realizado ningún cobro. Puedes guardar el borrador o jugarlo otra vez de forma gratuita.</div><div class="activation-actions"><button id="save-activation" class="primary">Guardar mi misión <span>↓</span></button><button id="edit-activation" class="secondary">Volver a editar</button><button id="replay-activation" class="secondary">Jugar otra vez</button></div></div></div>';
+  $("#activation").innerHTML='<div class="activation-grid"><div class="activation-cover"><div class="live-visual" data-theme="'+esc(d.theme)+'"><div class="live-shade"></div><div class="live-content"><span class="seal">'+esc(d.symbol)+'</span><div>Una misión para '+esc(d.to)+'</div><small>De '+esc(d.from)+' · '+esc(d.occasion)+'</small></div></div><div class="activation-summary"><h3>Tu aventura ya existe.</h3><p>La creaste tú, y la acabas de jugar. Ahora puedes convertirla en el regalo que esa persona recibirá.</p></div></div><div class="activation-card"><div class="eyebrow">Tu misión personalizada</div><h1>Un regalo que nadie más podría crear.</h1><p>Comparte su aventura con un enlace exclusivo, sin que quien la reciba tenga que crear una cuenta.</p><div class="big-price">$19.900 <small>CLP · pago único</small></div><ul class="benefits"><li>Una aventura de tres capítulos con sus recuerdos</li><li>Tu pista secreta, fotografía y dedicatoria</li><li>Enlace de regalo disponible durante 12 meses</li><li>Sin suscripciones</li></ul><div id="checkout-content" class="checkout-content"><p role="status" class="honest">Comprobando la disponibilidad del pago seguro…</p></div><div class="activation-actions"><button id="save-activation" class="secondary">Descargar borrador</button><button id="edit-activation" class="secondary">Volver a editar</button><button id="replay-activation" class="secondary">Jugar otra vez</button></div></div></div>';
   $("#save-activation").addEventListener("click",()=>{save();exportDraft();track("mision_draft_export");});
   $("#edit-activation").addEventListener("click",()=>{step=4;draft.step=step;startEditor(false)});
   $("#replay-activation").addEventListener("click",()=>startGame(draft,"preview"));
+  loadCheckout(d);
+}
+async function loadCheckout(d){
+  const container=$("#checkout-content");
+  let config;try{config=await requestPayment("/config")}catch{}
+  if(currentView!=="activation"||!container.isConnected)return;
+  if(!config?.enabled){
+    container.innerHTML='<div class="honest"><strong>La activación de pago aún no está disponible.</strong><br>No se ha realizado ningún cobro. Puedes guardar el borrador y seguir jugando gratis.</div>'+(validReceipt(getReceipt())?'<button class="secondary" id="recover-existing">Consultar un pedido anterior</button>':"");
+    $("#recover-existing")?.addEventListener("click",()=>showPayment());
+    return;
+  }
+  let previous;
+  const existing=getReceipt();
+  if(validReceipt(existing)){
+    try{previous=await requestPayment("/status",{receipt:existing})}catch{
+      container.innerHTML='<div class="honest">No pudimos comprobar el estado de tu pedido anterior. Para evitar un cobro duplicado, revísalo antes de continuar.</div><button class="secondary" id="recover-existing">Consultar mi pedido</button>';
+      $("#recover-existing").onclick=()=>showPayment();return;
+    }
+  }
+  if(currentView!=="activation"||!container.isConnected)return;
+  if(previous&&["pending","creating","create_uncertain","environment_mismatch"].includes(previous.status)){
+    container.innerHTML='<div class="honest">Tienes un pedido por resolver. Puedes recuperar su enlace o consultar su pago antes de empezar otro.</div><button class="primary" id="recover-existing">Consultar mi pedido →</button>';
+    $("#recover-existing").onclick=()=>showPayment();return;
+  }
+  container.innerHTML=(config.mode==="sandbox"?'<p class="checkout-test">Modo de prueba de Flow · no se realiza un cobro real.</p>':"")+(previous?.status==="paid"?'<p class="tiny">Ya tienes una misión activada. <button class="quiet" id="recover-existing">Recuperar enlace anterior</button></p>':"")+'<form id="checkout-form"><div class="field"><label for="buyer-email">Tu correo electrónico</label><input required type="email" id="buyer-email" name="email" autocomplete="email" placeholder="tu@correo.cl" maxlength="254"><small>Flow utiliza este correo para informar sobre el pago.</small></div><label class="checkout-consent"><input type="checkbox" required id="checkout-consent"><span>Autorizo guardar la misión y sus fotos durante 12 meses desde el pago para compartirla mediante un enlace. Tengo permiso para compartir este contenido. Consulté las <a href="/mision/condiciones.html" target="_blank" rel="noopener">condiciones del regalo</a>.</span></label><button class="primary pay-button" id="pay-button" type="submit">'+(config.mode==="sandbox"?"Probar pago con Flow":"Activar mi regalo · $19.900")+' <span>→</span></button><p class="payment-trust">Pago seguro en Flow · tus datos de tarjeta nunca pasan por nuestro sitio.</p><p class="checkout-feedback" id="checkout-error" role="status"></p></form>';
+  $("#recover-existing")?.addEventListener("click",()=>showPayment());
+  $("#checkout-form").onsubmit=async e=>{
+    e.preventDefault();const btn=$("#pay-button"),feedback=$("#checkout-error");if(btn.disabled)return;
+    if(previous?.status==="paid"&&!confirm("Se creará una nueva compra. ¿Guardaste el enlace o código de recuperación de tu misión anterior?"))return;
+    const receipt=newReceipt();
+    if(!setReceipt(receipt)){feedback.textContent="Tu navegador no permite guardar el código de recuperación. Habilita el almacenamiento para continuar.";return;}
+    btn.disabled=true;btn.textContent="Preparando el pago…";feedback.textContent="";
+    try{
+      const order=await requestPayment("/orders",{receipt,email:$("#buyer-email").value,consent:$("#checkout-consent").checked,gift:d});
+      track("mision_checkout_started",{mode:config.mode});
+      if(order.status==="pending"&&order.checkoutUrl){navigateCheckout(order.checkoutUrl);return}
+      showPayment();
+    }catch(err){feedback.textContent="No se pudo iniciar el pago. Revisa tu pedido para evitar crear otro por error.";btn.textContent="Consultar estado del pedido";btn.type="button";btn.onclick=()=>showPayment();btn.disabled=false;}
+  };
+}
+function paymentPanel(title,body,actions=""){
+  $("#payment").innerHTML='<div class="payment-shell"><span class="seal">✦</span><div class="eyebrow">MISIÓN · TU REGALO</div><h1>'+esc(title)+'</h1>'+body+actions+'</div>';
+}
+function recoveryMarkup(receipt){
+  return validReceipt(receipt)?'<details class="recovery-details"><summary>Código de recuperación</summary><p>Conserva este código en privado. Podrás recuperar el pedido desde otro dispositivo.</p><input id="recovery-code" readonly value="'+esc(receipt)+'" aria-label="Código de recuperación"><button class="secondary" id="copy-receipt">Copiar código</button></details>':"";
+}
+function bindCopy(id,value){
+  $(id)?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(value);toast("Copiado")}catch{const input=$(id)?.previousElementSibling;if(input?.select){input.select();toast("Selecciona y copia el texto")}}});
+}
+function showPayment(receipt=getReceipt()){
+  show("payment");setHash("#pago");const gen=++paymentGeneration;
+  if(!validReceipt(receipt)){
+    paymentPanel("Recupera tu misión",'<p>Usa el código de recuperación de tu pedido para consultar el estado y obtener su enlace.</p><form id="recovery-form"><div class="field"><label for="recovery-input">Código de recuperación</label><input id="recovery-input" required autocomplete="off" maxlength="64" pattern="[a-f0-9]{64}" placeholder="Pega el código"></div><button type="submit" class="primary">Consultar pedido →</button></form>','<a class="secondary" href="./">Volver a MISIÓN</a>');
+    $("#recovery-form").onsubmit=e=>{e.preventDefault();const code=$("#recovery-input").value.trim();if(validReceipt(code)){setReceipt(code);showPayment(code)}};return;
+  }
+  paymentPanel("Estamos buscando tu regalo",'<p role="status">Verificando el estado de la compra…</p>'+recoveryMarkup(receipt));
+  bindCopy("#copy-receipt",receipt);
+  let retries=0;
+  async function check(){
+    let order;try{order=await requestPayment("/status",{receipt})}catch{}
+    if(currentView!=="payment"||gen!==paymentGeneration)return;
+    let title,body,actions;
+    if(order?.status==="paid"){
+      title="Tu misión está lista.";
+      const test=order.mode==="sandbox"?'<p class="checkout-test">Regalo de prueba de Flow. No corresponde a una compra real.</p>':"";
+      body=test+'<p>El pago fue confirmado. Ahora puedes entregar una aventura que solo esa persona podrá descubrir.</p><div class="gift-link"><label for="gift-url">Tu enlace exclusivo</label><input id="gift-url" readonly value="'+esc(order.url)+'"><button class="primary" id="copy-gift">Copiar enlace del regalo <span>↗</span></button></div><p class="tiny">Disponible hasta '+esc(new Date(order.expiresAt).toLocaleDateString("es-CL"))+'. Comparte el enlace solo con quien tú quieras.</p>'+recoveryMarkup(receipt);
+      actions='<a class="secondary" id="open-gift" href="'+esc(order.url)+'">Abrir mi regalo</a><a class="secondary" href="./">Volver al inicio</a>';
+      paymentPanel(title,body,actions);bindCopy("#copy-gift",order.url);bindCopy("#copy-receipt",receipt);
+      $("#open-gift").onclick=e=>{e.preventDefault();location.hash=new URL(order.url).hash;openGift(location.hash.slice(8))};return;
+    }
+    if(order?.status==="pending"||order?.status==="creating"){
+      title="Estamos confirmando tu pago";
+      body='<p>Flow aún no confirma la compra. Tu misión sigue guardada. Si ya pagaste, no vuelvas a iniciar otro pedido.</p>'+recoveryMarkup(receipt);
+      actions=(order.checkoutUrl?'<button class="secondary" id="reopen-flow">Volver a Flow</button>':"")+'<button class="secondary" id="refresh-order">Actualizar estado</button>';
+    }else if(order&&["rejected","canceled","not_found","expired"].includes(order.status)){
+      title={rejected:"El pago fue rechazado",canceled:"El pago fue cancelado",not_found:"No encontramos ese pedido",expired:"El enlace ha vencido"}[order.status];
+      body='<p>No hay un regalo activo para este código. Puedes volver al inicio o recuperar otro pedido.</p>'+recoveryMarkup(receipt);
+      actions='<a class="secondary" href="./">Volver al inicio</a><button class="secondary" id="other-order">Consultar otro código</button>';
+    }else if(order?.status==="create_uncertain"||order?.status==="environment_mismatch"){
+      title="Tu pedido requiere revisión";body='<p>No podemos confirmar el estado en este momento. Conserva el código y no realices otro pago hasta que se verifique.</p>'+recoveryMarkup(receipt);actions='<button class="secondary" id="refresh-order">Revisar estado</button><a class="secondary" href="./">Volver al inicio</a>';
+    }else{
+      title="No pudimos verificar el pago";body='<p>Tu código sigue guardado. No vuelvas a pagar; intenta consultar nuevamente en unos momentos.</p>'+recoveryMarkup(receipt);actions='<button class="secondary" id="refresh-order">Consultar estado</button>';
+    }
+    paymentPanel(title,body,actions);bindCopy("#copy-receipt",receipt);
+    $("#other-order")?.addEventListener("click",()=>showPayment(""));
+    $("#reopen-flow")?.addEventListener("click",()=>{try{navigateCheckout(order.checkoutUrl)}catch{toast("Enlace de pago inválido")}});
+    $("#refresh-order")?.addEventListener("click",()=>showPayment(receipt));
+    if(order&&["pending","creating"].includes(order.status)&&retries++<20)later(check,15000);
+  }
+  check();
+}
+async function openGift(id){
+  show("payment");const gen=++paymentGeneration;
+  paymentPanel("Una aventura te espera",'<p role="status">Preparando tu historia…</p>');
+  try{
+    if(!validReceipt(id))throw Error();
+    const v=await requestPayment("/gift",{giftId:id});
+    if(currentView!=="payment"||gen!==paymentGeneration)return;
+    const test=v.mode==="sandbox"?" · prueba":"";
+    startGame(v.gift,"recipient");
+    $("#game-mode").textContent="Regalo para "+gameData.to+test;
+  }catch{
+    if(currentView!=="payment"||gen!==paymentGeneration)return;
+    paymentPanel("No pudimos abrir esta misión",'<p>Comprueba que el enlace esté completo. El regalo puede no estar disponible todavía o haber vencido.</p>','<a class="secondary" href="./">Volver a MISIÓN</a>');
+  }
 }
 function exportDraft(){
   const blob=new Blob([JSON.stringify(draft,null,2)],{type:"application/json"});
@@ -274,7 +398,7 @@ function gameClick(e){
   const target=e.target.closest("button");if(!target||target.disabled)return;
   const action=target.dataset.action;
   if(action==="collect"||action==="quiz")return moveTo(action);
-  if(action==="finish"){if(gameMode==="demo"){startEditor(!hasDraft());return}showActivation();return}
+  if(action==="finish"){if(gameMode==="recipient"){startGame(gameData,"recipient");return}if(gameMode==="demo"){startEditor(!hasDraft());return}showActivation();return}
   if(target.hasAttribute("data-light")&&stage==="collect"){
     const traveler=$("#traveler");
     if(traveler){traveler.style.left=target.style.left;traveler.style.top=target.style.top}
@@ -327,10 +451,11 @@ $("#demo").addEventListener("click",()=>startGame(example,"demo"));
 $("#leave-editor").addEventListener("click",()=>{save();show("landing")});
 $("#next").addEventListener("click",nextStep);
 $("#prev").addEventListener("click",previousStep);
-$("#game-exit").addEventListener("click",()=>{if(gameMode==="demo")show("landing");else startEditor(false)});
+$("#game-exit").addEventListener("click",()=>{if(gameMode==="recipient"){setHash("");show("landing")}else if(gameMode==="demo")show("landing");else startEditor(false)});
 $("#game").addEventListener("click",gameClick);
 if(hasDraft())$("#resume").hidden=false;
 const footer=$(".site-footer");
+const recoverOrder=document.createElement("button");recoverOrder.className="quiet";recoverOrder.type="button";recoverOrder.textContent="Recuperar regalo";recoverOrder.onclick=()=>showPayment();footer.append(recoverOrder);
 const deleteDraft=document.createElement("button");deleteDraft.type="button";deleteDraft.className="quiet";deleteDraft.textContent="Borrar borrador";
 deleteDraft.addEventListener("click",()=>{if(!hasDraft()){toast("No tienes un borrador guardado.");return}if(!confirm("¿Eliminar tu misión guardada de este dispositivo? Esta acción no se puede deshacer."))return;try{localStorage.removeItem(STORAGE)}catch{}draft=blank();step=0;$("#resume").hidden=true;toast("Borrador eliminado.")});footer.append(deleteDraft);
 const restore=document.createElement("button");restore.type="button";restore.className="quiet";restore.textContent="Importar borrador";
@@ -343,6 +468,8 @@ restoreInput.addEventListener("change",async()=>{
   finally{restoreInput.value=""}
 });
 const launch=new URLSearchParams(location.search);
-if(launch.get("crear")==="1")startEditor(!hasDraft());
+if(location.hash.startsWith("#regalo="))openGift(location.hash.slice(8));
+else if(location.hash==="#pago")showPayment();
+else if(launch.get("crear")==="1")startEditor(!hasDraft());
 else if(launch.get("demo")==="1")startGame(example,"demo");
 })();

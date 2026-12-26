@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MISIÓN — Convierte sus recuerdos en una aventura | Dan Tagle</title>
 <meta name="description" content="Crea un juego de aventura protagonizado por alguien especial. Personaliza los recuerdos, las pistas y el final, y juega una vista previa gratuita.">
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#111b1a">
 <link rel="canonical" href="https://dantagle.cl/mision/">
 <meta property="og:type" content="website">
@@ -14,8 +15,8 @@
 <meta property="og:url" content="https://dantagle.cl/mision/">
 <link rel="preload" href="assets/valley.webp" as="image">
 <link rel="preload" href="assets/fraunces.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="style.css">
-<script src="app.js" defer></script>
+<link rel="stylesheet" href="style.css?v=2">
+<script src="app.js?v=2" defer></script>
 </head>
 <body>
 <header class="topbar">
@@ -37,7 +38,7 @@
           <button class="primary" id="start">Crear mi misión <span aria-hidden="true">→</span></button>
           <button class="outline" id="demo"><span aria-hidden="true">▶</span> Jugar un ejemplo</button>
         </div>
-        <p class="price-note">Crea y prueba gratis · Edición completa propuesta: US$19,90 · Sin suscripción</p>
+        <p class="price-note">Crea y prueba gratis · Edición completa: $19.900 CLP · Sin suscripción</p>
       </div>
       <div class="scene-caption"><span class="tiny-star">✦</span> El valle de los recuerdos</div>
     </div>
@@ -49,7 +50,7 @@
         <article><div class="chapter-pic pic-stars"><span class="chapter-symbol">✧</span></div><h3>El observatorio</h3><p>Un mensaje que espera al final del viaje.</p></article>
       </div>
       <button class="primary details-cta" id="start-bottom">Crear mi misión gratis <span>→</span></button>
-      <p class="tiny">La edición completa todavía no está a la venta. Puedes jugar y crear tu vista previa.</p>
+      <p class="tiny">Crea y juega tu vista previa sin pagar. La disponibilidad de la activación se comprueba al finalizar.</p>
     </section>
     <footer class="site-footer"><a href="/productos/">Productos de Dan Tagle</a><a href="/politica-de-privacidad.html">Privacidad</a></footer>
   </section>
@@ -89,6 +90,7 @@
     <div class="map-progress" id="map-progress" aria-label="Capítulos"></div>
   </section>
   <section id="activation" class="activation" hidden></section>
+  <section id="payment" class="activation" hidden></section>
 </main>
 <noscript><p class="noscript">Activa JavaScript para crear y explorar tu misión.</p></noscript>
 <div class="toast" id="toast" role="status" hidden></div>

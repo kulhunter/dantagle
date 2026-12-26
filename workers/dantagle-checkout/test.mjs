@@ -1,0 +1,58 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {createHmac} from "node:crypto";
+import {DatabaseSync} from "node:sqlite";
+import worker,{sign} from "./index.mjs";
+const sql=new DatabaseSync(":memory:");
+const DB={prepare(query){const run=(args)=>sql.prepare(query);const bind=(...args)=>({async run(){const v=run(args).run(...args);return {meta:{changes:Number(v.changes)}}},async first(){return run(args).get(...args)||null}});return {bind,run(){return bind().run()},first(){return bind().first()}}}};
+const env={DB,FLOW_API_KEY:"fake-test-key",FLOW_SECRET_KEY:"fake-test-secret",FLOW_MODE:"sandbox",CHECKOUT_ENABLED:"true"};
+const API="https://dantagle.cl/api/checkout/v1";
+const data={version:1,to:"Alex",from:"Sam",place:"Nuestra cita",memory:"Un día especial",question:"¿Dónde fue?",answer:"Plaza",wrong1:"Cine",wrong2:"Parque",letter:"Te quiero",wish:"",photo:"",occasion:"Porque sí",theme:"valley",symbol:"✦"};
+const receipt="a".repeat(64), other="b".repeat(64);
+let flows=0,creates=0,payments=new Map(),fetched=[];
+globalThis.fetch=async (url,init)=>{
+  const u=new URL(url);assert.equal(u.origin,"https://sandbox.flow.cl");
+  const p=Object.fromEntries((init.method==="POST"?init.body:u.searchParams).entries());
+  assert.equal(p.apiKey,env.FLOW_API_KEY);
+  const expected=createHmac("sha256",env.FLOW_SECRET_KEY).update(Object.keys(p).filter(x=>x!=="s").sort().map(k=>k+p[k]).join("")).digest("hex");
+  assert.equal(p.s,expected);
+  fetched.push(p);
+  if(u.pathname.endsWith("/create")){
+    creates++;assert.equal(p.amount,"19900");assert.equal(p.currency,"CLP");assert.equal(p.urlConfirmation,API+"/confirmation");
+    const flowOrder=++flows,t="fake-token-"+flowOrder;
+    payments.set(t,{commerceOrder:p.commerceOrder,flowOrder,amount:19900,currency:"CLP",status:1});
+    return Response.json({url:"https://sandbox.flow.cl/app/web/pay.php",token:t,flowOrder});
+  }
+  return Response.json(payments.get(p.token));
+};
+const call=(path,body,e=env,headers={})=>worker.fetch(new Request(API+path,{method:body===undefined?"GET":"POST",headers:{"Content-Type":"application/json",Origin:"https://dantagle.cl","CF-Connecting-IP":"192.0.2.1",...headers},...(body===undefined?{}:{body:JSON.stringify(body)})}),e);
+const callback=(path,t)=>worker.fetch(new Request(API+path,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({token:t})}),env);
+test("Flow payments: fixed amount, server-verified receipt, idempotent creation and private gift",async()=>{
+  assert.equal((await (await call("/config",undefined,{})).json()).enabled,false);
+  assert.equal((await call("/orders",{receipt,gift:data,email:"example@example.com",consent:true},{...env,CHECKOUT_ENABLED:"false"})).status,503);
+  assert.equal((await call("/orders",{receipt,gift:data,email:"bad",consent:true})).status,400);
+  assert.equal((await call("/orders",{receipt,gift:data,email:"example@example.com",consent:true},env,{Origin:"https://other.example"})).status,403);
+  const order=await (await call("/orders",{receipt,gift:data,email:"example@example.com",consent:true,amount:1})).json();
+  assert.equal(order.status,"pending");assert.match(order.checkoutUrl,/fake-token-1/);
+  assert.equal((await (await call("/orders",{receipt,gift:data,email:"example@example.com",consent:true})).json()).status,"pending");assert.equal(creates,1);
+  assert.equal((await (await call("/status",{receipt:other})).json()).status,"not_found");
+  const row=sql.prepare("SELECT * FROM orders").get();
+  assert.equal((await call("/gift",{giftId:row.gift_id})).status,404);
+  assert.equal((await callback("/confirmation","fake-token-1")).status,200);
+  payments.get("fake-token-1").status=2;payments.get("fake-token-1").amount=1;
+  assert.equal((await callback("/confirmation","fake-token-1")).status,503);
+  assert.equal((await call("/gift",{giftId:row.gift_id})).status,404);
+  payments.get("fake-token-1").amount=19900;
+  assert.equal((await callback("/confirmation","fake-token-1")).status,200);
+  const paid=await (await call("/status",{receipt})).json();assert.equal(paid.status,"paid");assert.match(paid.url,/https:\/\/dantagle.cl\/mision\/#regalo=/);
+  const gift=await (await call("/gift",{giftId:row.gift_id})).json();assert.equal(gift.gift.letter,"Te quiero");assert.equal(gift.mode,"sandbox");
+  assert.equal((await call("/gift",{giftId:row.gift_id},{...env,FLOW_MODE:"production"})).status,404);
+  payments.get("fake-token-1").status=1;assert.equal((await callback("/confirmation","fake-token-1")).status,200);
+  assert.equal((await (await call("/status",{receipt})).json()).status,"paid");
+  const back=await callback("/return","fake-token-1");assert.equal(back.status,303);assert.equal(back.headers.get("location"),"https://dantagle.cl/mision/#pago");
+  assert.equal((await callback("/confirmation","forged")).status,404);
+  const another=await (await call("/orders",{receipt:other,gift:data,email:"example@example.com",consent:true})).json();assert.equal(another.status,"pending");
+  payments.get("fake-token-2").status=3;assert.equal((await callback("/confirmation","fake-token-2")).status,200);
+  assert.equal((await (await call("/status",{receipt:other})).json()).status,"rejected");
+  assert.equal(await sign({b:2,a:1},env.FLOW_SECRET_KEY),createHmac("sha256",env.FLOW_SECRET_KEY).update("a1b2").digest("hex"));
+});
