@@ -8,3 +8,5 @@ button{cursor:pointer;min-height:44px;padding:8px 12px;border:1px solid #a8b8ab;
 .faq{padding:38px 0}.faq details{border-top:1px solid var(--line);padding:10px 0}.faq summary{cursor:pointer;font-weight:710}.faq details p{margin:8px 0;color:var(--muted)}footer{border-top:1px solid var(--line);color:var(--muted);text-align:right}footer a{white-space:nowrap}
 .screen-reader{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:740px){.workspace{grid-template-columns:1fr}h1{max-width:18ch}.hero{padding-bottom:18px}}@media(max-width:350px){.mast{align-items:flex-start}.mast>a:last-child{text-align:right}}
+
+.guidance{margin-top:12px;padding:10px 12px;border-left:3px solid var(--green);background:var(--paper);border-radius:0 8px 8px 0}.guidance h3{margin:0 0 4px;font-size:.89rem}.guidance p{color:var(--muted);font-size:.85rem}

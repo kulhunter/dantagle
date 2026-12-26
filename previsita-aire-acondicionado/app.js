@@ -6,6 +6,27 @@ const status = field('status');
 const oneLine = value => value.replace(/[\r\n\t]/g, ' ').trim().replace(/\s{2,}/g, ' ');
 const value = id => oneLine(field(id).value);
 
+const guidance = field('guidance');
+const formatList = new Intl.ListFormat('es-CL', { style: 'long', type: 'conjunction' });
+
+function nextStep() {
+  const choices = ['distancia', 'acceso', 'electricidad'].map(id => field(id).selectedOptions[0].dataset);
+  const review = choices.map(option => option.review).filter(Boolean);
+  const check = choices.map(option => option.check).filter(Boolean);
+  const visit = field('visita').selectedOptions[0].dataset.visit;
+  const reasons = review.length ? ' Motivos: ' + formatList.format(review) + '.' : '';
+  if (visit === 'scheduled') {
+    const points = [...review, ...check];
+    return 'Si ya tienes visita, envía la ficha antes.' +
+      (points.length ? ' Pide que revisen: ' + formatList.format(points) + '.' : ' Pide que confirmen el recorrido y el acceso en terreno.');
+  }
+  const cost = visit === 'price' ? ' Pregunta cuánto cuesta antes de coordinar.' : '';
+  if (review.length) return 'Conviene preguntar por una visita antes de cerrar la cotización.' + reasons + cost;
+  if (visit === 'request') return 'Comparte la ficha para coordinar la visita con tu técnico.' + (check.length ? ' Aún falta confirmar: ' + formatList.format(check) + '.' : '');
+  if (check.length) return 'Puedes partir por mensaje. Pide confirmar: ' + formatList.format(check) + '.' + (cost || ' El técnico te dirá si hace falta ir.');
+  return 'Puedes partir con una cotización preliminar por mensaje. El técnico te dirá si necesita confirmar algo en terreno.' + cost;
+}
+
 function update() {
   field('comuna').setCustomValidity('');
   status.textContent = '';
@@ -22,6 +43,9 @@ function update() {
     '¿Me puedes decir qué otros datos necesitas para cotizar y si corresponde una visita?',
   ];
   preview.value = message.join('\n');
+  const suggestion = nextStep();
+  if (guidance.textContent !== suggestion) guidance.textContent = suggestion;
+  field('guidance-box').hidden = false;
 }
 function ready() {
   const comuna = field('comuna');
