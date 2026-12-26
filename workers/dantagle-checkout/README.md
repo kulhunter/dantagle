@@ -26,7 +26,7 @@ y regalo salen de ese ajuste, no del encabezado de la petición.
    mkdir -p "$dest"/{aventura,abrelo-cuando,experiencias/vendor}
    cp aventura/index.html "$dest/aventura/"
    cp abrelo-cuando/index.html "$dest/abrelo-cuando/"
-   cp experiencias/{app.js,game.js,model.js,style.css,cartas.webp} "$dest/experiencias/"
+   cp experiencias/{app.js,game.js,model.js,draft-backup.js,style.css,cartas.webp} "$dest/experiencias/"
    cp -R experiencias/vendor/. "$dest/experiencias/vendor/"
    cp _headers politica-de-privacidad.html "$dest/"
    ```
