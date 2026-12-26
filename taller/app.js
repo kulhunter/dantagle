@@ -19,9 +19,17 @@ function view(mode){$("#app").hidden=mode!=="app";$("#status-view").hidden=mode!
 function updateSize(el){if(!el)return;el.style.setProperty("--scale",el.clientWidth/(215.9*96/25.4))}
 function preview(el,html,watermark=true){if(!el)return;el.innerHTML=html;el.classList.toggle("locked",watermark);updateSize(el);}
 const ro=new ResizeObserver(es=>es.forEach(e=>updateSize(e.target)));document.querySelectorAll(".preview-page").forEach(el=>ro.observe(el));
-function refresh(){
+function assembled(target,pages,watermark=true){
+ const tpl=document.createElement("template");tpl.innerHTML=pages.slice(0,4).join("");
+ const quadrants=[...tpl.content.querySelectorAll(".board-part")];
+ const cells=quadrants.map(q=>[...q.children].map(c=>c.outerHTML));
+ const all=[...cells[0].slice(0,3),...cells[1].slice(0,3),...cells[0].slice(3),...cells[1].slice(3),...cells[2].slice(0,3),...cells[3].slice(0,3),...cells[2].slice(3),...cells[3].slice(3)];
+ target.classList.add("assembled-preview");target.classList.toggle("locked",watermark);
+ target.innerHTML='<div class="board-display-title"><span>'+esc(product.title)+'</span><strong>'+esc(d.comuna)+'</strong><small>'+esc(d.edition)+'</small></div><div class="full-board">'+all.join("")+'</div><div class="board-display-foot"><span>24 CASILLAS · 12 LUGARES</span><span>✦ 2–4 JUGADORES</span></div>';
+ }
+ function refresh(){
  pages=render(product.kind,d);current=Math.min(current,pages.length-1);
- preview($("#hero-sample"),pages[0],!paid);preview($("#live-sample"),pages[current],!paid);
+ if(product.kind.startsWith("board"))assembled($("#hero-sample"),pages,!paid);else preview($("#hero-sample"),pages[0],!paid);preview($("#live-sample"),pages[current],!paid);
  $("#page-count").textContent="Hoja "+(current+1)+" de "+pages.length;
  $("#page-caption").textContent=paid?"Archivo activado: listo para imprimir.":"Vista previa personalizada · No se ha realizado ningún cobro.";
  $("#thumbs").innerHTML=pages.map((_,i)=>'<button type="button" data-page="'+i+'" aria-current="'+(i===current)+'">'+(i+1)+'</button>').join("");
@@ -41,7 +49,7 @@ function fields(){
  placeFields();$("#reset-places").onclick=()=>{if(!confirm("¿Reemplazar los nombres personalizados con las sugerencias?"))return;d.places=[...(presets[d.comuna]||generic)];placeFields();schedule()};
  }
  $("#fields").addEventListener("input",e=>{const k=e.target.dataset.key;if(k){d[k]=e.target.value;schedule()}});
- $("#fields").addEventListener("change",e=>{if(e.target.dataset.key==="comuna"){if(presets[d.comuna]){d.places=[...presets[d.comuna]];placeFields();schedule()}else{$("#place-note").textContent="Esta comuna no tiene una edición curada todavía. Edita los lugares sugeridos con rincones reales de tu barrio."}}});
+ $("#fields").addEventListener("change",e=>{if(e.target.dataset.key==="comuna"){if(presets[d.comuna]){d.places=[...presets[d.comuna]];placeFields();schedule()}else{d.places=[...generic];placeFields();schedule()}}});
  $("#places")?.addEventListener("input",e=>{if(e.target.dataset.place!==undefined){d.places[+e.target.dataset.place]=e.target.value;schedule()}});
  $("#styles").hidden=product.kind.startsWith("board");
  $("#styles").innerHTML='<div class="section-label">Estilo</div><div class="styles">'+[["classic","Clásico"],["midnight","Nocturno"],["modern","Botánico"]].map(([k,t])=>'<button type="button" class="style-button" data-theme="'+k+'" aria-pressed="'+(d.theme===k)+'"><span class="swatch '+k+'"></span>'+t+'</button>').join("")+'</div>';
@@ -61,6 +69,14 @@ function fillPage(){
  $("#thumbs").onclick=e=>{const b=e.target.closest("[data-page]");if(b){current=+b.dataset.page;refresh()}};
  $("#prev-page").onclick=()=>{current=Math.max(0,current-1);refresh()};
  $("#next-page").onclick=()=>{current=Math.min(pages.length-1,current+1);refresh()};
+ $("#sample-print").onclick=async()=>{
+  $("#print-area").innerHTML=pages[current];
+  document.body.classList.add("sample-print-authorized");
+  await document.fonts.ready;await Promise.all([...$("#print-area").querySelectorAll("img")].map(i=>i.decode().catch(()=>{})));
+  window.print();
+ };
+ window.addEventListener("afterprint",()=>{document.body.classList.remove("sample-print-authorized");if(!paid)$("#print-area").innerHTML=""});
+
  $("#review").onclick=()=>{if(!$("#edit-form").reportValidity())return;if(product.kind.startsWith("board")&&new Set(d.places.map(x=>x.trim().toLowerCase())).size!==12){$("#editor-error").textContent="Los 12 lugares deben ser distintos.";return}$("#editor-error").textContent="";$("#checkout").hidden=false;$("#checkout").scrollIntoView({behavior:"smooth",block:"start"});setupCheckout()};
  $("#recover").onclick=()=>showPayment();
 }
