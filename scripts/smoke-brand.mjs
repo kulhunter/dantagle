@@ -6,7 +6,7 @@ const origin = process.env.DANTAGLE_TEST_URL ?? 'http://127.0.0.1:8000/';
 const browser = await chromium.launch({ executablePath: process.env.DANTAGLE_CHROMIUM,
   args: ['--no-sandbox', '--disable-dev-shm-usage'] });
 const routes = ['/', '/casos.html', '/desarrollos.html', '/blog/', '/productos/', '/herramientas/',
-  '/blog/seo-cambiara-otra-vez.html', '/productos/el-reloj-de-la-estacion/', '/productos/laboratorio/',
+  '/blog/como-cobrar-proyecto-freelance.html', '/blog/cotizacion-instalacion-aire-acondicionado.html', '/blog/fotos-para-cotizar-aire-acondicionado.html', '/blog/seo-cambiara-otra-vez.html', '/productos/el-reloj-de-la-estacion/', '/productos/laboratorio/',
   '/cotizaciones/', '/cobro-claro/', '/previsita-aire-acondicionado/', '/juego-imprimible/', '/album-fotos-qr-eventos/'];
 const labels = ['Inicio','Portafolio','Proyectos','Blog','Productos','Contacto'];
 try {
@@ -57,8 +57,13 @@ try {
     await page.waitForURL('**/blog/');
     assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'),'https://dantagle.cl/blog/');
     assert.equal(await page.locator('.dt-card').count(),3);
-    await page.getByText('Archivo completo de artículos',{exact:true}).click();
-    assert.ok(await page.locator('.dt-archive[open] li a').count() > 40);
+    await page.getByText('Archivo de marketing y tecnología',{exact:true}).click();
+    const links = await page.locator('.dt-archive[open] li a, .dt-card a').evaluateAll(items=>items.map(a=>a.href));
+    assert.equal(links.length,12);
+    assert.equal(new Set(links).size,links.length);
+    for (const href of links) assert.equal((await page.request.get(href)).status(),200,href);
+    await page.goto(new URL('/index.html#diagnostico',origin).href);
+    assert.equal(await page.locator('#diagnostico .dt-card a').count(),3);
     await page.goto(new URL('/blog.html',origin).href);
     await page.waitForURL('**/blog/');
     const casePdf = await page.request.get(new URL('/productos/el-reloj-de-la-estacion/muestra.pdf',origin).href);

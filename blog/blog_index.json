@@ -1,149 +1,23 @@
 [
-    {
-        "title": "Rompiendo el Molde: Cómo la Inteligencia Artificial y el Retail Media Revolucionan el E-commerce",
-        "excerpt": "Descubre cómo las tendencias tecnológicas están cambiando la forma en que los CEOs piensan sobre el e-commerce y la automatización.",
-        "slug": "tendencias-tecnologicas-ia-retail-media-e-commerce",
-        "date": "2026-08-16",
-        "category": "Tecnología y Negocios"
-    },
-    {
-        "title": "La Revolución Silenciosa: Cómo la Inteligencia Artificial y el Retail Media están Reconfigurando el E-commerce",
-        "excerpt": "Descubre el impacto de la IA y el retail media en la industria del e-commerce y cómo estos cambios obligan a los CEO a reinventar sus estrategias digitales.",
-        "slug": "revolucion-silenciosa-ia-retail-media-ecommerce",
-        "date": "2026-08-15",
-        "category": "Tecnología"
-    },
-    {
-        "title": "La Revolución Silenciosa: Cómo la IA y el Retail Media Están Redefiniendo el E-commerce",
-        "excerpt": "Descubre cómo la tendencia tecnológica de la IA y el Retail Media están transformando el e-commerce y por qué los CEOs deben prestar atención.",
-        "slug": "la-revolucion-silenciosa-en-el-e-commerce",
-        "date": "2026-08-14",
-        "category": "Tecnología y Negocios"
-    },
-    {
-        "title": "La Revolución Silenciosa: Cómo la Inteligencia Artificial y el Retail Media Están Redefiniendo el Comercio",
-        "excerpt": "Descubre cómo las tendencias tecnológicas están cambiando el juego para los CEO y cómo pueden aprovechar estas oportunidades",
-        "slug": "la-revolucion-silenciosa-en-el-comercio",
-        "date": "2026-08-13",
-        "category": "Tendencias Tecnológicas"
-    },
-    {
-        "title": "La Revolución Tecnológica que Cambiará el Juego: ¿Estás Preparado?",
-        "excerpt": "Descubre cómo la inteligencia artificial, retail media, e-commerce y automatización están transformando la forma en que hacemos negocios.",
-        "slug": "la-revolucion-tecnologica-que-cambia-el-juego",
-        "date": "2026-08-12",
-        "category": "Tendencias Tecnológicas"
-    },
-    {
-        "title": "La Revolución Silenciosa: Cómo la Inteligencia Artificial y el Retail Media Están Redefiniendo el E-commerce",
-        "excerpt": "Descubre cómo la convergencia de la IA, el retail media y la automatización está cambiando el juego del e-commerce y qué significa esto para los CEO",
-        "slug": "la-revolucion-silenciosa",
-        "date": "2026-08-11",
-        "category": "Tendencias Tecnológicas"
-    },
-    {
-        "title": "La Revolución Silenciosa: Cómo la Inteligencia Artificial y el Retail Media Están Redefiniendo el E-commerce",
-        "excerpt": "Descubre cómo las tendencias tecnológicas actuales están cambiando el juego del retail y cómo puedes aprovecharlas para impulsar tu negocio",
-        "slug": "la-revolucion-silenciosa",
-        "date": "2026-08-10",
-        "category": "Tecnología y Negocios"
-    },
-    {
-        "title": "La Revolución Silenciosa: Cómo la IA, Retail Media y E-commerce Están Redefiniendo el Futuro de las Empresas",
-        "excerpt": "Descubre cómo las tendencias tecnológicas están cambiando el juego para los CEO y cómo pueden aprovecharlas para mantenerse por delante de la competencia",
-        "slug": "la-revolucion-silenciosa",
-        "date": "2026-08-09",
-        "category": "Tendencias Tecnológicas"
-    },
-    {
-        "title": "La Revolución Silenciosa: Cómo la IA y el Retail Media Están Redefiniendo el E-commerce",
-        "excerpt": "Descubre cómo las tendencias tecnológicas están cambiando el juego del comercio electrónico y qué significa esto para tu negocio",
-        "slug": "la-revolucion-silenciosa-en-el-e-commerce",
-        "date": "2026-08-08",
-        "category": "Tecnología y Negocios"
-    },
-    {
-        "title": "Rompiendo Barreras: Las Tendencias Tecnológicas que Revolucionarán tu Negocio",
-        "excerpt": "Descubre cómo la IA, Retail Media, E-commerce y la Automatización están cambiando el juego empresarial",
-        "slug": "tendencias-tecnologicas-que-revolucionaran-tu-negocio",
-        "date": "2026-08-07",
-        "category": "Tendencias Tecnológicas"
-    },
-    {
-        "title": "La Revolución Silenciosa: Cómo la IA, Retail Media y E-commerce Están Redefiniendo el Futurescape Empresarial",
-        "excerpt": "Descubre cómo las tendencias tecnológicas de vanguardia están revolucionando la forma en que los CEOs operan sus negocios en un entorno digital cada vez más competitivo.",
-        "slug": "la-revolucion-silenciosa",
-        "date": "2026-08-06",
-        "category": "Tendencias Tecnológicas"
-    },
-    {
-        "title": "Rompiendo el Molde: Cómo la Tecnología está Revolucionando el Futuro del Negocio",
-        "excerpt": "Descubre cómo la IA, Retail Media, E-commerce y la Automatización están cambiando el juego para los CEO",
-        "slug": "tendencias-tecnologicas-ia-retail-media-e-commerce-automatizacion",
-        "date": "2026-08-05",
-        "category": "Tendencias Tecnológicas"
-    },
-    {
-        "title": "¿Qué hay detrás de la fusión de la tecnología y el comercio?",
-        "excerpt": "La revolución tecnológica está transformando la forma en que interactúamos con las marcas y servicios. ¿Estás preparado para la transición?",
-        "slug": "tendencias-tecnologicas-en-el-comercio",
-        "date": "2026-08-04",
-        "category": "Tecnología y Comercio"
-    },
-    {
-        "title": "El Tráfico Web Tradicional Está Muriendo: Cómo Sobrevivir a Google IA & AEO",
-        "excerpt": "El clic de búsqueda está desapareciendo. Descubre cómo adaptar tu arquitectura digital para que los agentes de IA recomienden tu empresa.",
-        "slug": "el-trafico-web-esta-muriendo-google",
-        "date": "2026-08-01",
-        "category": "AEO & SEO IA"
-    },
-    {
-        "title": "Alerta SEO: Cómo Hacerte Visible en la Era de Gemini, ChatGPT y Perplexity",
-        "excerpt": "El SEO tradicional en palabras clave ya no convierte. Aprende la estructuración de datos en entidades que requiere la IA.",
-        "slug": "alerta-seo-invisible-ia",
-        "date": "2026-07-28",
-        "category": "Inteligencia Artificial"
-    },
-    {
-        "title": "ChatGPT Ads: El Asesino Silencioso de Google Ads y Meta Ads",
-        "excerpt": "Por qué las plataformas de pauta tradicional están perdiendo terreno frente a las recomendaciones conversacionales directa de IA.",
-        "slug": "chatgpt-ads-asesino-google-meta",
-        "date": "2026-07-25",
-        "category": "Growth & Pauta"
-    },
-    {
-        "title": "El Community Manager Murió: La Era del Orquestador de Comunidades IA",
-        "excerpt": "De responder comentarios a construir ecosistemas autónomos de atención y ventas. La evolución del marketing digital B2B.",
-        "slug": "el-cm-murio-orquestador-comunidades",
-        "date": "2026-07-20",
-        "category": "Estrategia B2B"
-    },
-    {
-        "title": "Caso CorreosChile: Tinder de Cartas Navideñas y Matchmaking Masivo",
-        "excerpt": "Cómo transformamos un proceso manual en papel en una plataforma digital de matchmaking con más de 10.000 apadrinamientos.",
-        "slug": "matchmaking-digital-correoschile",
-        "date": "2026-07-15",
-        "category": "Case Study & Platform"
-    },
-    {
-        "title": "Google Maps + Gemini: La Nueva Frontera de la Navegación Contextual",
-        "excerpt": "Cómo la geolocalización enriquecida con modelos de lenguaje está redefiniendo el marketing de punto de venta físico.",
-        "slug": "google-maps-gemini-navegacion",
-        "date": "2026-07-10",
-        "category": "IoT & GeoTech"
-    },
-    {
-        "title": "Ho Ho Holidays: Guía Táctica de Growth para Temporadas de Alto Tráfico",
-        "excerpt": "Lecciones aprendidas en activaciones masivas e infraestructura cloud para resistir picos de demanda del 500%.",
-        "slug": "ho-ho-holidays-guia-2025",
-        "date": "2026-07-05",
-        "category": "Infraestructura & SaaS"
-    },
-    {
-        "title": "La Revolución del E-commerce: Retail Media y Automatización B2B",
-        "excerpt": "Un análisis profundo sobre la integración de inventarios en tiempo real y ventas conversacionales por WhatsApp.",
-        "slug": "la-revolucion-silenciosa",
-        "date": "2026-07-01",
-        "category": "E-Commerce Tech"
-    }
+  {
+    "title": "Cómo cobrar un proyecto freelance por etapas",
+    "slug": "como-cobrar-proyecto-freelance",
+    "category": "Cobros",
+    "excerpt": "Divide $600.000 en tres pagos y define qué entrega activa cada uno.",
+    "date": "2026-12-27"
+  },
+  {
+    "title": "Cómo cotizar una instalación de aire acondicionado",
+    "slug": "cotizacion-instalacion-aire-acondicionado",
+    "category": "Cotizaciones",
+    "excerpt": "Separa materiales, mano de obra y extras con un ejemplo en pesos chilenos.",
+    "date": "2026-12-27"
+  },
+  {
+    "title": "Qué fotos enviar para cotizar aire acondicionado",
+    "slug": "fotos-para-cotizar-aire-acondicionado",
+    "category": "Visita técnica",
+    "excerpt": "Prepara tres vistas del lugar y un mensaje para el instalador.",
+    "date": "2026-12-27"
+  }
 ]
