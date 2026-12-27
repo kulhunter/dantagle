@@ -28,7 +28,7 @@ const saveCode=document.querySelector('#copiar-codigo');
 let busy=false, checkout=false;
 const previous=readSaved(slug);
 let receipt=previous?.slug===slug?previous.receipt:null, id=previous?.slug===slug?previous.id:null;
-call('/config').then(x=>{
+if (!main.dataset.retired) call('/config').then(x=>{
   if(x.checkoutEnabled!==true||x.mode!=='production')return;
   checkout=true;form.hidden=false;mode.textContent='Pago seguro en Flow. Guarda el código privado antes de salir de esta página.';
 }).catch(()=>{});

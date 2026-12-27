@@ -1,10 +1,10 @@
 name: Validate Regalos
 on:
   pull_request:
-    paths: [ 'regalos/**', 'workers/regalos-shop/**', 'scripts/smoke-regalos.mjs', '.github/workflows/regalos-shop.yml' ]
+    paths: [ 'regalos/**', 'workers/regalos-shop/**', 'scripts/smoke-regalos.mjs', 'scripts/smoke-senal.mjs', '.github/workflows/regalos-shop.yml' ]
   push:
     branches: [ main ]
-    paths: [ 'regalos/**', 'workers/regalos-shop/**', 'scripts/smoke-regalos.mjs', '.github/workflows/regalos-shop.yml' ]
+    paths: [ 'regalos/**', 'workers/regalos-shop/**', 'scripts/smoke-regalos.mjs', 'scripts/smoke-senal.mjs', '.github/workflows/regalos-shop.yml' ]
 permissions:
   contents: read
 jobs:
@@ -29,3 +29,4 @@ jobs:
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           curl -fsS --retry 12 --retry-delay 1 --retry-connrefused http://127.0.0.1:8754/regalos/ >/dev/null
           node scripts/smoke-regalos.mjs
+          node scripts/smoke-senal.mjs

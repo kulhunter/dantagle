@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 970" role="img" aria-labelledby="t" preserveAspectRatio="xMidYMid slice">
+<title id="t">Torre de una radio costera encendida sobre las casas de un puerto a medianoche</title>
+<defs>
+<linearGradient id="sky" x2=".1" y2="1"><stop stop-color="#071722"/><stop offset=".62" stop-color="#16475c"/><stop offset="1" stop-color="#f09670"/></linearGradient>
+<linearGradient id="sea" x2=".16" y2="1"><stop stop-color="#315d65"/><stop offset="1" stop-color="#091f2b"/></linearGradient>
+<radialGradient id="halo"><stop stop-color="#f8c77c" stop-opacity=".55"/><stop offset="1" stop-color="#f8c77c" stop-opacity="0"/></radialGradient>
+<pattern id="noise" width="29" height="31" patternUnits="userSpaceOnUse"><path d="M3 2h1m19 11h1M15 26h1" stroke="#c5e5e1" opacity=".16"/></pattern>
+<pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 7.5h8" stroke="#829d92" opacity=".16"/></pattern>
+</defs>
+<path fill="url(#sky)" d="M0 0h1400v970H0z"/><path fill="url(#noise)" d="M0 0h1400v620H0z"/>
+<path fill="url(#sea)" d="M0 635 126 603 236 602 440 614 745 613 956 589 1220 599 1400 563v407H0z"/>
+<path d="M0 569l158-142 115 24 61-38 102 78 112 14 122 97-243 77L0 694z" fill="#1b414e"/>
+<path d="M0 630l190-138 94 41 117-22 132 78 194 18 126 106H0z" fill="#0d2b36"/>
+<path fill="#13313a" d="M0 862l184-151 187 15 106-80 194-23 83-83 198-10 251-117 197 74v513H0z"/>
+<path fill="url(#hatch)" d="M0 862l184-151 187 15 106-80 194-23 83-83 198-10 251-117 197 74v513H0z"/>
+<path stroke="#638b83" stroke-opacity=".35" fill="none" d="M3 808l249-76 137 22 199-73 246-5 251-91 300 64M11 917l246-88 185 1 160-78 215-18 220-116 212 45 154-39M483 616l134 24 160-20 48 31 74-67 168-38 127-66"/>
+<g fill="#223941" stroke="#71908a" stroke-width="2"><path d="M481 738v-42l61-26 67 26v42z"/><path d="M609 753v-54l59-23 68 23v54z"/><path d="M789 662v-64l73-31 77 38v57z"/><path d="M948 660v-64l62-37 66 36v65z"/><path d="M1091 628v-58l75-38 70 29v67z"/><path d="M1242 668v-62l57-21 61 21v62z"/></g>
+<g fill="#f3b77b"><path d="M511 714h17v13h-17zm55 0h18v13h-18zm70 7h17v15h-17zm59 0h18v15h-18zm120-103h22v18h-22zm63 0h21v18h-21zm99 0h20v18h-20zm54 0h20v18h-20zm98-30h19v18h-19zm61 0h19v18h-19zm81 30h15v14h-15zm44 0h15v14h-15z"/></g>
+<g transform="translate(920 0)"><circle cx="15" cy="201" r="204" fill="url(#halo)"/><path d="M15 231l-91 392M15 231l98 392M-39 469H73m-137 100H99M-76 622 73 469l-112 0L50 381h-68l33-150m98 391L-39 469 73 469-18 381h68L15 231M15 177v68M-23 290h77" stroke="#e9b577" stroke-opacity=".86" stroke-width="4" fill="none"/>
+<path d="M15 200m-71-28a77 77 0 0 1 142 0M-106 148a132 132 0 0 1 242 0M-155 125a184 184 0 0 1 340 0" stroke="#f7ca8e" stroke-opacity=".4" stroke-width="2" fill="none"/><circle cx="15" cy="201" r="7" fill="#fff2b5"/></g>
+<path d="M0 0h1400v970H0z" fill="url(#noise)"/>
+</svg>
