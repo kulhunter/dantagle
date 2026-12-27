@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es-CL"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Tres rutas de navegación por turnos en Puerto Arrayán. Recoge la carga y cruza los canales con la marea a favor. Juego táctico gratis y sin registro.">
+<title>Cruce de Marea | Juego de navegación por turnos</title>
+<link rel="canonical" href="https://dantagle.cl/regalos/cruce-de-marea/">
+<meta property="og:title" content="Cruce de Marea · Cada maniobra cambia la marea">
+<meta property="og:type" content="website"><meta property="og:url" content="https://dantagle.cl/regalos/cruce-de-marea/">
+<meta property="og:description" content="Navega tres rutas de Puerto Arrayán con la marea a favor.">
+<link rel="icon" href="/brand/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="./marea.css">
+<script type="module" src="./marea.mjs"></script>
+</head><body>
+<header class="mast"><a href="/regalos/">← Todos los juegos</a><span>Cartas de Puerto Arrayán</span></header>
+<main>
+<section class="hero">
+<div><p class="kicker">Juego de lógica · Una persona · 3 cartas</p>
+<h1>Cruce de <br>Marea</h1><p class="deck">Cada maniobra cambia la marea.</p>
+<p>Lleva todas las cajas al faro. Elige cuándo entrar al canal y cuándo esperar amarrado. No hay cronómetro.</p>
+<a href="#juego" class="button primary">Tomar el timón ↓</a></div>
+<img src="./estuario.svg" width="720" height="470" alt="">
+</section>
+<section class="instructions"><h2>La primera travesía</h2><p>El canal se cruza con la marea que marca el tablero <strong>antes de moverte</strong>. Después de cada avance o espera, la marea cambia. Puedes esperar únicamente en las casillas ⚓.</p></section>
+<noscript><p>Necesitas JavaScript para mover la lancha. No hay registro ni descarga.</p></noscript>
+<section id="juego" class="game" hidden aria-labelledby="heading">
+ <div class="book"><p class="kicker">Cuaderno de navegación</p><h2 id="heading" tabindex="-1">Cartas del estuario</h2>
+ <div class="chapters" id="chapters" aria-label="Elegir carta"></div></div>
+ <section id="bridge" class="bridge" aria-labelledby="map-title">
+ <div class="nav-head"><div><p id="map-no" class="kicker"></p><h3 id="map-title" tabindex="-1"></h3></div><span id="tide" class="tide"></span></div>
+ <p id="brief"></p>
+ <div class="meters"><span id="cargo"></span><span id="moves"></span><span id="best"></span></div>
+ <div id="chart" tabindex="0" aria-label="Carta náutica interactiva. Usa las flechas para navegar." aria-describedby="controls-help"></div>
+ <p id="controls-help" class="micro">Toca una casilla vecina o usa los botones. Con teclado: flechas y barra espaciadora para esperar en un amarre.</p>
+ <div class="control-deck">
+  <div class="steer" aria-label="Maniobras"><button type="button" class="button" data-command="up" aria-label="Norte">↑</button><button type="button" class="button" data-command="left" aria-label="Oeste">←</button><button type="button" class="button" data-command="down" aria-label="Sur">↓</button><button type="button" class="button" data-command="right" aria-label="Este">→</button></div>
+  <div class="tools"><button type="button" class="button" data-command="wait">⚓ Esperar</button><button type="button" class="button" id="undo">Deshacer</button><button type="button" class="button" id="hint">Ver una pista</button><button type="button" class="button" id="restart">Reiniciar carta</button></div>
+ </div>
+ <p id="radio" class="radio" role="status" aria-atomic="true"></p>
+ <div class="legend" aria-label="Simbología de la carta"><span><b>▲</b> Canal en alta</span><span><b>▼</b> Canal en baja</span><span><b>⚓</b> Amarre</span><span><b>▣</b> Carga</span><span><b>✦</b> Faro</span></div>
+ <section id="arrival" class="arrival" hidden aria-labelledby="arrival-title"><p class="kicker">Bitácora de llegada</p><h3 id="arrival-title" tabindex="-1">Carga entregada</h3><p id="ending"></p><p id="score"></p><button type="button" class="button primary" id="advance">Siguiente carta →</button></section>
+ </section>
+ <p class="micro after">Tu récord se guarda solo en este navegador. No se guarda la ruta en curso.</p>
+</section>
+</main>
+<footer><span>Un juego de Dan Tagle</span><a href="/regalos/">Volver a la colección</a></footer>
+</body></html>

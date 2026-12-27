@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="470" viewBox="0 0 720 470">
+<defs>
+ <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 0h40v40" fill="none" stroke="#99c2a8" opacity=".27" stroke-width="2"/></pattern>
+ <linearGradient id="sea" x2=".85" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#315d63"/><stop offset="1" stop-color="#122e36"/></linearGradient>
+ <pattern id="sand" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 9 9 0" stroke="#6b5c44" opacity=".5"/></pattern>
+</defs>
+<rect width="720" height="470" fill="url(#sea)"/><rect width="720" height="470" fill="url(#grid)"/>
+<g stroke="#d3bd8c" stroke-width="2" stroke-linejoin="round">
+ <path fill="#b9a378" d="M0 0h181l-12 33-63 43 21 16 72 3 46-26 76 7-29 39-124 29-29 37-82 37-57 8Z"/>
+ <path fill="#a9966d" d="M720 470H420l24-54 72-22 10-36 63-18 12-40 90-26 29-35Z"/>
+ <path fill="#a9966d" d="m360 185 40-14 40 29-5 39-40 17-50-23Z"/>
+ <path fill="url(#sand)" d="M0 0h181l-12 33-63 43 21 16 72 3 46-26 76 7-29 39-124 29-29 37-82 37-57 8Z"/><path fill="url(#sand)" d="M720 470H420l24-54 72-22 10-36 63-18 12-40 90-26 29-35Z"/>
+</g>
+<g fill="none" stroke="#81b3a5" stroke-width="2" opacity=".62">
+ <path d="M1 244q93-8 150-53l30-36 115-32 56-54M720 213l-53 43-77 25-15 41-66 15-10 39-61 20-41 74M331 168l65-16 62 43-7 52-52 28-69-30Z"/>
+ <path d="M1 268q93-8 168-61l26-34 116-35 54-55M720 185l-67 54-78 24-18 40-67 19-10 37-64 23-42 88"/>
+</g>
+<path d="M115 308h84l45-41h41l49 53h84l48-44h50l53-51h64" stroke="#f7d68a" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="3 10"/>
+<g fill="#faf0c5"><circle cx="115" cy="308" r="8"/><circle cx="633" cy="225" r="8"/></g>
+<g transform="translate(285 267) rotate(126)" stroke="#10232b" stroke-width="2">
+ <path d="M0-24q15 12 14 37L0 21l-14-8q-1-25 14-37Z" fill="#f7e7b3"/>
+ <rect x="-7" y="-3" width="14" height="12" rx="2" fill="#c96a42"/><path d="M0 19v18" stroke="#c4e7c7"/>
+</g>
+<g transform="translate(633 180)" stroke="#f7dd98" stroke-width="2.5" fill="none"><path d="M-11-11H11l5 40h-32Z M-16-11h32L0-25Z M-39-14l24 7m54-7L15-7"/><path d="M-9 4H9 M-12 17h24"/></g>
+<g transform="translate(560 101)" stroke="#efcc8b" fill="none" opacity=".88"><circle r="29"/><path d="M0-38 8 0 0 38-8 0Z M-38 0h76"/><text x="0" y="-47" font-family="monospace" fill="#efcc8b" stroke="none" text-anchor="middle">N</text></g>
+<text x="33" y="423" fill="#f0d491" letter-spacing="5" font-family="monospace" font-size="16">ESTUARIO // 03</text>
+</svg>
