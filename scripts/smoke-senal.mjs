@@ -30,6 +30,10 @@ try{
     await b('Probar combinación').click();
     await page.getByRole('heading',{name:'Tablero sin corriente'}).waitFor();
     assert.ok(await fit(),'relays fit '+width);
+    if(width<=690){
+      await page.getByRole('link',{name:'Ver nota de la sala'}).click();
+      assert.equal(await page.locator(':focus').getAttribute('id'),'claves');
+    }
     await b('Encender transmisor').click();
     await page.getByText('No le llegó corriente').waitFor();
     if(edition===0){

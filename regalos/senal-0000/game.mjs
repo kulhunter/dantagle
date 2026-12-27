@@ -19,8 +19,8 @@ let state;
 function stored(){try{return restore(JSON.parse(localStorage.getItem(SAVE)||'null'));}catch{return null;}}
 function save(){try{localStorage.setItem(SAVE,JSON.stringify(state));}catch{}}
 function say(s=''){status.textContent=s;}
-function note(heading,text,more=''){return `<aside class="s-notes"><p class="s-label">${heading}</p><blockquote>${text}</blockquote>${more}</aside>`;}
-function room(num,name,description,board,notes){return `<div><p class="s-label">Sala 0${num} / 03</p><h2>${name}</h2><p class="s-intro">${description}</p><div class="s-room"><div class="s-board">${board}</div>${notes}</div></div>`;}
+function note(heading,text,more=''){return `<aside class="s-notes" id="claves" tabindex="-1"><p class="s-label">${heading}</p><blockquote>${text}</blockquote>${more}</aside>`;}
+function room(num,name,description,board,notes){return `<div><p class="s-label">Sala 0${num} / 03</p><h2>${name}</h2><p class="s-intro">${description}</p><a class="s-clue-link" href="#claves" data-clue>Ver nota de la sala ↓</a><div class="s-room"><div class="s-board">${board}</div>${notes}</div></div>`;}
 const options={
   0:()=>room(1,'La caja de la cabina','Sigue la última bitácora de la técnica Elena para abrir el equipo de emergencia. Pulsa las placas en el orden de la grabación.',
     `<h3>Selector de placas</h3><div class="s-strip">${symbols.map((s,i)=>`<button type="button" class="s-station" data-symbol="${i}" aria-pressed="false"><b aria-hidden="true">${s.mark}</b>${s.name}</button>`).join('')}</div><p class="s-label">Combinación</p><div class="s-lock" id="lock" aria-live="polite"></div><div class="s-actions"><button class="s-primary" data-act="unlock">Probar combinación</button><button class="s-secondary" data-act="clear">Borrar</button></div>`,
@@ -94,6 +94,8 @@ hintBtn.addEventListener('click',()=>{
  hint.textContent=hints();hint.hidden=false;state.hints[state.stage]=Math.min(3,state.hints[state.stage]+1);save();
 });
 scene.addEventListener('click',e=>{
+ const clue=e.target.closest('[data-clue]');
+ if(clue){e.preventDefault();const target=find('claves');target.focus({preventScroll:true});target.scrollIntoView({block:'start'});return;}
  const b=e.target.closest('button');if(!b||b.getAttribute('aria-disabled')==='true')return;
  if(b.dataset.symbol!==undefined){
    const n=+b.dataset.symbol;
