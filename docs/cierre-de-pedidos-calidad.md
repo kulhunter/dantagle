@@ -9,3 +9,9 @@ Para talleres independientes que venden regalos personalizados por chat y no tie
 ## Verificación de lanzamiento
 
 El ejemplo de ocho unidades de 45 minutos con 180 minutos al día y un lunes ocupado cierra el 3 de febrero, produce el 4 y 5 y despacha a más tardar el 9 para una fecha prometida el 14. Con un encargo que no cabe se deshabilita el texto para enviar; un usuario puede modificar el lote o los supuestos y recalcular. Días de retiro, producción y tránsito independientes. El área de resultado se invalida al editar, y el guardado es optativo, local y borrable. No hay pagos, comunicaciones, analytics ni consultas a couriers. No hay promesa de entrega ni adopción comercial comprobada.
+
+## Piloto antes de evaluar un cobro
+
+[Let’s Deco](https://letsdeco.cl/pages/terminos-y-condiciones) describe un ciclo con cupos y recepción de detalles. [Servizly](https://www.servizly.cl/) reúne pedidos y estados en un tablero. Cierre no pretende reemplazar esa gestión: compara disponibilidad para un encargo antes de responder y no exige importar contactos ni abrir una tienda.
+
+Con el ejemplo de San Valentín, simular que el taller aceptó ocho unidades y agregar 180 minutos los días 4 y 5, además del lunes originalmente ocupado. Un segundo encargo de nueve unidades no cabe: quedan ocho. Pedir, en un eventual piloto autorizado, que se expliquen cierre, despacho y entrega antes de copiar un aviso. No hay interés comercial de terceros comprobado ni se realizó contacto.

@@ -1,4 +1,4 @@
-import {planBatch} from './core.mjs';
+import {planBatch} from './core.mjs?v=2';
 
 const $=id=>document.getElementById(id);
 const form=$('inputs'), out=$('output'), result=$('result');
@@ -55,6 +55,7 @@ function config(){
   for(const key of scalars)c[key]=$(key).value;
   for(const key of calendars)c[key]=[...$(key).querySelectorAll('input:checked')].map(x=>Number(x.value));
   for(const key of closures)c[key]=$(key).value;
+  c.splittable=$('splittable').checked;
   c.rows=rows().map(r=>({date:r.querySelector('[data-date]').value,minutes:r.querySelector('[data-minutes]').value}));
   return c;
 }
@@ -68,6 +69,7 @@ function load(data){
   for(const key of scalars)$(key).value=data[key]??'';
   for(const key of calendars)for(const b of $(key).querySelectorAll('input'))b.checked=(data[key]??weekdays).includes(Number(b.value));
   for(const key of closures)$(key).value=data[key]??'';
+  $('splittable').checked=data.splittable===true;
   $('occupied').replaceChildren();
   for(const row of (data.rows??[]).slice(0,120))addRow(row);
   sync();
@@ -118,6 +120,7 @@ function read(){
     if(Number(row.minutes)>input.daily)throw new RangeError('Los minutos reservados de un día no pueden superar los minutos disponibles por jornada.');
     occupancy[row.date]=Number(row.minutes);
   }
+  input.splittable=c.splittable;
   input.occupied=occupancy;return input;
 }
 function focusOutput(){
@@ -125,8 +128,9 @@ function focusOutput(){
 }
 function show(input,p){
   const success=p.state==='planificable';
-  const ship=input.mode==='retiro'?'Retiro previsto':'Despacho a más tardar';
-  $('status').textContent=(isExample?'Ejemplo editable. ':'')+(success?'El encargo cabe con los plazos y la capacidad que indicaste.':
+  const pickupAlternative=p.pickupNeedsAgreement&&success;
+  const ship=input.mode==='retiro'?(pickupAlternative?'Retiro alternativo, por acordar':'Retiro previsto'):'Despacho a más tardar';
+  $('status').textContent=(isExample?'Ejemplo editable. ':'')+(pickupAlternative?'El taller no abre el día solicitado. Solo cabe si el cliente acepta retirar antes: '+dateView(p.handoff)+'.':success?'El encargo cabe con los plazos y la capacidad que indicaste.':
     p.state==='sin-capacidad'?'No queda producción suficiente para este encargo.':'La aprobación del diseño deja el encargo fuera de plazo.');
   out.classList.toggle('error',!success);
   const metrics=el('div',null,'facts');
@@ -153,7 +157,8 @@ function show(input,p){
   actions.append(btn('Imprimir plan',()=>window.print(),'action main'));
   if(success){
     const label=input.mode==='retiro'?'retiro':'despacho';
-    const message='Para este encargo de '+input.units+' '+(input.units===1?'unidad':'unidades')+
+    const message=pickupAlternative?'El taller no abre el '+dateView(input.target)+'. ¿Te acomoda retirar el '+dateView(p.handoff)+'? Si confirmamos esa alternativa, el último día para tomar el pedido es el '+dateView(p.cutoff)+'.':
+      'Para este encargo de '+input.units+' '+(input.units===1?'unidad':'unidades')+
       ', necesito confirmar el pedido a más tardar el '+dateView(p.cutoff)+'. El '+label+
       ' previsto es el '+dateView(p.handoff)+'. La fecha queda sujeta a confirmar el diseño y la disponibilidad al tomar el pedido.';
     const preview=el('details');const summary=el('summary','Ver texto para WhatsApp');

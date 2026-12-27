@@ -43,12 +43,12 @@ try{
   await el('mode').selectOption('retiro');
   assert.equal(await el('transit').isVisible(),false);
   await click(b('Calcular fechas y cupos'));
-  assert.match(await text(),/Retiro previsto/);
+  assert.match(await text(),/Retiro alternativo, por acordar/);
   assert.match(await text(),/12 de febrero de 2027/);
   await page.getByLabel('Guardar este calendario solo en este navegador').check();
   await page.reload();
   assert.equal(await el('mode').inputValue(),'retiro');
-  assert.match(await text(),/Retiro previsto/);
+  assert.match(await text(),/Retiro alternativo, por acordar/);
   assert.equal(await page.getByLabel('Fecha ocupada',{exact:true}).first().inputValue(),'2027-02-08');
   const invoke=await el('result').evaluate(x=>{
     window.print=()=>{x.dataset.printed='yes';};return x.dataset.printed;
@@ -58,8 +58,20 @@ try{
   assert.equal(await el('result').getAttribute('data-printed'),'yes');
   await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{throw new Error('blocked');}},configurable:true}));
   await click(b('Copiar aviso'));
-  assert.match(await el('result').getByRole('textbox',{name:'Texto para copiar a WhatsApp'}).inputValue(),/retiro previsto/);
+  assert.match(await el('result').getByRole('textbox',{name:'Texto para copiar a WhatsApp'}).inputValue(),/¿Te acomoda retirar/);
   assert.match(await el('result').locator('[role=status]').innerText(),/texto está seleccionado/);
+  await el('target').fill('2027-02-15');
+  await el('daily').fill('60');
+  await el('minutes').fill('90');
+  await el('units').fill('2');
+  await el('approvals').fill('0');
+  await click(el('reservations').locator('summary'));
+  await click(b('Quitar'));
+  await click(b('Calcular fechas y cupos'));
+  assert.match(await el('status').innerText(),/No queda producción suficiente/);
+  await el('splittable').check();
+  await click(b('Calcular fechas y cupos'));
+  assert.match(await el('status').innerText(),/El encargo cabe/);
   page.once('dialog',d=>d.accept());
   await click(b('Vaciar calendario'));
   const cleared=await page.evaluate(()=>localStorage.getItem('dt-cierre-taller-v1'));

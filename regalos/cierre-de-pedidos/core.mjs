@@ -30,7 +30,7 @@ function rewind(n, steps, open) {
 }
 
 export function planBatch({
-  today, target, mode='envio', units, minutes, daily, transit=0, cushion=0, approvals=0,
+  today, target, mode='envio', units, minutes, daily, transit=0, cushion=0, approvals=0, splittable=false,
   productionDays=WEEK, carrierDays=WEEK, productionClosed=[], carrierClosed=[], occupied={},
 }) {
   const start=index(today), end=index(target);
@@ -38,12 +38,14 @@ export function planBatch({
   if(!['envio','retiro'].includes(mode)) throw new RangeError('Elige envío o retiro.');
   integer(units,1,500);integer(minutes,1,720);integer(daily,1,720);
   integer(approvals,0,30);integer(transit,0,30);integer(cushion,0,30);
+  if (typeof splittable!=='boolean') throw new RangeError('Indica si una unidad se puede repartir en varios días.');
   const canMake=schedule(productionDays,productionClosed);
   const canShip=mode==='retiro'?canMake:schedule(carrierDays,carrierClosed);
   const handoff=rewind(end,mode==='retiro'?0:transit+cushion,canShip);
   const remaining=Object.create(null);
   if(!occupied||typeof occupied!=='object'||Array.isArray(occupied)||Object.keys(occupied).length>LIMIT) throw new RangeError('Revisa la carga reservada.');
   for(const [date,work] of Object.entries(occupied)) remaining[index(date)]=integer(work,0,daily);
+  const usable=free=>splittable?free:Math.floor(free/minutes)*minutes;
   let needed=units*minutes;
   let capacity=0;
   const timeline=[];
@@ -52,8 +54,9 @@ export function planBatch({
   for(let d=(handoff??start)-1;d>=start;d--){
     if(!canMake(d))continue;
     const minutesLeft=daily-(remaining[d]??0);
-    capacity+=minutesLeft;
-    const assigned=Math.min(minutesLeft,needed);
+    const available=usable(minutesLeft);
+    capacity+=available;
+    const assigned=Math.min(available,needed);
     if(assigned){
       timeline.push({date:iso(d),assigned,freeBefore:minutesLeft,booked:remaining[d]??0});
       needed-=assigned;
@@ -69,11 +72,12 @@ export function planBatch({
     return null;
   })();
   let bookableToday=0;
-  if(approvedFrom!==null&&handoff!==null)for(let d=approvedFrom;d<handoff;d++)if(canMake(d))bookableToday+=daily-(remaining[d]??0);
+  if(approvedFrom!==null&&handoff!==null)for(let d=approvedFrom;d<handoff;d++)if(canMake(d))bookableToday+=usable(daily-(remaining[d]??0));
   return {
     state:open?'planificable':needed?'sin-capacidad':'fuera-de-plazo',
     cutoff:open?iso(close):null,
     handoff:handoff!==null&&handoff>=start?iso(handoff):null,
+    pickupNeedsAgreement:mode==='retiro'&&handoff!==null&&handoff>=start&&handoff<end,
     production:open?timeline.reverse():[],
     availableUnits:Math.floor(bookableToday/minutes),
     unallocatedMinutes:Math.max(0,units*minutes-bookableToday),

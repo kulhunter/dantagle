@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <link rel="icon" href="/brand/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/brand/site.css"><link rel="stylesheet" href="./taller.css">
-<script src="/brand/nav.js" defer></script><script type="module" src="./app.mjs"></script>
+<script src="/brand/nav.js" defer></script><script type="module" src="./app.mjs?v=2"></script>
 </head><body class="dt-site taller">
 <!-- DT:header productos dt-main -->
 <header class="dt-shell">
@@ -47,6 +47,8 @@
     <label>Minutos de taller por día<input id="daily" required type="number" inputmode="numeric" min="1" max="720" step="1"></label>
     <label>Días hábiles para aprobar el diseño<input id="approvals" required type="number" inputmode="numeric" min="0" max="30" step="1"></label>
   </div>
+  <label class="storage"><input type="checkbox" id="splittable"> Puedo repartir el trabajo de una unidad entre varios días</label>
+  <p class="hint">Por defecto, cada unidad debe caber en los minutos libres de una sola jornada.</p>
   </fieldset>
   <fieldset><legend>Cómo lo entregas</legend>
   <div class="fields">
@@ -80,7 +82,7 @@
 </section>
 </div>
 </section>
-<section class="notes"><h2>Lo que el cálculo sí te dice</h2><p>Ordena el trabajo hacia atrás desde la fecha prometida. Los cupos son para este tipo de producto, con los mismos minutos por unidad y los días hábiles que ingresaste. Puedes mover un trabajo entre días, pero ningún día excede su capacidad.</p><h3>¿Recargos, couriers o festivos automáticos?</h3><p>No. Tú eliges el calendario del taller y del transportista. Antes de confirmar un pedido, revisa los horarios, los cortes y festivos de la ruta concreta.</p><p><a href="/regalos/">Volver a los juegos y herramientas</a></p></section>
+<section class="notes"><h2>Lo que el cálculo sí te dice</h2><p>Ordena el trabajo hacia atrás desde la fecha prometida. Los cupos son para este tipo de producto, con los mismos minutos por unidad y los días hábiles que ingresaste. Por defecto, cada unidad se planifica completa dentro de una jornada. Activa la opción de repartirla solo si puedes detenerla y retomarla. En ambos casos, ningún día excede su capacidad. Los minutos libres no son una agenda por hora: revisa si tus huecos del día realmente admiten un bloque continuo.</p><h3>¿Recargos, couriers o festivos automáticos?</h3><p>No. Tú eliges el calendario del taller y del transportista. Antes de confirmar un pedido, revisa los horarios, los cortes y festivos de la ruta concreta.</p><p><a href="/regalos/">Volver a los juegos y herramientas</a></p></section>
 </main>
 <!-- DT:footer -->
 <footer class="dt-footer">
