@@ -4,9 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Generador de Firmas de Correo | Dan Tagle</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@0.473.0/dist/umd/lucide.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;900&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Outfit', sans-serif; background-color: #050505; color: #fff; }
         .bg-mesh { background-image: radial-gradient(circle at 50% 0%, rgba(6, 182, 212, 0.1) 0%, transparent 70%); }
@@ -14,15 +11,27 @@
         input:focus { border-color: #06b6d4; background: rgba(255,255,255,0.08); }
         .signature-preview { background: white; color: black; padding: 2rem; border-radius: 1rem; }
     </style>
+    <meta name="description" content="Crea una firma de correo con nombre, cargo, teléfono y dirección de contacto.">
+    <link rel="canonical" href="https://dantagle.cl/firma.html">
+    <link rel="icon" href="/brand/mark.svg">
+    <link rel="stylesheet" href="/brand/utilities.css">
+    <link rel="stylesheet" href="/brand/site.css">
+    <link rel="stylesheet" href="/brand/tools.css">
+    <script defer src="/brand/nav.js"></script>
 </head>
-<body class="bg-mesh min-h-screen flex flex-col">
-    <nav class="p-6 flex justify-between items-center">
-        <a href="desarrollos.html" class="p-2 hover:bg-white/10 rounded-full transition-all"><i data-lucide="arrow-left" class="w-6 h-6"></i></a>
-        <span class="text-[8px] font-black uppercase tracking-[0.4em] opacity-30">Firma v3.0</span>
-        <div class="w-10"></div>
-    </nav>
+<body class="dt-tool min-h-screen flex flex-col">
+    <!-- DT:header herramientas dt-main -->
+<header class="dt-shell">
+  <a class="dt-skip" href="#dt-main">Saltar al contenido</a>
+  <div class="dt-frame dt-nav">
+    <a class="dt-brand" href="/" aria-label="Dan Tagle, inicio"><img src="/brand/mark.svg" width="38" height="38" alt=""><b>Dan Tagle<i>.</i></b></a>
+    <button class="dt-menu" type="button" aria-expanded="false" aria-controls="dt-primary-nav" hidden>Menú<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <nav class="dt-nav-links" id="dt-primary-nav" aria-label="Principal"><a href="/">Inicio</a><a href="/casos.html">Portafolio</a><a href="/desarrollos.html">Proyectos</a><a href="/blog/">Blog</a><a href="/productos/">Productos</a><a class="dt-nav-contact" href="/#contacto">Contacto <span aria-hidden="true">↗</span></a></nav>
+  </div>
+</header>
+<!-- DT:end-header -->
 
-    <main class="flex-1 px-6 pb-20 container mx-auto max-w-4xl">
+    <main id="dt-main" tabindex="-1" class="flex-1 px-6 pb-20 container mx-auto max-w-4xl"><div class="tool-intro"><a href="/herramientas/">← Todas las herramientas</a></div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
             <div>
                 <header class="mb-12">
@@ -31,10 +40,10 @@
                 </header>
 
                 <div class="space-y-6">
-                    <input type="text" id="name" placeholder="Nombre Completo" oninput="update()">
-                    <input type="text" id="role" placeholder="Cargo / Rol" oninput="update()">
-                    <input type="text" id="email" placeholder="Email" oninput="update()">
-                    <input type="text" id="phone" placeholder="Teléfono" oninput="update()">
+                    <input type="text" aria-label="Nombre" id="name" placeholder="Nombre Completo" oninput="update()">
+                    <input type="text" aria-label="Cargo" id="role" placeholder="Cargo / Rol" oninput="update()">
+                    <input type="text" aria-label="Correo" id="email" placeholder="Email" oninput="update()">
+                    <input type="text" aria-label="Teléfono" id="phone" placeholder="Teléfono" oninput="update()">
                 </div>
             </div>
 
@@ -55,29 +64,20 @@
                         </tr>
                     </table>
                 </div>
-                <button onclick="copyHTML()" class="w-full mt-8 py-4 bg-white text-black font-black uppercase tracking-widest rounded-2xl hover:scale-105 transition-all">Copiar Firma HTML</button>
+                <button onclick="copyHTML(this)" class="w-full mt-8 py-4 bg-white text-black font-black uppercase tracking-widest rounded-2xl hover:scale-105 transition-all">Copiar Firma HTML</button>
             </div>
         </div>
     </main>
 
     <!-- Discovery Section: Hub & Blog -->
-    <section class="bg-zinc-900/40 py-24 px-6 border-t border-white/5">
-        <div class="max-w-4xl mx-auto text-center md:text-left">
-            <div class="mb-20">
-                <span class="text-[10px] font-black uppercase tracking-[0.5em] text-cyan-500 mb-8 block">Hub de Herramientas</span>
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <a href="boleta.html" class="bg-white/5 p-4 rounded-2xl border border-white/10 hover:border-cyan-500 transition-all text-center group"><span class="text-[10px] font-black uppercase tracking-widest group-hover:text-white">Boleta</span></a>
-                    <a href="sueldo.html" class="bg-white/5 p-4 rounded-2xl border border-white/10 hover:border-cyan-500 transition-all text-center group"><span class="text-[10px] font-black uppercase tracking-widest group-hover:text-white">Sueldo</span></a>
-                    <a href="iva.html" class="bg-white/5 p-4 rounded-2xl border border-white/10 hover:border-cyan-500 transition-all text-center group"><span class="text-[10px] font-black uppercase tracking-widest group-hover:text-white">IVA</span></a>
-                    <a href="uf.html" class="bg-white/5 p-4 rounded-2xl border border-white/10 hover:border-cyan-500 transition-all text-center group"><span class="text-[10px] font-black uppercase tracking-widest group-hover:text-white">UF</span></a>
-                    <a href="calculadora-utm.html" class="bg-white/5 p-4 rounded-2xl border border-white/10 hover:border-cyan-500 transition-all text-center group"><span class="text-[10px] font-black uppercase tracking-widest group-hover:text-white">UTM</span></a>
-                    <a href="ipc.html" class="bg-white/5 p-4 rounded-2xl border border-white/10 hover:border-cyan-500 transition-all text-center group"><span class="text-[10px] font-black uppercase tracking-widest group-hover:text-white">IPC</span></a>
-                    <a href="wa.html" class="bg-white/5 p-4 rounded-2xl border border-white/10 hover:border-cyan-500 transition-all text-center group"><span class="text-[10px] font-black uppercase tracking-widest text-emerald-500 group-hover:text-white">WA Link</span></a>
-                    <a href="rut.html" class="bg-white/5 p-4 rounded-2xl border border-white/10 hover:border-cyan-500 transition-all text-center group"><span class="text-[10px] font-black uppercase tracking-widest group-hover:text-white">RUT</span></a>
-                </div>
-            </div>
-        </div>
-    </section>
+    <!-- DT:footer -->
+<footer class="dt-footer">
+  <div class="dt-frame dt-footer-inner">
+    <div><a class="dt-brand" href="/" aria-label="Dan Tagle, inicio"><img src="/brand/mark.svg" width="38" height="38" alt=""><b>Dan Tagle<i>.</i></b></a><p>Marketing, creatividad y productos digitales · Santiago, Chile</p></div>
+    <nav aria-label="Enlaces de pie"><a href="/herramientas/">Herramientas</a><a href="https://www.linkedin.com/in/taglecl/">LinkedIn</a><a href="https://github.com/kulhunter">GitHub</a><a href="/politica-de-privacidad.html">Privacidad</a></nav>
+  </div>
+</footer>
+<!-- DT:end-footer -->
 
     <script>
         function update() {
@@ -86,14 +86,19 @@
             document.getElementById('pEmail').innerText = document.getElementById('email').value || 'email@ejemplo.com';
             document.getElementById('pPhone').innerText = document.getElementById('phone').value || '+56 9 1234 5678';
         }
-        function copyHTML() {
+        async function copyHTML(btn) {
             const html = document.getElementById('preview').innerHTML;
-            navigator.clipboard.writeText(html);
-            const btn = event.target;
+            try { await navigator.clipboard.writeText(html); }
+            catch {
+                const label = btn.innerText;
+                btn.innerText = 'Copia manualmente';
+                setTimeout(() => btn.innerText = label, 2000);
+                return;
+            }
             btn.innerText = '¡Copiado!';
             setTimeout(() => btn.innerText = 'Copiar Firma HTML', 2000);
         }
-        document.addEventListener('DOMContentLoaded', () => lucide.createIcons());
+
     </script>
 </body>
 </html>

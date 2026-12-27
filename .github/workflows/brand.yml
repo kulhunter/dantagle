@@ -6,6 +6,7 @@ on:
       - '**/*.html'
       - 'scripts/brand_chrome.py'
       - 'scripts/smoke-brand.mjs'
+      - 'scripts/smoke-tools.mjs'
       - '.github/workflows/brand.yml'
 permissions:
   contents: read
@@ -30,3 +31,4 @@ jobs:
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           curl --fail --silent --retry 5 --retry-connrefused --retry-delay 1 http://127.0.0.1:48819/ >/dev/null
           DANTAGLE_TEST_URL=http://127.0.0.1:48819/ node scripts/smoke-brand.mjs
+          DANTAGLE_TEST_URL=http://127.0.0.1:48819/ node scripts/smoke-tools.mjs
