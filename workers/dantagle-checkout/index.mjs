@@ -2,7 +2,9 @@ import {makePDF} from "./pdf.mjs";
 // Dan Tagle checkout — Flow REST integration. Never expose credentials to clients.
 const APP = "https://dantagle.cl";
 const API = "/api/checkout/v1";
+const RESCUE="videojuego-personalizado-para-parejas";
 const PRODUCTS={
+ [RESCUE]:{title:"Rescate en las nubes",amount:9990,digital:true},
  mision:{title:"MISIÓN",amount:19900,digital:true},
  aventura:{title:"Nuestra aventura",amount:19900,digital:true},
  "abrelo-cuando":{title:"Ábrelo cuando…",amount:9900,digital:true},
@@ -54,6 +56,20 @@ function experienceGift(v,p){
  if(!v||typeof v!=="object"||v.version!==1)fail(400,"Personalización inválida.");
  const str=(x,max)=>{if(typeof x!=="string"||x.length>max||!x.trim())fail(400,"Completa todos los campos.");return clean(x)};
  const gift={version:1,from:str(v.from,40),to:str(v.to,40),message:str(v.message,900)};
+ if(p===RESCUE){
+  if(gift.from.length>28||gift.to.length>28||!Array.isArray(v.memories)||v.memories.length!==2)fail(400,"Historia incompleta.");
+  gift.memories=v.memories.map(x=>str(x,280));
+  for(const role of ["hero","love"]){
+   const a=v[role];
+   if(!a||typeof a.crown!=="boolean")fail(400,"Personaje inválido.");
+   gift[role]={crown:a.crown};
+   for(const prop of ["skin","hair","style","coat"]){
+    if(!Number.isInteger(a[prop])||a[prop]<0||a[prop]>3)fail(400,"Personaje inválido.");
+    gift[role][prop]=a[prop];
+   }
+  }
+  return gift;
+ }
  if(typeof v.photo!=="string"||v.photo.length>490000)fail(400,"Foto inválida.");if(v.photo)validatePhoto(v.photo);gift.photo=v.photo;
  const audio=v.audio??"";if(typeof audio!=="string"||audio.length>181000)fail(400,"Audio inválido.");if(audio)validateAudio(audio);gift.audio=audio;
  if(p==="aventura"){
@@ -83,8 +99,12 @@ async function flow(env,path,params,method="GET"){
   const base=mode(env)==="production"?"https://www.flow.cl/api":"https://sandbox.flow.cl/api";
   const query=new URLSearchParams(signed);
   const signal=AbortSignal.timeout(9000);
-  const r=await fetch(base+path+(method==="GET"?"?"+query:""),{method,signal,redirect:"error",...(method==="POST"?{headers:{"Content-Type":"application/x-www-form-urlencoded"},body:query}:{})});
-  if(!r.ok)throw Error("Flow request failed");
+  const r=await fetch(base+path+(method==="GET"?"?"+query:""),{method,signal,redirect:"manual",...(method==="POST"?{headers:{"Content-Type":"application/x-www-form-urlencoded"},body:query.toString()}:{})});
+  if(!r.ok){
+    const body=await r.json().catch(()=>null);
+    const code=Number(body?.code);
+    throw Object.assign(Error("Flow request failed"),{gateway:r.status,reason:Number.isSafeInteger(code)?code:0});
+  }
   return r.json();
 }
 function checkoutURL(url,t){
@@ -97,7 +117,8 @@ const now=()=>Date.now(), DAY=86400000, expiresDays=365;
 const headers={"Content-Type":"application/json; charset=utf-8","Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer","Content-Security-Policy":"default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'","X-Frame-Options":"DENY","Strict-Transport-Security":"max-age=31536000","Permissions-Policy":"camera=(), microphone=(), geolocation=()","X-Robots-Tag":"noindex, nofollow, noarchive"};
 const json=(v,status=200,extra={})=>new Response(JSON.stringify(v),{status,headers:{...headers,...extra}});
 const mode=env=>["sandbox","production"].includes(env.FLOW_MODE)?env.FLOW_MODE:null;
-const ready=env=>!!(env.DB&&env.FILES&&env.BROWSER&&env.WRITE_LIMIT&&env.READ_LIMIT&&env.CALLBACK_LIMIT&&env.FLOW_API_KEY&&env.FLOW_SECRET_KEY&&tokenValid(env.DATA_ENCRYPTION_KEY)&&tokenValid(env.RATE_LIMIT_KEY)&&mode(env));
+const ready=env=>!!(env.DB&&(env.RESCUE_ONLY==='true'||(env.FILES&&env.BROWSER))&&env.WRITE_LIMIT&&env.READ_LIMIT&&env.CALLBACK_LIMIT&&env.FLOW_API_KEY&&env.FLOW_SECRET_KEY&&tokenValid(env.DATA_ENCRYPTION_KEY)&&tokenValid(env.RATE_LIMIT_KEY)&&mode(env));
+const sellable=(env,p)=>p===RESCUE||env.RESCUE_ONLY!=="true"&&mode(env)==="sandbox"&&env.TEST_LEGACY==="true";
 const enabled=env=>ready(env)&&env.CHECKOUT_ENABLED==="true"&&(mode(env)==="sandbox"||env.PRODUCTION_APPROVED==="true");
 function clean(v){const t=v.normalize("NFC").trim();if(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u.test(t))fail(400,"El texto contiene caracteres no admitidos.");return t}
 function validatePhoto(s){
@@ -180,6 +201,7 @@ async function createOrder(req,env){
  if(!enabled(env))fail(503,"La activación aún no está disponible.");
  const s=await requireSession(req,env);await rate(req,env,"create",8);const v=await readJSON(req);
  const p=productOf(v.product||"mision");if(!p)fail(400,"Producto desconocido.");const spec=PRODUCTS[p];
+ if(!sellable(env,p))fail(403,"Este recurso no se vende.");
  if(!tokenValid(v.receipt))fail(400,"Código inválido.");
  const h=await hash(v.receipt),existing=await byReceipt(env.DB,h);
  if(existing){if(existing.session_hash!==s||existing.product!==p||existing.mode!==mode(env))fail(404,"Pedido no encontrado.");return json(await ownerOrder(existing,env))}
@@ -194,7 +216,11 @@ async function createOrder(req,env){
   const f=await flow(env,"/payment/create",{commerceOrder:id,subject:spec.title+" - Dan Tagle",currency:"CLP",amount:spec.amount,email,urlConfirmation:APP+API+"/confirmation",urlReturn:APP+API+"/return",timeout:86400},"POST");
   const url=checkoutURL(f.url,f.token);if(f.flowOrder===undefined||f.flowOrder===null)throw Error("Missing order");
   await env.DB.prepare("UPDATE checkout_orders_v2 SET status='pending',flow_hash=?,flow_enc=?,flow_order=?,updated_at=? WHERE id=? AND status='creating'").bind(await hash(f.token),await seal(env,id,"flow",JSON.stringify({token:f.token,url})),String(f.flowOrder),now(),id).run();
- }catch{await env.DB.prepare("UPDATE checkout_orders_v2 SET status='create_uncertain',updated_at=? WHERE id=? AND status='creating'").bind(now(),id).run()}
+ }catch(error){
+  const kind=error?.gateway?"flow-"+error.gateway+"-"+error.reason:
+   error instanceof SyntaxError?"response-format":error instanceof TypeError?"request-type":
+   error?.name==="TimeoutError"?"timeout":error?.message?.startsWith("D1_ERROR")?"storage":"gateway";
+  await env.DB.prepare("UPDATE checkout_orders_v2 SET status='create_uncertain',updated_at=? WHERE id=? AND status='creating'").bind(now(),id).run();return json({status:"create_uncertain",orderId:id,diagnostic:kind})}
  const result=await byId(env.DB,id);if(!result||result.session_hash!==s)fail(404,"Pedido no encontrado.");return json(await ownerOrder(result,env));
 }
 async function synchronize(row,env,strict=false){
@@ -280,7 +306,7 @@ export default {
   try{
    const u=new URL(req.url),path=u.pathname;
    if(u.origin!==APP)fail(404,"No encontrado.");
-   if(path===API+"/config"&&req.method==="GET"){const p=productOf(u.searchParams.get("product")||"mision");if(!p)fail(400,"Producto desconocido.");return json({enabled:enabled(env),mode:mode(env),amount:PRODUCTS[p].amount,currency:"CLP",expiresDays,product:p,delivery:PRODUCTS[p].digital?"experience":"pdf"})}
+   if(path===API+"/config"&&req.method==="GET"){const p=productOf(u.searchParams.get("product")||"mision");if(!p)fail(400,"Producto desconocido.");return json({enabled:enabled(env)&&sellable(env,p),mode:mode(env),amount:PRODUCTS[p].amount,currency:"CLP",expiresDays,product:p,delivery:PRODUCTS[p].digital?"experience":"pdf"})}
    const routes={session:newSession,orders:createOrder,status,recover,share,gift,download};
    const name=path.startsWith(API+"/")?path.slice(API.length+1):"",cb=name==="confirmation"||name==="return";
    if(!cb&&!Object.hasOwn(routes,name))fail(404,"No encontrado.");
@@ -293,11 +319,11 @@ export default {
   }catch(e){return e instanceof HTTPError?json({error:e.message},e.status):json({error:"No pudimos completar la solicitud. Intenta de nuevo."},503)}
  },
  async scheduled(_event,env){
-  if(!env.DB||!env.FILES)return;await init(env.DB);const t=now();
+  if(!env.DB||(!env.FILES&&env.RESCUE_ONLY!=="true"))return;await init(env.DB);const t=now();
   await env.DB.prepare("DELETE FROM checkout_rate_v2 WHERE expires_at<?").bind(t).run();
   await env.DB.prepare("DELETE FROM checkout_sessions_v2 WHERE expires_at<?").bind(t).run();
   // Leave uncertain and pending payments for merchant reconciliation; do not destroy paid gifts.
   const {results}=await env.DB.prepare("SELECT id FROM checkout_orders_v2 WHERE payload_enc IS NOT NULL AND ((status IN ('paid','revoked') AND expires_at<=?) OR (status IN ('rejected','canceled') AND created_at<?)) LIMIT 100").bind(t,t-30*DAY).all();
-  for(const r of results){await env.FILES.delete("orders/"+r.id+".pdf");await env.DB.prepare("UPDATE checkout_orders_v2 SET payload_enc=NULL,gift_hash=NULL,gift_enc=NULL,receipt_enc='',flow_enc=NULL WHERE id=?").bind(r.id).run()}
+  for(const r of results){if(env.FILES)await env.FILES.delete("orders/"+r.id+".pdf");await env.DB.prepare("UPDATE checkout_orders_v2 SET payload_enc=NULL,gift_hash=NULL,gift_enc=NULL,receipt_enc='',flow_enc=NULL WHERE id=?").bind(r.id).run()}
  }
 };

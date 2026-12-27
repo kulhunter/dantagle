@@ -4,6 +4,8 @@ on:
     paths:
       - 'workers/dantagle-checkout/**'
       - 'experiencias/**'
+      - 'videojuego-personalizado-para-parejas/**'
+      - 'scripts/rescate.browser.mjs'
       - 'previsita-aire-acondicionado/**'
       - 'cotizaciones/**'
       - 'cobro-claro/**'
@@ -19,6 +21,8 @@ on:
     paths:
       - 'workers/dantagle-checkout/**'
       - 'experiencias/**'
+      - 'videojuego-personalizado-para-parejas/**'
+      - 'scripts/rescate.browser.mjs'
       - 'previsita-aire-acondicionado/**'
       - 'cotizaciones/**'
       - 'cobro-claro/**'
@@ -57,6 +61,13 @@ jobs:
           node-version: '24'
       - run: npm install --prefix experiencias --ignore-scripts --no-audit --no-fund
       - run: cd experiencias && npx playwright install --with-deps chromium
+      - name: Test the rescue game and simulated automatic delivery
+        run: |
+          python3 -m http.server 48937 --bind 127.0.0.1 >/tmp/rescate.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --retry 5 --retry-connrefused --retry-delay 1 http://127.0.0.1:48937/ >/dev/null
+          node scripts/rescate.browser.mjs
       - run: node experiencias/browser.test.mjs
       - run: node previsita-aire-acondicionado/browser.test.mjs
       - run: node cobro-claro/browser.test.mjs

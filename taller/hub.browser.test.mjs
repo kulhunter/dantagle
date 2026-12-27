@@ -28,7 +28,7 @@ try{
     assert.equal((await page.goto(origin+'/productos/')).status(),200);
     const flagship='/productos/el-reloj-de-la-estacion/';
     assert.equal(await page.locator('h1').count(),1);
-    assert.match(await page.locator('h1').innerText(),/Juegos para compartir/);
+    assert.match(await page.locator('h1').innerText(),/Juegos para regalar/);
     assert.equal(await page.getByRole('heading',{level:2,name:/El reloj de la estación/}).count(),1);
     await page.getByRole('link',{name:'Explorar el expediente'}).click();
     assert.equal(new URL(page.url()).pathname,flagship);

@@ -11,7 +11,7 @@ const files=new Map();const FILES={async get(k){const bytes=files.get(k);return 
 let renders=0,htmlSeen="";
 const BROWSER={async quickAction(action,opts){assert.equal(action,"pdf");assert.equal(opts.pdfOptions.format,"letter");assert.equal(opts.pdfOptions.printBackground,true);assert.equal(opts.pdfOptions.preferCSSPageSize,true);assert.ok(opts.rejectRequestPattern.includes("^https?://"));htmlSeen=opts.html;renders++;return new Response("%PDF-1.7\n"+"Mock PDF ".repeat(40),{headers:{"Content-Type":"application/pdf"}})}};
 const limiter={async limit(){return {success:true}}};
-const env={DB,FILES,BROWSER,WRITE_LIMIT:limiter,READ_LIMIT:limiter,CALLBACK_LIMIT:limiter,FLOW_API_KEY:"fake-test-key",FLOW_SECRET_KEY:"fake-test-secret",FLOW_MODE:"sandbox",CHECKOUT_ENABLED:"true",DATA_ENCRYPTION_KEY:randomBytes(32).toString("hex"),RATE_LIMIT_KEY:randomBytes(32).toString("hex")};
+const env={TEST_LEGACY:"true",DB,FILES,BROWSER,WRITE_LIMIT:limiter,READ_LIMIT:limiter,CALLBACK_LIMIT:limiter,FLOW_API_KEY:"fake-test-key",FLOW_SECRET_KEY:"fake-test-secret",FLOW_MODE:"sandbox",CHECKOUT_ENABLED:"true",DATA_ENCRYPTION_KEY:randomBytes(32).toString("hex"),RATE_LIMIT_KEY:randomBytes(32).toString("hex")};
 const API="https://dantagle.cl/api/checkout/v1";
 const mission={version:1,to:"Alex",from:"Sam",place:"Nuestra cita",memory:"Un día especial",question:"¿Dónde fue?",answer:"Plaza",wrong1:"Cine",wrong2:"Parque",letter:"Te quiero",wish:"",photo:"",occasion:"Porque sí",theme:"valley",symbol:"✦"};
 const invite={version:1,theme:"classic",event:"Mi cumpleaños",names:"Alex <script>alert(1)</script>",date:"14 febrero",time:"19:00",place:"Jardín",address:"Santiago",note:"Te esperamos",rsvp:""};
@@ -21,10 +21,10 @@ globalThis.fetch=async (url,init)=>{
  const u=new URL(url);
  if(u.origin==="https://dantagle.cl"){const b=readFileSync(new URL("../.."+u.pathname,import.meta.url));return new Response(b)}
  assert.equal(u.origin,"https://sandbox.flow.cl");
- const p=Object.fromEntries((init.method==="POST"?init.body:u.searchParams).entries());
+ const p=Object.fromEntries((init.method==="POST"?new URLSearchParams(init.body):u.searchParams).entries());
  assert.equal(p.apiKey,env.FLOW_API_KEY);
  const expected=createHmac("sha256",env.FLOW_SECRET_KEY).update(Object.keys(p).filter(x=>x!=="s").sort().map(k=>k+p[k]).join("")).digest("hex");assert.equal(p.s,expected);
- if(u.pathname.endsWith("/create")){creates++;assert.ok(["19900","9900","14900"].includes(p.amount));assert.equal(p.currency,"CLP");assert.equal(p.urlConfirmation,API+"/confirmation");const flowOrder=creates,t="fake-token-"+flowOrder;payments.set(t,{commerceOrder:p.commerceOrder,flowOrder,amount:Number(p.amount),currency:"CLP",status:1});return Response.json({url:"https://sandbox.flow.cl/app/web/pay.php",token:t,flowOrder})}
+ if(u.pathname.endsWith("/create")){creates++;assert.ok(["19900","9900","14900","9990"].includes(p.amount));assert.equal(p.currency,"CLP");assert.equal(p.urlConfirmation,API+"/confirmation");const flowOrder=creates,t="fake-token-"+flowOrder;payments.set(t,{commerceOrder:p.commerceOrder,flowOrder,amount:Number(p.amount),currency:"CLP",status:1});return Response.json({url:"https://sandbox.flow.cl/app/web/pay.php",token:t,flowOrder})}
  return Response.json(payments.get(p.token));
 };
 const call=(path,body,cookie="",e=env,extra={})=>worker.fetch(new Request(API+path,{method:body===undefined?"GET":"POST",headers:{"Content-Type":"application/json",Origin:"https://dantagle.cl","CF-Connecting-IP":"192.0.2.1",Cookie:cookie,...extra},...(body===undefined?{}:{body:JSON.stringify(body)})}),e);
@@ -105,6 +105,7 @@ test("seven product renderers share exact editor assets and safe HTML",async()=>
 test("digital experiences: server price, validated payload, paid-only persistent share links",async()=>{
  sql.prepare("DELETE FROM checkout_rate_v2").run();
  for(const [p,g,amount] of [
+ ["videojuego-personalizado-para-parejas",{version:1,from:"Alex",to:"Dani",message:"Nos vemos",memories:["Café","Viaje"],hero:{skin:1,style:2,hair:0,coat:3,crown:false},love:{skin:0,style:0,hair:2,coat:2,crown:true}},9990],
  ["aventura",{version:1,from:"Alex",to:"Sam",message:"Te quiero",photo:"",audio:"",color:0,otherColor:2,memories:["Encuentro","Viaje","Futuro"]},19900],
  ["abrelo-cuando",{version:1,from:"Alex",to:"Sam",message:"Para ti",photo:"",audio:"",letters:Array.from({length:5},(_,i)=>({title:"momento "+i,message:"Carta "+i}))},9900]
  ]){
@@ -116,5 +117,13 @@ test("digital experiences: server price, validated payload, paid-only persistent
   const id=shareId(paid);const first=await (await call("/gift",{giftId:id})).json();assert.deepEqual(first.gift,g);const second=await (await call("/gift",{giftId:id})).json();assert.deepEqual(second.gift,g);
   assert.equal((await call("/download",{giftId:id})).status,404);
   assert.equal((await call("/share",{orderId:o.orderId,action:"revoke"},c)).status,200);assert.equal((await call("/gift",{giftId:id})).status,404);
+ }
+});
+
+test("production sells only the new game", async()=>{
+ const prod={...env,RESCUE_ONLY:"true",FILES:null,BROWSER:null,FLOW_MODE:"production",PRODUCTION_APPROVED:"true"};
+ for(const p of ["aventura","abrelo-cuando","mision","invitacion","micomuna","videojuego-personalizado-para-parejas"]){
+  const cfg=await (await call("/config?product="+p,undefined,"",prod)).json();
+  assert.equal(cfg.enabled,p==="videojuego-personalizado-para-parejas");
  }
 });
