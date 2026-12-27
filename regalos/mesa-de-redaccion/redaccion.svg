@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 660" width="840" height="660">
+ <defs>
+  <linearGradient id="desk" x2="1" y2="1"><stop stop-color="#345046"/><stop offset="1" stop-color="#112824"/></linearGradient>
+  <pattern id="stripes" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 7 7 0" stroke="#243c31" stroke-width=".8" opacity=".35"/></pattern>
+  <filter id="shade" x="-40%" y="-40%" width="180%" height="185%"><feDropShadow dx="3" dy="18" stdDeviation="17" flood-opacity=".38"/></filter>
+  <pattern id="type" width="100" height="12" patternUnits="userSpaceOnUse"><path d="M0 3H94M0 8H81" stroke="#4d5342" stroke-width="1.6" opacity=".48"/></pattern>
+ </defs>
+ <rect width="840" height="660" fill="url(#desk)"/>
+ <path d="M0 524Q360 360 840 423V660H0Z" fill="#0b211c" opacity=".25"/>
+ <path d="M34 105H794M34 555H794" stroke="#d6b279" stroke-width="2" opacity=".23"/>
+ <g transform="translate(169 94) rotate(-10 245 235)" filter="url(#shade)">
+  <path d="M0 0H490V488l-17-7-20 8-16-7-25 8-21-8-18 6-27-6-24 7-18-7-16 5-27-5-19 6-30-7-23 6-21-7-24 8-24-7-30 7-20-8-24 9-16-7-17 6V0Z" fill="#e1cf9d"/>
+  <path d="M14 15H476V451H14Z" fill="#eaddb8"/>
+  <g fill="#22352c" text-anchor="middle">
+   <text font-family="Georgia, serif" x="245" y="73" font-size="51" font-weight="bold">EL ARRAYÁN</text>
+   <text x="245" y="111" font-size="16" font-family="monospace" letter-spacing="5">EDICIÓN DE PUERTO</text>
+   <path d="M35 125H455M35 133H455" stroke="#22352c" stroke-width="2"/>
+   <text x="245" y="179" font-family="Georgia, serif" font-size="39" font-weight="bold">¿Quién vio la caja?</text>
+  </g>
+  <g transform="translate(36 205)">
+   <rect width="255" height="147" fill="#9da890"/>
+   <path d="M0 115 18 101 60 110 100 89 126 98 161 79 183 84 255 63V147H0Z" fill="#516b5f"/>
+   <path d="M85 97V18H181V24H123V104M173 23V61M166 62h15v9h-15Z" fill="none" stroke="#243c31" stroke-width="5"/>
+   <path d="M36 121h199M1 135h204" stroke="#cdd4b4" stroke-width="2"/>
+   <rect x="113" y="91" width="39" height="26" rx="2" fill="#ad432d"/>
+   <path d="M127 95v18m11-18v18" stroke="#792a21" stroke-width="2"/>
+   <rect width="255" height="147" fill="url(#stripes)"/>
+  </g>
+  <path d="M308 207h146v145H308ZM36 370h418v77H36Z" fill="url(#type)"/>
+ </g>
+ <g transform="translate(540 304) rotate(13 100 95)" filter="url(#shade)">
+  <rect width="205" height="192" rx="4" fill="#be4c35"/>
+  <path d="M13 13H192V179H13Z" fill="none" stroke="#f5d7a9" stroke-width="2" stroke-dasharray="4 5"/>
+  <path d="M41 140H163M53 151H151M42 61H163" stroke="#edba91" stroke-width="2" opacity=".6"/>
+  <text x="102" y="47" font-family="monospace" fill="#ffe8bd" text-anchor="middle" font-size="19">FUENTE</text>
+  <text x="102" y="115" font-family="Georgia, serif" fill="#ffe8bd" text-anchor="middle" font-size="58" font-weight="bold">03</text>
+ </g>
+ <g transform="translate(73 492) rotate(-24)" filter="url(#shade)">
+  <rect width="266" height="13" rx="6" fill="#dbb363"/><path d="M265 0l30 6.5-30 6.5Z" fill="#e7ca97"/><path d="M285 4.3 296 6.5 285 9Z" fill="#233831"/>
+ </g>
+ <circle cx="735" cy="119" r="40" fill="none" stroke="#cdbb89" opacity=".26" stroke-width="11"/>
+ <circle cx="735" cy="119" r="61" fill="none" stroke="#cdbb89" opacity=".13" stroke-width="3"/>
+</svg>
