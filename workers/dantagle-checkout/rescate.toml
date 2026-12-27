@@ -1,0 +1,38 @@
+name = "dantagle-rescate"
+main = "index.mjs"
+compatibility_date = "2026-04-01"
+workers_dev = false
+preview_urls = false
+routes = [{pattern="dantagle.cl/api/checkout/v1/*", zone_name="dantagle.cl"}]
+
+[vars]
+FLOW_MODE = "production"
+CHECKOUT_ENABLED = "true"
+PRODUCTION_APPROVED = "true"
+RESCUE_ONLY = "true"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "dantagle-rescate-orders"
+database_id = "8804bef9-7bc4-4f1a-bfb9-e1d3ae55ca4f"
+
+[[ratelimits]]
+name = "WRITE_LIMIT"
+namespace_id = "26012701"
+[ratelimits.simple]
+limit = 15
+period = 60
+[[ratelimits]]
+name = "READ_LIMIT"
+namespace_id = "26012702"
+[ratelimits.simple]
+limit = 60
+period = 60
+[[ratelimits]]
+name = "CALLBACK_LIMIT"
+namespace_id = "26012703"
+[ratelimits.simple]
+limit = 120
+period = 60
+[triggers]
+crons = ["17 5 * * *"]

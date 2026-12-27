@@ -2,9 +2,9 @@ import { parseArgs } from 'node:util';
 import { pathToFileURL } from 'node:url';
 
 const canonicalOrigin='https://dantagle.cl';
-export const publicRoutes=Object.freeze(['/herramientas/','/cotizaciones/','/juego-imprimible/','/cobro-claro/','/album-fotos-qr-eventos/','/previsita-aire-acondicionado/','/previsita-aire-acondicionado/instalacion-estandar/','/juego-imprimible/kit-detectives/','/aventura/','/abrelo-cuando/','/productos/']);
+export const publicRoutes=Object.freeze(['/herramientas/','/cotizaciones/','/juego-imprimible/','/cobro-claro/','/album-fotos-qr-eventos/','/previsita-aire-acondicionado/','/previsita-aire-acondicionado/instalacion-estandar/','/juego-imprimible/kit-detectives/','/aventura/','/abrelo-cuando/','/productos/','/videojuego-personalizado-para-parejas/']);
 export const publicDownloads=Object.freeze(['acertijos','imagenes','guia'].map(kind=>'/juego-imprimible/kit-detectives/detectives-'+kind+'.pdf'));
-const products=['aventura','abrelo-cuando'];
+const products=['videojuego-personalizado-para-parejas'];
 
 export function originOnly(value, allowLoopbackHttp = false) {
   const u=new URL(value);
@@ -60,7 +60,7 @@ export async function smoke({ site=canonicalOrigin, checkout=site, allowLoopback
     if(!/^application\/json\b/i.test(r.type))return result;
     let config;
     try{config=JSON.parse(r.body);}catch{return result;}
-    if(config?.product!==product||config?.currency!=='CLP'||!Number.isSafeInteger(config?.amount)||config.amount<=0||!['sandbox','production'].includes(config?.mode)){
+    if(config?.product!==product||config?.currency!=='CLP'||config?.amount!==9990||config.delivery!=="experience"||!['sandbox','production'].includes(config?.mode)){
       result.reason='unexpected checkout configuration';return result;
     }
     result.mode=config.mode;

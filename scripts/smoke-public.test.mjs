@@ -29,7 +29,7 @@ test('mock sandbox + production-like 404 preserve separate status and use GET on
     if(u.pathname==='/api/checkout/v1/config'){
       if(profile==='missing'){res.writeHead(404,{'content-type':'text/html'});return res.end('Do not echo this entire response!');}
       res.writeHead(200,{'content-type':'application/json'});
-      return res.end(JSON.stringify({product:u.searchParams.get('product'),mode:profile,enabled:true,currency:'CLP',amount:9900,secret:'do not echo me'}));
+      return res.end(JSON.stringify({product:u.searchParams.get('product'),mode:profile,enabled:true,currency:'CLP',amount:9990,delivery:"experience",secret:'do not echo me'}));
     }
     res.writeHead(200,{'content-type':'text/html; charset=utf-8',...(seo==='header-noindex'&&u.pathname==='/previsita-aire-acondicionado/'?{'x-robots-tag':'googlebot: noindex'}:{})});
     res.end('<link href="https://dantagle.cl'+u.pathname+'" rel="canonical">'+
