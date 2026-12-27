@@ -1,4 +1,6 @@
-# Regalos para hacer · salida comercial
+# Regalos para hacer · plan histórico del catálogo archivado
+
+> Este plan quedó supersedido. Los 40 prototipos no están a la venta ni deben promocionarse. La [colección vigente](https://dantagle.cl/regalos/) enlaza solo productos terminados y gratuitos; este archivo conserva contexto, no es una pauta activa.
 **Comparación funcional, 27 de diciembre de 2026.** Precios de catálogo en CLP como hipótesis, no como demanda o disposición de pago medidas. Informes de pruebas técnicas no equivalen a sesiones con clientes. No se han medido ventas, conversiones ni volumen SEO.
 
 | Segmento | Oferta observable | Qué cambia en Regalos | Dónde gana la competencia |
@@ -11,7 +13,7 @@
 | Familia | [Canva](https://www.canva.com/es_es/plannings/plantillas/semanales/): plantillas semanales editables gratis. [Cozi](https://www.cozi.com/feature-overview/): listas y planificación compartida. | **Salida a tiempo** calcula un horario hacia atrás. **Colaciones sin repetir** cambia un día sin rehacer la semana. Listos para usar, sin registro. | Sincronización entre dispositivos, recordatorios y opciones gráficas amplias. |
 | Mudanza y otros hitos | [Canva](https://www.canva.com/es_es/plannings/plantillas/): planners e inventarios editables. | Las herramientas de llegada permiten hacer cálculos o generar entregables con datos propios, no solo rellenar una plantilla. **Brindis de despedida** deja un recuerdo escrito y **Vales que sí se usan** genera vales con una acción concreta. | Posibilidades estéticas y biblioteca de plantillas. |
 
-## Qué priorizar
+## Qué se propuso antes de retirar el catálogo
 1. **28–31 dic.**: La última hora como principal invitación a la tienda. Video de 20 segundos mostrando el cambio de horario y una actividad, que lleve a la demo. Búsquedas a probar: «juegos para Año Nuevo en familia», «actividades antes de medianoche Año Nuevo».
 2. **Enero y febrero**: Verano sin pantallas y Apagaron el faro. Mostrar que el filtro arroja un plan con alternativa y que el misterio se juega desde un teléfono. Búsquedas: «panoramas familiares sin gastar», «escape room en casa sin imprimir».
 3. **Desde mediados de enero a 14 feb.**: La caja del último ascensor y Ocho sobres para días reales. Muestra: resolver un candado entre dos y abrir un sobre en otro teléfono. Búsquedas: «juego para regalar a mi pareja», «regalo digital San Valentín Chile», «cartas ábrelo cuando digital».
