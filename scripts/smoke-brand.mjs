@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
-const { chromium, devices } = await import(process.env.DANTAGLE_PLAYWRIGHT ?? 'playwright');
+import { createRequire } from 'node:module';
+const require = createRequire(new URL('../experiencias/package.json', import.meta.url));
+const { chromium, devices } = process.env.DANTAGLE_PLAYWRIGHT ? await import(process.env.DANTAGLE_PLAYWRIGHT) : require('playwright');
 const origin = process.env.DANTAGLE_TEST_URL ?? 'http://127.0.0.1:8000/';
 const browser = await chromium.launch({ executablePath: process.env.DANTAGLE_CHROMIUM,
   args: ['--no-sandbox', '--disable-dev-shm-usage'] });
