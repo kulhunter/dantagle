@@ -1,0 +1,19 @@
+.dt-tool{background:var(--dt-paper);color:var(--dt-ink);font-family:var(--dt-sans)}
+.dt-tool main{width:min(100% - 24px,960px);margin:24px auto 48px;padding:clamp(16px,4vw,44px);border-radius:20px;background:#172e24;color:#fffef8;overflow-wrap:anywhere;justify-content:flex-start}
+.dt-tool main *{min-width:0}
+.dt-tool main h1{font-size:clamp(1.8rem,5vw,3rem);line-height:1.08;text-transform:none;letter-spacing:-.04em;font-weight:750}
+.tool-intro{width:100%;margin-bottom:28px;text-align:center}
+.tool-intro a{display:inline-block;padding:12px;color:var(--dt-acid);font-weight:650}
+.tool-intro p{max-width:54ch;margin:12px auto;color:#dae7dc}
+.dt-tool main :is(input,textarea,button,a):focus-visible{outline:3px solid var(--dt-acid);outline-offset:3px}
+.dt-tool main :is(input,textarea){max-width:100%;font-size:1rem}
+.dt-tool main input#monto{font-size:clamp(1.65rem,6vw,4rem);padding-inline:24px}
+.dt-tool main #resPrincipal{font-size:clamp(1.8rem,6vw,3.8rem);font-variant-numeric:tabular-nums}
+.dt-tool main [class*="text-zinc-"],.dt-tool main [class*="text-white/"]{color:#d6e2d8}
+.dt-tool main [class*="text-"][class*="px]"]{font-size:.78rem;letter-spacing:.07em}
+.dt-tool main button{min-height:44px;white-space:normal}
+.dt-tool main button[class*="bg-"]:not(.toggle-active){background:var(--dt-acid);color:var(--dt-ink)}
+.dt-tool main :is(.text-cyan-500,.text-amber-500,.text-rose-500,.text-blue-500,.text-emerald-500,.pass-box){color:var(--dt-acid)}
+.dt-tool main .grid>*{max-width:100%}
+.dt-tool main .inline-flex{max-width:100%}
+@media(max-width:540px){.dt-tool main button{padding-inline:10px}.dt-tool main .text-6xl{font-size:2rem}.dt-tool main .pass-box{padding:16px}.dt-tool main .grid{gap:18px}.dt-tool main .p-8{padding:14px}}
