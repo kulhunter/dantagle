@@ -1,8 +1,6 @@
 name: Daily SEO Content Generator
 
 on:
-  schedule:
-    - cron: '0 12 * * *' # Once a day at 12:00 UTC (approx 08:00/09:00 AM Chile)
   workflow_dispatch: # Manual trigger
 
 permissions:
