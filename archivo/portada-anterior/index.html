@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="es-CL" class="dark">
+<head>
+    <base href="/">
+    <meta name="robots" content="noindex, follow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Dan Tagle | AI Creative Technologist & Solution Engine</title>
+    <meta name="description" content="#1 Global Creative Technologist (Creativepool 2025-2026). Buscador interactivo de soluciones de negocio, software, IA y marketing estratégico.">
+    <meta name="theme-color" content="#030206">
+    <meta property="og:title" content="Dan Tagle | Solution Engine">
+    <meta property="og:description" content="Conversa tu desafío de negocio y recibe la estrategia técnica y creativa directa de Dan Tagle.">
+
+    <!-- Tailwind CSS & Lucide Icons -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@0.473.0/dist/umd/lucide.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;700&family=Playfair+Display:ital,wght@1,600;1,700&display=swap" rel="stylesheet">
+
+    <!-- Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZWS146BM3E"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-ZWS146BM3E');
+    </script>
+    <meta name="google-site-verification" content="3kl_ygwfwp7yFEwizHDP4dKGhxW8lEgP2CqyVxq7rPY">
+
+    <style>
+        :root {
+            --bg-dark: #030206;
+            --purple-glow: rgba(168, 85, 247, 0.15);
+            --pink-glow: rgba(236, 72, 153, 0.12);
+        }
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-dark);
+            color: #f3f4f6;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+        .font-serif-italic { font-family: 'Playfair Display', serif; font-style: italic; }
+
+        /* Ultrafine Mesh & Neon Gradient background */
+        .bg-tech-mesh {
+            background-color: #030206;
+            background-image:
+                radial-gradient(circle at 50% 10%, rgba(168, 85, 247, 0.14) 0%, transparent 55%),
+                radial-gradient(circle at 90% 80%, rgba(236, 72, 153, 0.10) 0%, transparent 50%),
+                radial-gradient(circle at 10% 50%, rgba(139, 92, 246, 0.08) 0%, transparent 45%);
+        }
+
+        /* Glassmorphism Ultrafine Cards */
+        .ultra-card {
+            background: rgba(13, 10, 22, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+        }
+
+        /* Ultrafine Glowing Border Input */
+        .ultra-input-wrapper {
+            background: rgba(15, 12, 25, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.1);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .ultra-input-wrapper:focus-within {
+            border-color: rgba(236, 72, 153, 0.8);
+            box-shadow: 0 0 35px rgba(236, 72, 153, 0.25), 0 0 15px rgba(168, 85, 247, 0.4);
+        }
+
+        /* Gradient Text Effects */
+        .gradient-text-pink-purple {
+            background: linear-gradient(135deg, #f472b6 0%, #c084fc 50%, #818cf8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #030206; }
+        ::-webkit-scrollbar-thumb { background: #2e1065; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #c084fc; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between relative bg-tech-mesh text-stone-100 antialiased selection:bg-pink-500 selection:text-white">
+
+    <!-- ULTRA-TECH MINIMAL NAVBAR -->
+    <header class="w-full py-4 px-4 sm:px-8 flex justify-between items-center z-50 border-b border-purple-900/30 bg-black/40 backdrop-blur-xl">
+        <a href="index.html" class="flex items-center gap-2.5 group">
+            <div class="relative flex items-center justify-center w-7 h-7 rounded-full bg-gradient-to-tr from-pink-500 to-purple-600 p-[1px]">
+                <div class="w-full h-full bg-black rounded-full flex items-center justify-center">
+                    <span class="text-[10px] font-mono-code font-extrabold text-pink-400">DT</span>
+                </div>
+            </div>
+            <span class="text-xs font-mono-code font-bold tracking-widest text-stone-300 group-hover:text-pink-400 transition-colors">
+                DAN TAGLE <span class="text-[9px] px-1.5 py-0.5 rounded bg-purple-950/80 text-purple-300 border border-purple-700/50 hidden sm:inline ml-1">#1 CREATIVE TECH</span>
+            </span>
+        </a>
+
+        <nav class="flex items-center gap-4 sm:gap-6 text-xs font-mono-code">
+            <a href="/productos/" class="text-stone-300 hover:text-pink-300 transition-colors">Productos</a>
+            <a href="casos.html" class="text-stone-400 hover:text-pink-300 transition-colors hidden sm:inline">Portafolio</a>
+            <a href="desarrollos.html" class="text-stone-400 hover:text-pink-300 transition-colors hidden sm:inline">SaaS</a>
+            <a href="blog.html" class="text-stone-400 hover:text-pink-300 transition-colors">Artículos</a>
+            <a href="https://wa.me/56928623092?text=Hola%20Dan,%20te%20contacto%20desde%20dantagle.cl" target="_blank"
+               class="px-4 py-1.5 rounded-full bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 text-white font-semibold shadow-lg shadow-purple-900/30 hover:opacity-95 transition-all text-[11px] flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> <span>Contactar</span>
+            </a>
+        </nav>
+    </header>
+
+    <!-- MAIN INTERACTIVE SOLUTION ENGINE -->
+    <main class="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 w-full max-w-4xl mx-auto py-8 sm:py-16 text-center">
+
+        <!-- Tech Hero Header -->
+        <div class="mb-8 sm:mb-12 select-none">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-950/50 border border-purple-500/30 text-purple-300 text-[11px] font-mono-code mb-4 backdrop-blur-md">
+                <span class="w-2 h-2 rounded-full bg-pink-500 animate-pulse"></span>
+                <span>AI Solution Engine · Dan Tagle</span>
+            </div>
+
+            <h1 class="text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight text-white mb-3">
+                ¿Qué necesitas <span class="gradient-text-pink-purple font-serif-italic font-normal">resolver</span> hoy?
+            </h1>
+            <p class="text-xs sm:text-sm text-stone-400 font-light max-w-lg mx-auto leading-relaxed">
+                Plantea tu problema de negocio, marketing o software en tus propias palabras. La IA analizará la solución exacta respaldada con mi trayectoria.
+            </p>
+        </div>
+
+        <a href="/mision/" class="mb-6 inline-flex items-center gap-3 px-4 py-2.5 rounded-full border border-amber-500/30 bg-amber-950/20 text-amber-100 hover:border-amber-300/80 transition-colors text-xs" aria-label="Probar MISIÓN, aventura personalizada">
+            <span aria-hidden="true">✦</span><span><strong>MISIÓN:</strong> crea una aventura con tus recuerdos</span><span aria-hidden="true">→</span>
+        </a>
+        <!-- Interactive Search Bar -->
+        <div class="w-full max-w-2xl mx-auto">
+            <form id="problemSearchForm" onsubmit="handleProblemSearch(event)" class="relative w-full">
+                <div class="ultra-input-wrapper rounded-2xl p-2 sm:p-2.5 flex items-center gap-3">
+                    <div class="pl-3 text-pink-400 shrink-0">
+                        <i data-lucide="bot" class="w-5 h-5"></i>
+                    </div>
+                    <input type="text" id="problemInput" required autocomplete="off"
+                        class="w-full bg-transparent text-white placeholder-stone-500 text-sm sm:text-base focus:outline-none font-sans font-light"
+                        placeholder="Ej: ¿Cómo vendo más por TikTok sin hacer el ridículo?">
+                    <button type="submit" id="searchSubmitBtn"
+                            class="px-5 py-3 rounded-xl bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white font-bold text-xs uppercase tracking-wider transition-all shrink-0 flex items-center gap-2 shadow-lg shadow-pink-950/40">
+                        <span>Analizar</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Quick Pill Suggestions (Ultrafine Tech Pills) -->
+            <div class="mt-6 text-left">
+                <span class="text-[11px] font-mono-code text-purple-400/90 uppercase tracking-widest block mb-3 text-center">
+                    // CONSULTAS FRECUENTES DE EJECUTIVOS Y EMPRENDEDORES:
+                </span>
+                <div class="flex flex-wrap justify-center gap-2" id="quickExamples">
+                    <button type="button" onclick="setQuickPrompt('¿Cómo vender más por TikTok y Reels sin presupuesto publicitario?')"
+                            class="px-3.5 py-2 rounded-full bg-purple-950/40 hover:bg-purple-900/50 border border-purple-800/40 hover:border-pink-500/60 text-stone-300 hover:text-white text-xs transition-all flex items-center gap-2 backdrop-blur-sm">
+                        <span class="text-pink-400">⚡</span> <span>Ventas en TikTok / Reels</span>
+                    </button>
+                    <button type="button" onclick="setQuickPrompt('¿Cómo aparecer #1 en Google y ChatGPT cuando buscan mi servicio?')"
+                            class="px-3.5 py-2 rounded-full bg-purple-950/40 hover:bg-purple-900/50 border border-purple-800/40 hover:border-pink-500/60 text-stone-300 hover:text-white text-xs transition-all flex items-center gap-2 backdrop-blur-sm">
+                        <span class="text-purple-400">🔍</span> <span>Posicionamiento SEO & AEO</span>
+                    </button>
+                    <button type="button" onclick="setQuickPrompt('Quiero automatizar mi operación manual de Excel y WhatsApp')"
+                            class="px-3.5 py-2 rounded-full bg-purple-950/40 hover:bg-purple-900/50 border border-purple-800/40 hover:border-pink-500/60 text-stone-300 hover:text-white text-xs transition-all flex items-center gap-2 backdrop-blur-sm">
+                        <span class="text-indigo-400">⚙️</span> <span>Automatización de Flujos</span>
+                    </button>
+                    <button type="button" onclick="setQuickPrompt('Necesito un software SaaS o App móvil a medida rápido')"
+                            class="px-3.5 py-2 rounded-full bg-purple-950/40 hover:bg-purple-900/50 border border-purple-800/40 hover:border-pink-500/60 text-stone-300 hover:text-white text-xs transition-all flex items-center gap-2 backdrop-blur-sm">
+                        <span class="text-pink-400">💻</span> <span>Desarrollo SaaS & App</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- NATURAL CONVERSATIONAL AI RESPONSE AREA -->
+            <div id="oracleResultsContainer" class="hidden mt-8 text-left transition-all duration-500">
+
+                <!-- Loading Animation -->
+                <div id="oracleLoading" class="py-12 text-center space-y-4 ultra-card rounded-2xl p-8 border border-purple-500/30">
+                    <div class="relative w-12 h-12 mx-auto">
+                        <div class="absolute inset-0 rounded-full border-2 border-pink-500/20"></div>
+                        <div class="absolute inset-0 rounded-full border-2 border-pink-500 border-t-transparent animate-spin"></div>
+                        <div class="absolute inset-2 rounded-full border-2 border-purple-400 border-b-transparent animate-spin" style="animation-direction: reverse; animation-duration: 0.8s;"></div>
+                    </div>
+                    <p class="text-xs font-mono-code text-pink-300 tracking-wider animate-pulse">
+                        Consultando motor conversacional con background real de Dan Tagle...
+                    </p>
+                </div>
+
+                <!-- Natural Interactive Response Card -->
+                <div id="oracleResponse" class="hidden space-y-5">
+                    <!-- RENDERED DYNAMICALLY BY JAVASCRIPT -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ACREDITACIONES Y MEDIOS SLIDER / BADGES -->
+    <section class="w-full py-8 border-t border-purple-900/30 bg-black/60 backdrop-blur-md">
+        <div class="max-w-5xl mx-auto px-4 text-center">
+            <span class="text-[10px] font-mono-code text-stone-500 uppercase tracking-widest block mb-4">
+                RECONOCIMIENTOS Y PRENSA INTERNACIONAL
+            </span>
+            <div class="flex flex-wrap justify-center items-center gap-4 sm:gap-8 text-xs text-stone-400 font-mono-code">
+                <a href="https://creativepool.com/top-25/creative-technologists/" target="_blank" class="hover:text-pink-400 transition-colors">🏆 #1 Global Creativepool</a>
+                <span class="text-stone-700">·</span>
+                <a href="https://www.instagram.com/p/BV8p-mMHMN5/" target="_blank" class="hover:text-pink-400 transition-colors">🥇 Oro WINA Art Direction</a>
+                <span class="text-stone-700 font-normal hidden sm:inline">·</span>
+                <a href="https://www.elojodeiberoamerica.com/el-ojo-2018-todos-los-jurados-de-cada-premio/" target="_blank" class="hover:text-pink-400 transition-colors hidden sm:inline">👁️ Jurado El Ojo 2018</a>
+                <span class="text-stone-700 font-normal">·</span>
+                <a href="https://www.latinspots.com/noticia/the-lab-y-nescaf-celebran-la-friendzone/51833" target="_blank" class="hover:text-pink-400 transition-colors">📰 LatinSpots Friendzone</a>
+                <span class="text-stone-700 font-normal hidden md:inline">·</span>
+                <a href="https://www.behance.net/gallery/20824907/MIDEA-Growth-Chile-Lanzamiento-Win-Effie" target="_blank" class="hover:text-pink-400 transition-colors hidden md:inline">✨ Effie Gold Winner</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="w-full py-6 px-4 sm:px-8 border-t border-purple-900/20 bg-black/80 text-stone-400 text-xs font-mono-code flex flex-col sm:flex-row justify-between items-center gap-4">
+        <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-pink-500"></span>
+            <span>Dan Tagle · Strategic Engineering & Creative Tech</span>
+        </div>
+        <div class="flex flex-wrap justify-center items-center gap-5">
+            <a href="/herramientas/" class="hover:text-pink-300 transition-colors">Herramientas gratuitas</a>
+            <a href="mailto:hola@dantagle.cl" class="hover:text-pink-300 transition-colors">hola@dantagle.cl</a>
+            <a href="https://wa.me/56928623092?text=Hola%20Dan,%20te%20contacto%20desde%20dantagle.cl" target="_blank" class="hover:text-pink-300 transition-colors">WhatsApp Directo</a>
+            <a href="https://www.behance.net/kulhunter" target="_blank" class="hover:text-pink-300 transition-colors">Behance</a>
+            <a href="https://creativepool.com/Dondt" target="_blank" class="hover:text-pink-300 transition-colors">Creativepool</a>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT KNOWLEDGE BASE AND NATURAL CONVERSATIONAL AI ENGINE -->
+    <script src="scripts/orchestrator_data.js"></script>
+    <script>
+        function setQuickPrompt(text) {
+            const input = document.getElementById('problemInput');
+            if (input) {
+                input.value = text;
+                handleProblemSearch(new Event('submit'));
+            }
+        }
+
+        function handleProblemSearch(e) {
+            if (e && e.preventDefault) e.preventDefault();
+            const input = document.getElementById('problemInput');
+            const userQuery = input ? input.value.trim() : '';
+            if (!userQuery) return;
+
+            const container = document.getElementById('oracleResultsContainer');
+            const loading = document.getElementById('oracleLoading');
+            const responseDiv = document.getElementById('oracleResponse');
+
+            container.classList.remove('hidden');
+            loading.classList.remove('hidden');
+            responseDiv.classList.add('hidden');
+
+            container.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            // Generate natural human response simulation
+            setTimeout(() => {
+                const responseData = generateNaturalResponse(userQuery);
+                loading.classList.add('hidden');
+                responseDiv.classList.remove('hidden');
+
+                responseDiv.innerHTML = `
+                    <div class="ultra-card rounded-2xl p-6 sm:p-8 space-y-6 border border-purple-500/30">
+
+                        <!-- Header / User Intent Confirmation -->
+                        <div class="flex items-start gap-4 pb-4 border-b border-purple-900/30">
+                            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-pink-500 to-purple-600 p-[1px] shrink-0">
+                                <div class="w-full h-full bg-black rounded-[11px] flex items-center justify-center">
+                                    <i data-lucide="sparkles" class="w-5 h-5 text-pink-400"></i>
+                                </div>
+                            </div>
+                            <div>
+                                <span class="text-[11px] font-mono-code text-pink-400 font-bold uppercase tracking-wider block mb-1">Respuesta Estratégica Directa</span>
+                                <h3 class="text-lg sm:text-xl font-bold text-white leading-snug">${String(responseData.title).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}</h3>
+                            </div>
+                        </div>
+
+                        <!-- Natural Chat Dialogue Answer -->
+                        <div class="space-y-3 text-sm text-stone-200 leading-relaxed font-light">
+                            <p class="text-base text-stone-100 font-normal">${responseData.directAnswer}</p>
+                            <p class="text-stone-300">${responseData.explanation}</p>
+                        </div>
+
+                        <!-- CV & Accreditation Backing Pill -->
+                        ${responseData.accreditation ? `
+                        <div class="p-4 rounded-xl bg-purple-950/30 border border-purple-700/40 text-xs text-purple-200 font-mono-code flex items-start gap-3">
+                            <i data-lucide="award" class="w-4 h-4 text-pink-400 shrink-0 mt-0.5"></i>
+                            <div>
+                                <strong class="text-pink-300 block mb-0.5">Respaldo Profesional Acreditado:</strong>
+                                ${responseData.accreditation}
+                            </div>
+                        </div>` : ''}
+
+                        <!-- Actionable Steps Grid -->
+                        <div class="space-y-3 pt-2">
+                            <span class="text-[11px] font-mono-code text-purple-300 uppercase tracking-wider font-bold block">// PLAN TÁCTICO RECOMENDADO:</span>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                ${responseData.steps.map((step, idx) => `
+                                    <div class="p-3.5 rounded-xl bg-black/50 border border-purple-900/40 text-xs text-stone-300 space-y-1">
+                                        <span class="text-[10px] font-mono-code text-pink-400 font-bold">PASO 0${idx + 1}</span>
+                                        <p class="text-stone-200 font-medium">${step}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Real Case Study Card -->
+                        <div class="p-4 sm:p-5 rounded-xl bg-gradient-to-r from-purple-950/40 to-pink-950/20 border border-purple-800/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                            <div>
+                                <span class="text-[10px] font-mono-code text-pink-400 uppercase tracking-widest font-semibold block mb-1">Caso de Éxito Relacionado</span>
+                                <h4 class="text-sm font-bold text-white">${responseData.matchedCase.title} <span class="text-xs text-purple-300 font-normal">(${responseData.matchedCase.client})</span></h4>
+                                <p class="text-xs text-stone-300 mt-1">${responseData.matchedCase.res}</p>
+                            </div>
+                            <a href="${responseData.matchedCase.link}" target="_blank"
+                               class="px-4 py-2 rounded-lg bg-pink-500/20 hover:bg-pink-500/30 text-pink-300 border border-pink-500/40 text-xs font-mono-code font-semibold transition-all shrink-0 flex items-center gap-1.5">
+                                <span>Ver en Behance</span>
+                                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                            </a>
+                        </div>
+
+                        <!-- CTA Direct Whatsapp & Email Buttons -->
+                        <div class="pt-3 flex flex-col sm:flex-row gap-3">
+                            <a href="https://wa.me/56928623092?text=${encodeURIComponent('Hola Dan, estuve revisando en tu web la solución para: "' + userQuery + '". Me interesa conversar la implementación.')}"
+                               target="_blank"
+                               class="flex-1 px-6 py-3.5 rounded-xl bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-600 hover:from-pink-600 hover:to-indigo-700 text-white font-bold text-xs uppercase tracking-wider text-center flex items-center justify-center gap-2 shadow-lg shadow-purple-950/50 transition-all">
+                                <i data-lucide="message-square" class="w-4 h-4"></i> Conversar esta solución por WhatsApp
+                            </a>
+                            <a href="mailto:hola@dantagle.cl?subject=${encodeURIComponent('Consulta de solución: ' + userQuery.substring(0, 30))}"
+                               class="px-6 py-3.5 rounded-xl bg-purple-950/40 hover:bg-purple-900/50 border border-purple-700/50 text-stone-200 font-semibold text-xs text-center transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="mail" class="w-4 h-4"></i> Enviar Email
+                            </a>
+                        </div>
+
+                    </div>
+                `;
+                lucide.createIcons();
+            }, 400);
+        }
+
+        // Natural Language Knowledge Engine mapped to Dan Tagle's CV & Portfolio
+        function generateNaturalResponse(query) {
+            const q = query.toLowerCase().trim();
+            const cases = (typeof MASTER_DATA !== 'undefined' && MASTER_DATA.cases) ? MASTER_DATA.cases : [];
+
+            // 1. Timidez / No aparecer en cámara / No dar la cara / Formato Anónimo / Faceless
+            if (q.includes('camara') || q.includes('cámara') || q.includes('cara') || q.includes('rostro') || q.includes('aparecer') || q.includes('vergonz') || q.includes('timid') || q.includes('grabarm')) {
+                return {
+                    title: "Estrategia 'Faceless': Generar Contenido & Ventas sin Salir en Cámara",
+                    directAnswer: "Te entiendo perfectamente. El 80% de los dueños de negocio y ejecutivos no quieren ni necesitan poner su cara en videos para vender. Existen 3 formatos de alta conversión que funcionan mejor que hablar a la cámara: **Demostración de producto en uso (P.O.V.)**, **Pantalla grabada con voz en off/IA** y **Contenido basado en resultados reales (Storydoing).**",
+                    explanation: "En la campaña de *Santa's Live Tracking* o en los anuncios interactivos de *SsangYong* no apareció ningún actor ni CEO hablando a cámara: mostramos el software y la experiencia en vivo. Eso generó récord de ventas porque la gente quiere ver cómo le resuelves el problema, no tu cara.",
+                    accreditation: "Social Media Strategist & Director Digital para Sony, Nescafé y Sodimac. Creador de campañas B2B y B2C enfocadas en conversión técnica sin exposición personal.",
+                    steps: [
+                        "Crear videos POV (Point of View): mostrar solo tus manos, el producto o la pantalla de tu sistema trabajando.",
+                        "Usar locución en off profesional o clonación de voz por IA sobre b-roll del proceso real de trabajo.",
+                        "Implementar landings y flujos de WhatsApp donde el cliente interactúa con la solución directamente."
+                    ],
+                    matchedCase: cases.find(c => c.id === 2) || cases.find(c => c.id === 3) || cases[0]
+                };
+            }
+
+            // 2. TikTok / Reels / Instagram / Redes / Contenido / Seguidores
+            if (q.includes('tiktok') || q.includes('instagram') || q.includes('reels') || q.includes('redes') || q.includes('viral') || q.includes('seguidores') || q.includes('social')) {
+                return {
+                    title: "Estrategia de Contenido & Adquisición en Redes Sociales",
+                    directAnswer: "No necesitas bailar ni hacer modas absurdas en TikTok para captar clientes. Lo que funciona para un negocio real es el **Storydoing**: transformar las dudas frecuentes de tus clientes en videos cortos de demostración práctica.",
+                    explanation: "Con más de 15 años dirigiendo comunicación digital (Wunderman Thompson, Why., Proximity), el error habitual es publicar imágenes estáticas corporativas. Hay que enrutar el tráfico de reels directamente a un canal de respuesta rápida.",
+                    accreditation: "Director Digital & Social Media Strategist para Sony, Nescafé (Campaña Friendzone Nestlé en LatinSpots), Sodimac y MIDEA (Effie Gold Winner).",
+                    steps: [
+                        "Crear 3 ganchos visuales enfocados en los 3 problemas más dolorosos de tu cliente.",
+                        "Demostrar el resultado o transformación en menos de 30 segundos de forma limpia.",
+                        "Enlazar a un flujo de WhatsApp automático preparado para cerrar la consulta."
+                    ],
+                    matchedCase: cases.find(c => c.id === 10) || cases.find(c => c.id === 13) || cases[0]
+                };
+            }
+
+            // 3. SEO / AEO / Google / ChatGPT / Gemini / Buscadores
+            if (q.includes('google') || q.includes('chatgpt') || q.includes('seo') || q.includes('aeo') || q.includes('busqueda') || q.includes('posicionar') || q.includes('invisib')) {
+                return {
+                    title: "Dominio Orgánico AEO (AI Engine Optimization) & Google #1",
+                    directAnswer: "El SEO tradicional cambió radicalmente. Hoy la gente le pregunta directamente a **ChatGPT, Gemini y Perplexity**. Si tu sitio no está optimizado con AEO, las IAs no te van a recomendar. Te estructuramos para estar #1 sin quemar presupuesto en anuncios.",
+                    explanation: "En 2Win Consulting llevamos la empresa de 0 al Top 1 orgánico en Google para keywords B2B hipercompetitivas en solo 3 meses, multiplicando las oportunidades de negocio sin pagar anuncios.",
+                    accreditation: "#1 Global Creative Technologist (Creativepool 2025-2026). Experto en SEO B2B, AEO y Growth (+30% tráfico orgánico continuo).",
+                    steps: [
+                        "Indexar la arquitectura del sitio mediante entidades semánticas que entienden los modelos de IA.",
+                        "Optimizar la velocidad de carga a menos de 1 segundo y resolver la intención exacta del comprador.",
+                        "Desplegar páginas de alta conversión directa enfocadas en leads calificados (MQLs)."
+                    ],
+                    matchedCase: cases.find(c => c.id === 1) || cases[0]
+                };
+            }
+
+            // 4. Excel / Automatización / WhatsApp / Trabajo manual / Pérdida de tiempo
+            if (q.includes('excel') || q.includes('mano') || q.includes('automatiz') || q.includes('whatsapp') || q.includes('proceso') || q.includes('tiempo') || q.includes('planilla') || q.includes('repetitiv')) {
+                return {
+                    title: "Automatización de Flujos: Elimina el Trabajo Manual Operativo",
+                    directAnswer: "Es muy frustrante perder horas valiosas copiando planillas o respondiendo los mismos mensajes a mano. Conectamos tus planillas (Google Sheets), formularios y WhatsApp con micro-automatizaciones que trabajan en segundo plano 24/7.",
+                    explanation: "Mi enfoque combina ingeniería y desarrollo para eliminar tareas repetitivas y liberar a tu equipo para vender y atender clientes reales.",
+                    accreditation: "Creador de SaaS y herramientas como Tikk.cl (Google Sheets a WhatsApp E-commerce) y tableros de automatización operativa (Tenpo, Aramco).",
+                    steps: [
+                        "Mapear los 2 o 3 procesos manuales donde pierdes más tiempo al día.",
+                        "Conectar tus herramientas habituales (Excel/Sheets, CRM, WhatsApp API) con scripts automáticos.",
+                        "Instalar un panel simple para monitorear las consultas o pedidos en tiempo real."
+                    ],
+                    matchedCase: cases.find(c => c.id === 5) || cases.find(c => c.id === 2) || cases[1]
+                };
+            }
+
+            // 5. Software / App / SaaS / Web a Medida / Producto Digital
+            if (q.includes('software') || q.includes('app') || q.includes('saas') || q.includes('desarrollo') || q.includes('plataforma') || q.includes('web') || q.includes('programar') || q.includes('sistema')) {
+                return {
+                    title: "Desarrollo de Software, SaaS & Apps a Medida en Tiempo Récord",
+                    directAnswer: "No necesitas agencias lentas que demoren 6 meses y cobren fortunas. Construimos tu **MVP (Producto Mínimo Viable)** o plataforma a medida en cuestión de semanas para validar y vender de inmediato.",
+                    explanation: "Combino código moderno con diseño de experiencia de usuario (UX) ultra-limpio. He lanzado y operado sistemas vivos como Tikk.cl, Criptobot.cl, Saben.cl y Neural Eye.",
+                    accreditation: "#1 Ranked Creative Technologist según Creativepool 2025-2026. Jurado internacional en El Ojo de Iberoamérica 2018 y FIAP 2016.",
+                    steps: [
+                        "Definir las 3 funciones indispensables que resuelven el dolor principal del usuario.",
+                        "Desarrollo full-stack con arquitectura ultrarrápida y mobile-first.",
+                        "Lanzamiento inmediato e integración de pasarelas de pago o checkout a WhatsApp."
+                    ],
+                    matchedCase: cases.find(c => c.id === 9) || cases.find(c => c.id === 4) || cases[8]
+                };
+            }
+
+            // 6. Ventas / Poca conversión / Explicar producto / Me cuesta vender
+            if (q.includes('ventas') || q.includes('vender') || q.includes('explicar') || q.includes('oferta') || q.includes('comprar') || q.includes('conversion') || q.includes('conversión') || q.includes('cliente')) {
+                return {
+                    title: "Optimización de Conversión (CRO) & Claridad Comercial",
+                    directAnswer: "Entiendo la frustración de tener un servicio o producto excelente pero que la gente no termine comprando. Casi siempre el problema no es el precio, sino que la propuesta resulta compleja o confusa al navegar.",
+                    explanation: "Simplificamos la narrativa digital y rediseñamos la experiencia de usuario (UX/CX) para que el beneficio sea evidente en menos de 3 segundos.",
+                    accreditation: "+166% en leads cualificados (SQL) y reducción del 47% del costo de adquisición (CAC) en campañas de conversión.",
+                    steps: [
+                        "Simplificar el mensaje eliminando jerga técnica y destacando 1 beneficio irresistible.",
+                        "Rediseñar la landing page mobile-first enfocada en un único llamado a la acción.",
+                        "Implementar contacto directo por WhatsApp para cerrar la venta sin fricción."
+                    ],
+                    matchedCase: cases.find(c => c.id === 7) || cases.find(c => c.id === 8) || cases[4]
+                };
+            }
+
+            // 7. General Empathetic Fallback
+            return {
+                title: `Diagnóstico & Solución Personalizada para: "${query.substring(0, 45)}"`,
+                directAnswer: `Te entiendo perfectamente. Abordamos este desafío combinando **estrategia de negocio, desarrollo de software y experiencia de usuario (UX)** de forma directa, empática y sin tecnicismos innecesarios.`,
+                explanation: `Con más de 15 años de trayectoria ayudando a emprendedores y empresas a destrabar su crecimiento, diseñamos la ruta más corta para lograr resultados medibles.`,
+                accreditation: "#1 Global Creative Technologist (Creativepool), Ganador Oro WINA 2017, Effie Gold Winner en Lanzamiento de Marca.",
+                steps: [
+                    "Analizar tu situación en una conversación directa y breve de 15 minutos.",
+                    "Diseñar la propuesta táctica a medida (software, automatización, contenido o rediseño).",
+                    "Poner en marcha la solución con métricas claras desde el primer día."
+                ],
+                matchedCase: cases[0]
+            };
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            if (window.innerWidth > 768) {
+                const input = document.getElementById('problemInput');
+                if (input) input.focus();
+            }
+        });
+    </script>
+</body>
+</html>

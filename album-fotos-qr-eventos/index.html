@@ -14,10 +14,19 @@
 <meta property="og:url" content="https://dantagle.cl/album-fotos-qr-eventos/">
 <link rel="stylesheet" href="./styles.css?v=2">
 <script type="module" src="./album.js?v=2"></script>
-</head>
+<link rel="icon" href="/brand/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/brand/site.css"><script src="/brand/nav.js" defer></script></head>
 <body>
-<header class="top shell"><a href="/productos/" class="brand">DAN TAGLE <span>·</span> PRODUCTOS</a><a href="#editor">Ir al editor <span class="nav-arrow" aria-hidden="true"></span></a></header>
-<main>
+<!-- DT:header proyectos dt-main -->
+<header class="dt-shell">
+  <a class="dt-skip" href="#dt-main">Saltar al contenido</a>
+  <div class="dt-frame dt-nav">
+    <a class="dt-brand" href="/" aria-label="Dan Tagle, inicio"><img src="/brand/mark.svg" width="38" height="38" alt=""><b>Dan Tagle<i>.</i></b></a>
+    <button class="dt-menu" type="button" aria-expanded="false" aria-controls="dt-primary-nav" hidden>Menú<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <nav class="dt-nav-links" id="dt-primary-nav" aria-label="Principal"><a href="/">Inicio</a><a href="/casos.html">Portafolio</a><a href="/desarrollos.html" aria-current="page">Proyectos</a><a href="/blog/">Blog</a><a href="/productos/">Productos</a><a class="dt-nav-contact" href="/#contacto">Contacto <span aria-hidden="true">↗</span></a></nav>
+  </div>
+</header>
+<!-- DT:end-header --><div class="dt-local-link"><a href="#editor">Ir al editor ↗</a></div>
+<main id="dt-main" tabindex="-1">
 <section class="hero shell" aria-labelledby="hero-title">
  <div class="hero-copy"><p class="eyebrow"><span></span> ESTUDIO DE RECUERDOS / 01</p>
  <h1 id="hero-title">La fiesta<br>desde <em>todos.</em></h1>
@@ -63,7 +72,14 @@
  <details><summary>¿Qué pasa con mis fotos?</summary><p>El editor trabaja en esta pestaña y no envía tus fotos al servidor ni las guarda entre sesiones. Tú decides con quién compartir el PDF terminado.</p></details>
 </section>
 </main>
-<footer class="site-footer shell"><a href="/productos/">DAN TAGLE · PRODUCTOS</a><span>Hecho para recordar.</span></footer>
+<!-- DT:footer -->
+<footer class="dt-footer">
+  <div class="dt-frame dt-footer-inner">
+    <div><a class="dt-brand" href="/" aria-label="Dan Tagle, inicio"><img src="/brand/mark.svg" width="38" height="38" alt=""><b>Dan Tagle<i>.</i></b></a><p>Marketing, creatividad y productos digitales · Santiago, Chile</p></div>
+    <nav aria-label="Enlaces de pie"><a href="/herramientas/">Herramientas</a><a href="https://www.linkedin.com/in/taglecl/">LinkedIn</a><a href="https://github.com/kulhunter">GitHub</a><a href="/politica-de-privacidad.html">Privacidad</a></nav>
+  </div>
+</footer>
+<!-- DT:end-footer -->
 <template id="photo-row"><li><div class="thumb"></div><div class="photo-field"><label></label><input maxlength="90" placeholder="Escribe un pie de foto"><div class="photo-actions"><button type="button" data-action="up">↑</button><button type="button" data-action="down">↓</button><button type="button" data-action="remove">Quitar</button><button type="button" data-action="cover">Usar de portada</button></div></div></li></template>
 </body>
 </html>

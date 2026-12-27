@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>El reloj de la estación · misterio imprimible | Dan Tagle</title>
 <meta name="description" content="Juego de deducción imprimible con un caso ferroviario original. Reconstruye la hora, cruza registros y sigue el plano. Para 2–5 jugadores desde 12 años.">
 <link rel="canonical" href="https://dantagle.cl/productos/el-reloj-de-la-estacion/">
@@ -13,10 +13,21 @@
 <meta property="og:description" content="Un caso original para jugar en equipo, con expedientes en papel y sin pantallas.">
 <meta property="og:url" content="https://dantagle.cl/productos/el-reloj-de-la-estacion/">
 <link rel="stylesheet" href="/productos/taller-juegos.css">
+<link rel="icon" href="/brand/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/brand/site.css">
+<script src="/brand/nav.js" defer></script>
 </head>
 <body>
-<a class="skip" href="#principal">Saltar al contenido</a>
-<header class="site-header wrap"><a class="wordmark" href="/" aria-label="Dan Tagle, inicio">dan<span>tagle.</span></a><span class="divider" aria-hidden="true"></span><a class="studio" href="/productos/">Taller de juegos</a></header>
+<!-- DT:header productos principal -->
+<header class="dt-shell">
+  <a class="dt-skip" href="#principal">Saltar al contenido</a>
+  <div class="dt-frame dt-nav">
+    <a class="dt-brand" href="/" aria-label="Dan Tagle, inicio"><img src="/brand/mark.svg" width="38" height="38" alt=""><b>Dan Tagle<i>.</i></b></a>
+    <button class="dt-menu" type="button" aria-expanded="false" aria-controls="dt-primary-nav" hidden>Menú<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <nav class="dt-nav-links" id="dt-primary-nav" aria-label="Principal"><a href="/">Inicio</a><a href="/casos.html">Portafolio</a><a href="/desarrollos.html">Proyectos</a><a href="/blog/">Blog</a><a href="/productos/" aria-current="page">Productos</a><a class="dt-nav-contact" href="/#contacto">Contacto <span aria-hidden="true">↗</span></a></nav>
+  </div>
+</header>
+<!-- DT:end-header -->
 <main class="wrap" id="principal">
   <section class="hero" aria-labelledby="titulo">
     <div class="hero-copy">
@@ -48,6 +59,13 @@
     <details><summary>¿La muestra incluye el juego completo?</summary><p>No. Incluye la portada y un minienigma independiente del caso, sin revelar su solución. La venta del caso completo todavía no está habilitada.</p></details>
   </section>
 </main>
-<footer class="site-footer wrap"><span>Dan Tagle · Taller de juegos</span><a href="/politica-de-privacidad.html">Privacidad</a></footer>
+<!-- DT:footer -->
+<footer class="dt-footer">
+  <div class="dt-frame dt-footer-inner">
+    <div><a class="dt-brand" href="/" aria-label="Dan Tagle, inicio"><img src="/brand/mark.svg" width="38" height="38" alt=""><b>Dan Tagle<i>.</i></b></a><p>Marketing, creatividad y productos digitales · Santiago, Chile</p></div>
+    <nav aria-label="Enlaces de pie"><a href="/herramientas/">Herramientas</a><a href="https://www.linkedin.com/in/taglecl/">LinkedIn</a><a href="https://github.com/kulhunter">GitHub</a><a href="/politica-de-privacidad.html">Privacidad</a></nav>
+  </div>
+</footer>
+<!-- DT:end-footer -->
 </body>
 </html>

@@ -1,182 +1,44 @@
-<!DOCTYPE html>
-<html lang="es-CL" class="scroll-smooth">
+<!doctype html>
+<html lang="es-CL">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>Desarrollos, SaaS & Dominios Aprobados | Dan Tagle</title>
-    <meta name="description" content="Suite de software, aplicaciones SaaS en producción y dominios aprobados por AdSense. Creados por Dan Tagle.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proyectos y herramientas | Dan Tagle</title>
+<meta name="description" content="Proyectos de Dan Tagle que puedes probar: Plin, TEVE, Tikk y herramientas web.">
+<link rel="canonical" href="https://dantagle.cl/desarrollos.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Proyectos y herramientas | Dan Tagle">
+<meta property="og:description" content="Proyectos de Dan Tagle que puedes probar: Plin, TEVE, Tikk y herramientas web.">
+<meta property="og:url" content="https://dantagle.cl/desarrollos.html">
+<link rel="icon" href="/brand/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/brand/site.css">
+<script src="/brand/nav.js" defer></script>
 
-    <!-- Google AdSense -->
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7868880098336635" crossorigin="anonymous"></script>
-
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@0.473.0/dist/umd/lucide.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;600;700;900&family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-
-    <style>
-        :root { --accent: #f59e0b; --accent-glow: rgba(245, 158, 11, 0.25); --bg: #0d0b09; }
-        body { font-family: 'Outfit', sans-serif; background-color: var(--bg); color: #fcfaf6; overflow-x: hidden; font-size: 16px; }
-        ::selection { background-color: var(--accent); color: #0d0b09; }
-
-        .font-serif-title { font-family: 'Instrument Serif', serif; }
-        .font-handwriting { font-family: 'Caveat', cursive; }
-
-        .noise { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0.055; z-index: 9999; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E"); }
-        .bg-warm-mesh { background-image: radial-gradient(circle at 50% -10%, rgba(217, 119, 6, 0.12) 0%, transparent 60%); }
-
-        .title-huge { font-size: clamp(3rem, 11vw, 7.5rem); font-weight: 400; letter-spacing: -0.04em; line-height: 0.88; }
-        .glass-nav { background: rgba(13, 11, 9, 0.88); backdrop-filter: blur(25px); border-bottom: 1px solid rgba(255,255,255,0.08); }
-        .analog-card { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 1.5rem; transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); overflow: hidden; }
-        .analog-card:hover { border-color: var(--accent); transform: translateY(-5px); box-shadow: 0 20px 45px rgba(0,0,0,0.7), 0 0 25px var(--accent-glow); }
-
-        #mobile-menu { transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
-        #mobile-menu.open { transform: translateX(0); }
-    </style>
 </head>
-<body class="bg-warm-mesh relative">
-    <div class="noise"></div>
-
-    <!-- Navigation -->
-    <nav class="fixed top-0 w-full z-[100] glass-nav py-4 px-5 md:px-12 flex justify-between items-center">
-        <a href="index.html" class="text-xl md:text-2xl font-bold tracking-tighter uppercase flex items-center gap-2 font-serif-title italic">
-            DAN TAGLE <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
-        </a>
-
-        <div class="hidden lg:flex gap-8 text-[11px] font-black uppercase tracking-[0.25em] text-stone-400">
-            <a href="casos.html" class="hover:text-white transition-all">19 Casos Reales</a>
-            <a href="desarrollos.html" class="text-amber-400">Suite & Dominios</a>
-            <a href="index.html#diagnostico" class="hover:text-white transition-all">Diagnóstico IA</a>
-            <a href="blog.html" class="hover:text-white transition-all">Blog & AEO</a>
-        </div>
-
-        <div class="flex items-center gap-4">
-            <button onclick="toggleMenu()" class="lg:hidden p-2 text-white" aria-label="Abrir menú">
-                <i data-lucide="menu" id="menu-icon" class="w-7 h-7 text-amber-400"></i>
-            </button>
-            <a href="https://wa.me/56928623092" target="_blank" class="hidden lg:inline-flex text-[11px] font-black uppercase tracking-widest bg-amber-500 text-stone-950 px-6 py-2.5 rounded-full hover:bg-white transition-all">
-                Contacto Directo
-            </a>
-        </div>
-    </nav>
-
-    <!-- Mobile Drawer -->
-    <div id="mobile-menu" class="fixed inset-0 bg-[#0d0b09]/98 backdrop-blur-2xl z-[90] flex flex-col justify-between p-8 pt-28 lg:hidden">
-        <div class="flex flex-col gap-6 text-left">
-            <a href="index.html" class="text-3xl font-serif-title italic text-white">Inicio</a>
-            <a href="casos.html" class="text-3xl font-serif-title italic text-white">19 Casos Reales</a>
-            <a href="desarrollos.html" class="text-3xl font-serif-title italic text-amber-400">Suite Pro</a>
-            <a href="blog.html" class="text-3xl font-serif-title italic text-white">Blog & AEO</a>
-        </div>
-
-        <div class="space-y-4 pt-6">
-            <a href="https://wa.me/56928623092" target="_blank" class="w-full text-center py-4 bg-amber-500 text-stone-950 font-black uppercase tracking-widest text-xs rounded-full block">
-                Contactar por WhatsApp
-            </a>
-        </div>
-    </div>
-
-    <main class="pt-36 pb-20 px-5 md:px-12 lg:px-20 container mx-auto">
-        <header class="mb-16">
-            <span class="font-handwriting text-amber-300 text-2xl mb-2 block">~ Real Materials & Tactile Code</span>
-            <span class="text-xs font-mono text-amber-400 tracking-[0.4em] uppercase mb-4 block">// INFRAESTRUCTURA DE SOFTWARE PROPIA</span>
-            <h1 class="title-huge font-serif-title uppercase mb-6">Suite & <span class="font-serif-title italic text-amber-400">Dominios.</span></h1>
-            <p class="text-lg text-stone-300 font-light max-w-3xl leading-relaxed">
-                Productos SaaS en producción, plataformas activas y red de dominios aprobados por Google AdSense.
-            </p>
-        </header>
-
-        <!-- AdSense Header Slot -->
-        <div class="my-8 text-center">
-            <ins class="adsbygoogle"
-                 style="display:block"
-                 data-ad-client="ca-pub-7868880098336635"
-                 data-ad-slot="auto"
-                 data-ad-format="auto"
-                 data-full-width-responsive="true"></ins>
-            <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-        </div>
-
-        <!-- Section 1: Core SaaS Apps -->
-        <section class="mb-20">
-            <h2 class="text-xs font-mono font-bold uppercase tracking-[0.4em] text-amber-400 mb-8 border-b border-stone-800 pb-4">
-                // ECOSISTEMA SAAS & APPS CORE (DOMINIOS APROBADOS)
-            </h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" id="coreApps"></div>
-        </section>
-
-        <!-- Section 2: Utilities -->
-        <section class="mb-20">
-            <h2 class="text-xs font-mono font-bold uppercase tracking-[0.4em] text-amber-400 mb-8 border-b border-stone-800 pb-4">
-                // ARMADA DE HERRAMIENTAS GRATUITAS Y FINANCIERAS
-            </h2>
-            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4" id="utilityTools"></div>
-        </section>
-
-        <!-- AdSense Bottom Slot -->
-        <div class="my-16 text-center">
-            <ins class="adsbygoogle"
-                 style="display:block"
-                 data-ad-client="ca-pub-7868880098336635"
-                 data-ad-slot="auto"
-                 data-ad-format="auto"
-                 data-full-width-responsive="true"></ins>
-            <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-        </div>
-    </main>
-
-    <!-- Footer -->
-    <footer class="py-20 px-5 md:px-12 lg:px-20 border-t border-stone-800 bg-[#080706]">
-        <div class="container mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
-            <div>
-                <a href="index.html" class="text-2xl font-serif-title italic tracking-tight uppercase block">DAN TAGLE <span class="text-amber-500">.</span></a>
-                <p class="text-stone-500 text-xs font-mono">GOOGLE ADSENSE APPROVED NETWORK</p>
-            </div>
-            <div class="flex gap-6 text-xs text-stone-400 uppercase font-mono tracking-widest">
-                <a href="https://www.behance.net/kulhunter" target="_blank" class="hover:text-amber-400">Behance Portfolio ↗</a>
-                <a href="https://creativepool.com/Dondt" target="_blank" class="hover:text-amber-400">CreativePool ↗</a>
-            </div>
-        </div>
-    </footer>
-
-    <script src="scripts/orchestrator_data.js"></script>
-    <script>
-        let isMenuOpen = false;
-        function toggleMenu() {
-            isMenuOpen = !isMenuOpen;
-            const menu = document.getElementById('mobile-menu');
-            if (isMenuOpen) menu.classList.add('open');
-            else menu.classList.remove('open');
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            const coreContainer = document.getElementById('coreApps');
-            coreContainer.innerHTML = MASTER_DATA.developments.map(d => `
-                <a href="${d.link}" target="${d.link.startsWith('http') ? '_blank' : '_self'}" class="analog-card p-6 group flex flex-col justify-between">
-                    <div>
-                        <div class="flex justify-between items-center mb-6">
-                            <i data-lucide="${d.icon}" class="w-8 h-8 text-amber-400"></i>
-                            <span class="text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded border border-amber-500/30 animate-pulse">${d.status}</span>
-                        </div>
-                        <h3 class="text-2xl font-serif-title uppercase text-white mb-1 group-hover:text-amber-400 transition-colors">${d.title}</h3>
-                        <span class="text-[10px] font-mono text-stone-500 uppercase tracking-widest block mb-4">${d.tag}</span>
-                        <p class="text-xs text-stone-400 font-light leading-relaxed mb-6">${d.desc}</p>
-                    </div>
-                    <span class="text-xs font-black uppercase tracking-widest text-amber-400 group-hover:translate-x-1 transition-transform flex items-center gap-1">
-                        Acceder ↗
-                    </span>
-                </a>
-            `).join('');
-
-            const utilContainer = document.getElementById('utilityTools');
-            utilContainer.innerHTML = MASTER_DATA.utilities.map(u => `
-                <a href="${u.link}" class="p-5 rounded-2xl bg-white/5 border border-stone-800 hover:border-amber-500 hover:bg-white/10 transition-all block group">
-                    <h4 class="text-sm font-bold uppercase text-white group-hover:text-amber-400 transition-colors mb-1">${u.name}</h4>
-                    <p class="text-[11px] text-stone-400 font-light leading-tight">${u.desc}</p>
-                </a>
-            `).join('');
-
-            lucide.createIcons();
-        });
-    </script>
+<body class="dt-site">
+<!-- DT:header proyectos dt-main -->
+<header class="dt-shell">
+  <a class="dt-skip" href="#dt-main">Saltar al contenido</a>
+  <div class="dt-frame dt-nav">
+    <a class="dt-brand" href="/" aria-label="Dan Tagle, inicio"><img src="/brand/mark.svg" width="38" height="38" alt=""><b>Dan Tagle<i>.</i></b></a>
+    <button class="dt-menu" type="button" aria-expanded="false" aria-controls="dt-primary-nav" hidden>Menú<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <nav class="dt-nav-links" id="dt-primary-nav" aria-label="Principal"><a href="/">Inicio</a><a href="/casos.html">Portafolio</a><a href="/desarrollos.html" aria-current="page">Proyectos</a><a href="/blog/">Blog</a><a href="/productos/">Productos</a><a class="dt-nav-contact" href="/#contacto">Contacto <span aria-hidden="true">↗</span></a></nav>
+  </div>
+</header>
+<!-- DT:end-header -->
+<main id="dt-main" class="dt-main dt-page" tabindex="-1">
+<header class="dt-heading"><p class="dt-kicker dt-eyebrow">Laboratorio</p><h1>Proyectos que puedes probar.</h1><p class="dt-deck">En lugar de listar dominios, acá van algunos proyectos con algo que ya se puede usar. Las versiones anteriores siguen en el archivo.</p></header><div class="dt-grid">
+<article class="dt-card"><p class="dt-kicker">Herramienta / Web</p><h2>Cobro Claro</h2><p>Ordena el anticipo, los hitos y el saldo de un trabajo por tu cuenta.</p><a href="/cobro-claro/">Abrir Cobro Claro <span aria-hidden="true">↗</span></a></article>
+<article class="dt-card"><p class="dt-kicker">TV / Web</p><h2>TEVE</h2><p>Un lugar para explorar canales en vivo desde el navegador.</p><a href="https://teve.cl/">Abrir TEVE <span aria-hidden="true">↗</span></a></article>
+<article class="dt-card"><p class="dt-kicker">Juego / Web</p><h2>Tikk</h2><p>Una ciudad abierta en desarrollo. Entra a recorrerla como Dan.</p><a href="https://tikk.cl/">Explorar Tikk <span aria-hidden="true">↗</span></a></article></div><section class="dt-section"><div class="dt-section-head"><h2>Herramientas gratuitas</h2></div><div class="dt-card"><p>Prepara una visita técnica, organiza un cobro o arma un juego para la mesa.</p><a href="/herramientas/">Abrir catálogo de herramientas →</a></div></section><details class="dt-archive"><summary>Archivo de proyectos anteriores</summary><ul><li><a href="https://criptobot.cl">Criptobot</a></li><li><a href="https://saben.cl">Saben</a></li><li><a href="https://leyresponsable.cl">LeyResponsable</a></li><li><a href="https://calisteniapp.cl">Calisteniapp</a></li><li><a href="https://examenconducir.cl">ExamenConducir</a></li><li><a href="/dantagle-ai-eye.html">Neural Eye</a></li><li><a href="https://plin.cl/">Plin</a></li><li><a href="/wiki.html">Wiki original</a></li><li><a href="/archivo/portada-anterior/">Portada y buscador anteriores</a></li></ul></details>
+</main>
+<!-- DT:footer -->
+<footer class="dt-footer">
+  <div class="dt-frame dt-footer-inner">
+    <div><a class="dt-brand" href="/" aria-label="Dan Tagle, inicio"><img src="/brand/mark.svg" width="38" height="38" alt=""><b>Dan Tagle<i>.</i></b></a><p>Marketing, creatividad y productos digitales · Santiago, Chile</p></div>
+    <nav aria-label="Enlaces de pie"><a href="/herramientas/">Herramientas</a><a href="https://www.linkedin.com/in/taglecl/">LinkedIn</a><a href="https://github.com/kulhunter">GitHub</a><a href="/politica-de-privacidad.html">Privacidad</a></nav>
+  </div>
+</footer>
+<!-- DT:end-footer -->
 </body>
 </html>
