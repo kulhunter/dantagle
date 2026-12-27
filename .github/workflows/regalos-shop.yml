@@ -1,0 +1,31 @@
+name: Validate Regalos
+on:
+  pull_request:
+    paths: [ 'regalos/**', 'workers/regalos-shop/**', 'scripts/smoke-regalos.mjs', '.github/workflows/regalos-shop.yml' ]
+  push:
+    branches: [ main ]
+    paths: [ 'regalos/**', 'workers/regalos-shop/**', 'scripts/smoke-regalos.mjs', '.github/workflows/regalos-shop.yml' ]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: node --test workers/regalos-shop/test.mjs
+      - run: python3 scripts/brand_chrome.py --check
+      - run: npm install --prefix experiencias --ignore-scripts --no-audit --no-fund
+      - run: cd experiencias && npx playwright install --with-deps chromium
+      - name: Verify all public demos and simulate purchaser recovery
+        run: |
+          python3 -m http.server 8754 --bind 127.0.0.1 >/tmp/regalos-ci.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl -fsS --retry 12 --retry-delay 1 --retry-connrefused http://127.0.0.1:8754/regalos/ >/dev/null
+          node scripts/smoke-regalos.mjs

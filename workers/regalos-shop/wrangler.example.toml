@@ -1,0 +1,48 @@
+name = "dantagle-regalos-checkout"
+main = "index.mjs"
+compatibility_date = "2026-12-27"
+workers_dev = false
+preview_urls = false
+keep_vars = false
+# Configure in local/private deploy configuration only, not against an unverified environment.
+# The domain must already be proxied by Cloudflare and its origin must serve /regalos/.
+# routes = [
+#   { pattern = "dantagle.cl/api/regalos/v1/*", zone_name = "dantagle.cl" },
+#   { pattern = "regalos.dantagle.cl/api/regalos/v1/*", zone_name = "dantagle.cl" }
+# ]
+
+[vars]
+GIFT_FLOW_MODE = "sandbox"
+GIFT_CHECKOUT_ENABLED = "false"
+GIFT_PRODUCTION_APPROVED = "false"
+
+# Different binding resources for sandbox and production. R2 must have
+# neither public dev access nor a custom public domain.
+# [[d1_databases]]
+# binding = "GIFT_DB"
+# database_name = "dantagle-regalos-orders-sandbox"
+# database_id = "<real-sandbox-db-id>"
+# [[r2_buckets]]
+# binding = "GIFT_CONTENT"
+# bucket_name = "dantagle-regalos-private-sandbox"
+
+[[ratelimits]]
+name = "WRITE_LIMIT"
+namespace_id = "26122701"
+[ratelimits.simple]
+limit = 10
+period = 60
+
+[[ratelimits]]
+name = "READ_LIMIT"
+namespace_id = "26122702"
+[ratelimits.simple]
+limit = 30
+period = 60
+
+[[ratelimits]]
+name = "CALLBACK_LIMIT"
+namespace_id = "26122703"
+[ratelimits.simple]
+limit = 120
+period = 60
