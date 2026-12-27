@@ -133,6 +133,7 @@ function show(input,p){
   const values=[
     ['Último día para tomar este encargo',p.cutoff?dateView(p.cutoff):'No confirmes este encargo'],
     [ship,p.handoff?dateView(p.handoff):'No alcanza el plazo de entrega'],
+    ['Entrega solicitada',dateView(input.target)],
     ['Cupo si tomas pedidos desde la fecha inicial',p.availableUnits+' '+(p.availableUnits===1?'unidad':'unidades')],
   ];
   for(const [label,value] of values){
@@ -140,12 +141,12 @@ function show(input,p){
   }
   result.replaceChildren(metrics);
   if(success){
-    result.append(el('h3','Producción reservada para este encargo'));
+    result.append(el('h3','Distribución sugerida de producción'));
     const l=el('ul',null,'calendar');
     for(const slot of p.production){
       const li=el('li');li.append(el('strong',dateView(slot.date)),el('span',minutesLabel(slot.assigned)+' de '+minutesLabel(slot.freeBefore)+' libres'));l.append(li);
     }
-    result.append(l);
+    result.append(l,el('p','Este plan no reserva los cupos por sí solo. Si aceptas el pedido, anota sus minutos en producción comprometida para calcular el siguiente.','hint'));
   }
   const note=el('p',null,'hint status-note');note.setAttribute('role','status');
   const actions=el('div',null,'actions');
