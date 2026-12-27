@@ -10,6 +10,7 @@ try{
  let checkoutHits=0;await page.route('**/api/regalos/v1/config',r=>{checkoutHits++;return r.fulfill({json:{checkoutEnabled:true,mode:'production'}});});
  await page.goto(root+'/regalos/');
  assert.equal(await page.locator('a[href="/regalos/senal-0000/"]').count(),2);
+ assert.equal(await page.locator('a[href="/regalos/mesa-de-redaccion/"]').count(),2);
  assert.equal(await page.locator('.g-card').count(),0);
  for(const slug of Object.keys(catalog)){
    assert.equal((await page.goto(root+'/regalos/'+slug+'/')).status(),200,slug);

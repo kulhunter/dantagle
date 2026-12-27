@@ -1,0 +1,8 @@
+# Mesa de Redacción: comparación y pruebas
+
+- [The Chameleon (Big Potato)](https://bigpotato.com/products/the-chameleon) funciona con una palabra conocida por casi todos y un jugador que finge conocerla. Mesa no necesita mentir ni expulsar a nadie: nadie tiene el expediente entero y el grupo demuestra su versión con un presupuesto de tres sellos. The Chameleon ofrece una caja física y más jugadores; no es una comparación de ventas ni de popularidad.
+- [Puzzled Pint](https://puzzledpint.org/) ofrece acertijos sociales mensuales y [archivo de juegos](https://puzzledpint.org/puzzles/). Mesa apuesta por jugar en el navegador ahora, sin imprimir hojas ni organizar un evento, con dos escenarios breves de ficción chilena. No compite por tamaño de catálogo.
+- Dos casos completos, seis fuentes por caso, cuatro versiones ordenadas al azar. Cada versión errónea difiere en una sola dimensión; demostrar el relato requiere hora, lugar y persona. Una propuesta correcta sin prueba suficiente no obtiene el mismo resultado que una edición verificada.
+- Sin cuenta, pago, servidor de partidas o almacenamiento. Se comparte un solo dispositivo presencial; la pantalla se sella al ocultar la página. Las cartas son parte del código estático, no un sistema de seguridad contra participantes que inspeccionen el sitio.
+- Pruebas: tres desenlaces, ambos casos, 3/4/6 plazas en Chromium emulado/escritorio; todas las mesas de 3–6 en pruebas nativas; cierre de sobres, reseal al ocultar ventana, ancho de pantalla, cancelación, presupuesto, repetición.
+- Falta validación con grupos reales, y no se ha medido duración o intención de pago. La edición se publica gratis.
