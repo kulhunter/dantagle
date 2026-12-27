@@ -1,0 +1,7 @@
+# Mesa de Redacción (desarrollo, no publicar todavía)
+
+Segundo producto después de **Señal 00:00**. Juego original de 3–6 en un teléfono: pasan el dispositivo para leer notas privadas; después ponen fuentes en una mesa común, proponen cuál versión publicar y prueban si la evidencia realmente la determina. No engañan a otra persona ni adivinan una palabra secreta; es un caso de deducción colaborativa con posibilidad de discrepar con evidencia. La versión correcta puede no estar comprobada aún si faltan fuentes. Una respuesta incorrecta se contradice sin culpar a un participante. Retomar desde un pase privado solo tras un tap explícito para no revelar detalles de otro asiento.
+
+**Construido:** dos casos originales, descarte reproducible, reparto sin duplicar y veredicto que distingue contradicción de evidencia insuficiente. Aún falta pantalla de pase, debate y tercera historia; tests con una mesa humana antes de pretender cobrar. No es un enlace para usuarios.
+
+**Comparación de entrada:** [The Chameleon](https://bigpotato.com/products/the-chameleon) logra diversión rápida con pistas y un impostor; no competimos imitándolo. Aquí se gana con la suficiencia de fuentes y no por descubrir quién mintió. [Puzzled Pint](https://puzzledpint.com/) es alternativa gratuita fuerte para compartir enigmas; antes de vender, probar si el pase privado y la tensión de publicar aportan algo medible frente a una ficha impresa. Sin promesas de superioridad, ingreso o multijugador remoto.
