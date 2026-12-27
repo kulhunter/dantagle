@@ -1,6 +1,7 @@
 import {mkdir,readFile,writeFile,copyFile} from 'node:fs/promises';
 import path from 'node:path';
 const root=process.cwd(), owner=process.argv[2], destination=process.argv[3];
+if(process.env.REBUILD_LEGACY_REGALOS!=='1') throw Error('Catálogo archivado; regenerar solo en un checkout aislado con REBUILD_LEGACY_REGALOS=1.');
 if(!owner||!destination)throw Error('Uso: node scripts/build-regalos.mjs <fuentes privadas> <directorio privado R2>');
 for(const folder of [owner,destination]){
   const local=path.relative(root,path.resolve(folder));
