@@ -1,0 +1,1 @@
+{"engine":"familia","data":{"title":"Salida a tiempo","kind":"morning","intro":"Escribe la hora de salida real, no la hora de entrada. El plan calcula hacia atrás.","routines":{"Colegio sin uniforme":[["Lavarse y vestirse",12],["Desayunar",14],["Guardar botella y colación",5],["Zapatos y llaves",4]]},"buffers":[5,10]}}
