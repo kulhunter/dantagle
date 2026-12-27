@@ -31,7 +31,7 @@ export async function smoke({ site=canonicalOrigin, checkout=site, allowLoopback
     const r=await probe(site,route);
     const canonical=new RegExp('<link\\b(?=[^>]*\\brel=["\\\']canonical["\\\'])(?=[^>]*\\bhref=["\\\']https://dantagle\\.cl'+route+'["\\\'])[^>]*>','i');
     const noindex=/\bnoindex\b/i.test(r.robots)||/<meta\b(?=[^>]*\bname=["'](?:robots|googlebot)["'])(?=[^>]*\bcontent=["'][^"']*\bnoindex\b)[^>]*>/i.test(r.body);
-    const staticContent=(!products.includes(route.slice(1,-1))||(/<h1\b[^>]*>\s*[^<\s]/i.test(r.body)&&/\bid=["']product-faq["']/i.test(r.body)));
+    const staticContent=(!['aventura','abrelo-cuando',...products].includes(route.slice(1,-1))||(/<h1\b[^>]*>\s*[^<\s]/i.test(r.body)&&/\bid=["']product-faq["']/i.test(r.body)));
     const ok=r.status===200 && /^text\/html\b/i.test(r.type) && canonical.test(r.body) && !noindex && staticContent;
     return {route,status:r.status,ok,noindex,staticContent};
   }));
