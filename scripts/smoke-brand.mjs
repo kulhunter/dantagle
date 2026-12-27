@@ -1,0 +1,85 @@
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+const require = createRequire(new URL('../experiencias/package.json', import.meta.url));
+const { chromium, devices } = process.env.DANTAGLE_PLAYWRIGHT ? await import(process.env.DANTAGLE_PLAYWRIGHT) : require('playwright');
+const origin = process.env.DANTAGLE_TEST_URL ?? 'http://127.0.0.1:8000/';
+const browser = await chromium.launch({ executablePath: process.env.DANTAGLE_CHROMIUM,
+  args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+const routes = ['/', '/casos.html', '/desarrollos.html', '/blog/', '/productos/', '/herramientas/',
+  '/blog/como-cobrar-proyecto-freelance.html', '/blog/cotizacion-instalacion-aire-acondicionado.html', '/blog/fotos-para-cotizar-aire-acondicionado.html', '/blog/seo-cambiara-otra-vez.html', '/productos/el-reloj-de-la-estacion/', '/productos/laboratorio/',
+  '/cotizaciones/', '/cobro-claro/', '/previsita-aire-acondicionado/', '/juego-imprimible/', '/album-fotos-qr-eventos/'];
+const labels = ['Inicio','Portafolio','Proyectos','Blog','Productos','Contacto'];
+try {
+  for (const mode of ['desktop','iphone','narrow']) {
+    const phone = mode !== 'desktop';
+    const viewport = mode === 'iphone' ? {width:390,height:844} : mode === 'narrow' ? {width:320,height:568} : {width:1440,height:980};
+    const page = await browser.newPage(phone ? {...devices['iPhone 12'], viewport, deviceScaleFactor:1, defaultBrowserType:'chromium'} : {viewport});
+    const faults = [];
+    page.on('pageerror', e => faults.push(e.message));
+    const nav = page.getByRole('navigation', {name:'Principal',exact:true});
+    const menu = page.getByRole('button',{name:'Menú',exact:true});
+    for (const route of (mode === 'narrow' ? routes.slice(0,8) : routes)) {
+      const r = await page.goto(new URL(route,origin).href, {waitUntil:'domcontentloaded'});
+      assert.equal(r.status(), 200, route);
+      const shell = page.locator('.dt-shell');
+      assert.equal(await shell.count(), 1, route);
+      assert.equal(await page.locator('.dt-footer').count(),1,route);
+      assert.ok(await shell.locator('img').evaluate(img => img.complete && img.naturalWidth > 0), 'mark did not load '+route);
+      if (phone) {
+        await menu.waitFor();
+        assert.equal(await menu.getAttribute('aria-expanded'), 'false');
+        await menu.tap();
+      }
+      await nav.waitFor();
+      assert.deepEqual((await nav.locator('a').allTextContents()).map(t=>t.trim().split(' ↗')[0]),labels);
+      for (const link of await nav.locator('a').all()) {
+        const b = await link.boundingBox();
+        assert.ok(b && b.height >= 44 && b.x >= 0 && b.x+b.width <= viewport.width+1, route);
+      }
+      const {scroll,width}=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:innerWidth}));
+      assert.ok(scroll <= width+1,`${mode} ${route}: ${scroll} vs ${width}`);
+      if (phone) {
+        await page.keyboard.press('Escape');
+        await nav.waitFor({state:'hidden'});
+        assert.equal(await menu.getAttribute('aria-expanded'),'false');
+      }
+      if (process.env.DANTAGLE_SHOTS && ['/', '/blog/', '/casos.html','/productos/'].includes(route)) {
+        const name = route === '/' ? 'inicio' : route.replace(/^\//,'').replace(/[/.]/g,'');
+        await page.screenshot({path:`${process.env.DANTAGLE_SHOTS}/${mode}-${name}.png`,animations:'disabled'});
+      }
+    }
+    await page.goto(origin, {waitUntil:'domcontentloaded'});
+    if (phone) await menu.tap();
+    await nav.getByRole('link',{name:'Portafolio',exact:true}).click();
+    await page.waitForURL('**/casos.html');
+    if (phone) await menu.tap();
+    await nav.getByRole('link',{name:'Blog',exact:true}).click();
+    await page.waitForURL('**/blog/');
+    assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'),'https://dantagle.cl/blog/');
+    assert.equal(await page.locator('.dt-card').count(),3);
+    await page.getByText('Archivo de marketing y tecnología',{exact:true}).click();
+    const links = await page.locator('.dt-archive[open] li a, .dt-card a').evaluateAll(items=>items.map(a=>a.href));
+    assert.equal(links.length,12);
+    assert.equal(new Set(links).size,links.length);
+    for (const href of links) assert.equal((await page.request.get(href)).status(),200,href);
+    await page.goto(new URL('/index.html#diagnostico',origin).href);
+    assert.equal(await page.locator('#diagnostico .dt-card a').count(),3);
+    await page.goto(new URL('/blog.html',origin).href);
+    await page.waitForURL('**/blog/');
+    const casePdf = await page.request.get(new URL('/productos/el-reloj-de-la-estacion/muestra.pdf',origin).href);
+    assert.equal(casePdf.status(),200);
+    assert.ok((await casePdf.body()).subarray(0,5).equals(Buffer.from('%PDF-')));
+    await page.goto(new URL('/cotizaciones/',origin).href,{waitUntil:'domcontentloaded'});
+    await page.emulateMedia({media:'print'});
+    assert.equal(await page.locator('.dt-shell').isVisible(),false);
+    assert.equal(await page.locator('.dt-footer').isVisible(),false);
+    assert.deepEqual(faults,[]);
+    console.log(mode + ': shared menu, articles, canonical, printable preview and print layout passed');
+    await page.close();
+  }
+  const noJs = await browser.newPage({javaScriptEnabled:false,viewport:{width:320,height:568}});
+  await noJs.goto(new URL('/blog/',origin).href);
+  assert.equal(await noJs.locator('.dt-card a').count(),3);
+  assert.ok(await noJs.getByRole('navigation',{name:'Principal',exact:true}).isVisible());
+  await noJs.close();
+} finally { await browser.close(); }

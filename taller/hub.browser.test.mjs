@@ -28,7 +28,8 @@ try{
     assert.equal((await page.goto(origin+'/productos/')).status(),200);
     const flagship='/productos/el-reloj-de-la-estacion/';
     assert.equal(await page.locator('h1').count(),1);
-    assert.match(await page.locator('h1').innerText(),/El reloj\s+de la estación/);
+    assert.match(await page.locator('h1').innerText(),/Juegos para compartir/);
+    assert.equal(await page.getByRole('heading',{level:2,name:/El reloj de la estación/}).count(),1);
     await page.getByRole('link',{name:'Explorar el expediente'}).click();
     assert.equal(new URL(page.url()).pathname,flagship);
     const art=page.locator('.art-panel img');
@@ -40,7 +41,8 @@ try{
     assert.ok((await response.body()).subarray(0,5).equals(Buffer.from('%PDF-')));
     assert.match(await page.locator('.fine').innerText(),/no está a la venta/);
     await page.goto(origin+'/productos/');
-    await page.getByRole('link',{name:'Explorar todos los prototipos'}).click();
+    await page.getByText('Experiencias y prototipos anteriores',{exact:true}).click();
+    await page.getByRole('link',{name:'Banco de pruebas',exact:true}).click();
     assert.equal(new URL(page.url()).pathname,'/productos/laboratorio/');
     for(const [path,headline,label] of [
       ['/aventura/','Nuestra aventura','Borrador local'],

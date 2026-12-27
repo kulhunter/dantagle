@@ -7,10 +7,19 @@
 <link rel="canonical" href="https://dantagle.cl/cotizaciones/">
 <meta property="og:type" content="website"><meta property="og:title" content="Cotizador de aire acondicionado en Chile"><meta property="og:description" content="Cotiza equipo, instalación base, cañería adicional y visita. Genera una propuesta con IVA opcional, PDF y resumen para WhatsApp."><meta property="og:url" content="https://dantagle.cl/cotizaciones/">
 <link rel="stylesheet" href="./style.css?v=import1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><script type="module" src="./app.js?v=import1"></script>
-</head>
+<link rel="icon" href="/brand/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/brand/site.css"><script src="/brand/nav.js" defer></script></head>
 <body>
-<header class="mast"><a class="brand" href="/"><span>DT.</span> dantagle.cl</a><span class="tag">HERRAMIENTAS · CHILE</span></header>
-<main>
+<!-- DT:header proyectos dt-main -->
+<header class="dt-shell">
+  <a class="dt-skip" href="#dt-main">Saltar al contenido</a>
+  <div class="dt-frame dt-nav">
+    <a class="dt-brand" href="/" aria-label="Dan Tagle, inicio"><img src="/brand/mark.svg" width="38" height="38" alt=""><b>Dan Tagle<i>.</i></b></a>
+    <button class="dt-menu" type="button" aria-expanded="false" aria-controls="dt-primary-nav" hidden>Menú<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <nav class="dt-nav-links" id="dt-primary-nav" aria-label="Principal"><a href="/">Inicio</a><a href="/casos.html">Portafolio</a><a href="/desarrollos.html" aria-current="page">Proyectos</a><a href="/blog/">Blog</a><a href="/productos/">Productos</a><a class="dt-nav-contact" href="/#contacto">Contacto <span aria-hidden="true">↗</span></a></nav>
+  </div>
+</header>
+<!-- DT:end-header -->
+<main id="dt-main" tabindex="-1">
 <section class="hero">
  <div><p class="kicker">01 / HERRAMIENTAS PARA TRABAJAR</p>
  <h1>Cotiza instalaciones<br> <em>de aire acondicionado.</em></h1>
@@ -93,6 +102,13 @@
  <details><summary>¿Puedo enviar la cotización por WhatsApp?</summary><p>Sí. Elige «Imprimir o guardar PDF», guarda el archivo desde el navegador y adjúntalo en WhatsApp o en un correo.</p></details>
  <details><summary>¿Se guardan mis datos?</summary><p>No se suben a un servidor ni se guarda un borrador. Guarda tu PDF antes de cerrar o recargar la página.</p></details>
 </section>
-</main><footer class="site-footer"><a href="/">dantagle.cl</a><span>Herramientas para trabajar. Hecho para Chile.</span></footer>
+</main><!-- DT:footer -->
+<footer class="dt-footer">
+  <div class="dt-frame dt-footer-inner">
+    <div><a class="dt-brand" href="/" aria-label="Dan Tagle, inicio"><img src="/brand/mark.svg" width="38" height="38" alt=""><b>Dan Tagle<i>.</i></b></a><p>Marketing, creatividad y productos digitales · Santiago, Chile</p></div>
+    <nav aria-label="Enlaces de pie"><a href="/herramientas/">Herramientas</a><a href="https://www.linkedin.com/in/taglecl/">LinkedIn</a><a href="https://github.com/kulhunter">GitHub</a><a href="/politica-de-privacidad.html">Privacidad</a></nav>
+  </div>
+</footer>
+<!-- DT:end-footer -->
 <template id="line-template"><div class="line"><label class="description">Descripción <input class="item-name" maxlength="160" placeholder="Producto o servicio"></label><label>Cantidad <input class="item-qty" inputmode="decimal" maxlength="8" value="1"></label><label>Unitario CLP <input class="item-price" inputmode="numeric" maxlength="14" placeholder="25.000"></label><label class="item-option"><input type="checkbox" class="item-optional"> Opcional</label><button type="button" class="remove" title="Quitar ítem">×</button></div></template>
 </body></html>

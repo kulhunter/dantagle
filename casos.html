@@ -1,249 +1,47 @@
-<!DOCTYPE html>
-<html lang="es-CL" class="scroll-smooth">
+<!doctype html>
+<html lang="es-CL">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>19 Casos Reales | Portfolio Behance | Dan Tagle</title>
-    <meta name="description" content="19 Casos reales de tecnología creativa, AEO, SaaS, BTL Data-Driven y Growth SEO para las marcas más grandes. Dan Tagle.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portafolio y casos de trabajo | Dan Tagle</title>
+<meta name="description" content="Selección de casos de estrategia digital, dirección de arte y tecnología creativa de Dan Tagle.">
+<link rel="canonical" href="https://dantagle.cl/casos.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Portafolio y casos de trabajo | Dan Tagle">
+<meta property="og:description" content="Selección de casos de estrategia digital, dirección de arte y tecnología creativa de Dan Tagle.">
+<meta property="og:url" content="https://dantagle.cl/casos.html">
+<link rel="icon" href="/brand/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/brand/site.css">
+<script src="/brand/nav.js" defer></script>
 
-    <!-- Google AdSense -->
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7868880098336635" crossorigin="anonymous"></script>
-
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@0.473.0/dist/umd/lucide.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;600;700;900&family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-
-    <style>
-        :root { --accent: #f59e0b; --accent-glow: rgba(245, 158, 11, 0.25); --bg: #0d0b09; }
-        body { font-family: 'Outfit', sans-serif; background-color: var(--bg); color: #fcfaf6; overflow-x: hidden; font-size: 16px; }
-        ::selection { background-color: var(--accent); color: #0d0b09; }
-
-        .font-serif-title { font-family: 'Instrument Serif', serif; }
-        .font-handwriting { font-family: 'Caveat', cursive; }
-
-        .noise { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0.055; z-index: 9999; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E"); }
-        .bg-warm-mesh { background-image: radial-gradient(circle at 50% -10%, rgba(217, 119, 6, 0.12) 0%, transparent 60%); }
-
-        .title-huge { font-size: clamp(3rem, 11vw, 7.5rem); font-weight: 400; letter-spacing: -0.04em; line-height: 0.88; }
-        .glass-nav { background: rgba(13, 11, 9, 0.88); backdrop-filter: blur(25px); border-bottom: 1px solid rgba(255,255,255,0.08); }
-        .analog-card { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 1.5rem; transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); overflow: hidden; }
-        .analog-card:hover { border-color: var(--accent); transform: translateY(-5px) rotate(-0.5deg); box-shadow: 0 20px 45px rgba(0,0,0,0.7), 0 0 25px var(--accent-glow); }
-
-        #mobile-menu { transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
-        #mobile-menu.open { transform: translateX(0); }
-
-        .analog-img { filter: contrast(105%) brightness(95%) saturate(90%); transition: all 0.5s; }
-        .analog-card:hover .analog-img { filter: contrast(110%) brightness(100%) saturate(105%); }
-    </style>
 </head>
-<body class="bg-warm-mesh relative">
-    <div class="noise"></div>
-
-    <!-- Navigation -->
-    <nav class="fixed top-0 w-full z-[100] glass-nav py-4 px-5 md:px-12 flex justify-between items-center">
-        <a href="index.html" class="text-xl md:text-2xl font-bold tracking-tighter uppercase flex items-center gap-2 font-serif-title italic">
-            DAN TAGLE <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
-        </a>
-
-        <div class="hidden lg:flex gap-8 text-[11px] font-black uppercase tracking-[0.25em] text-stone-400">
-            <a href="casos.html" class="text-amber-400">19 Casos Reales</a>
-            <a href="desarrollos.html" class="hover:text-white transition-all">Suite & Dominios</a>
-            <a href="index.html#diagnostico" class="hover:text-white transition-all">Diagnóstico IA</a>
-            <a href="blog.html" class="hover:text-white transition-all">Blog & AEO</a>
-        </div>
-
-        <div class="flex items-center gap-4">
-            <button onclick="toggleMenu()" class="lg:hidden p-2 text-white" aria-label="Abrir menú">
-                <i data-lucide="menu" id="menu-icon" class="w-7 h-7 text-amber-400"></i>
-            </button>
-            <a href="https://wa.me/56928623092?text=Hola%20Dan,%20vi%20tus%20casos%20reales." target="_blank" class="hidden lg:inline-flex text-[11px] font-black uppercase tracking-widest bg-amber-500 text-stone-950 px-6 py-2.5 rounded-full hover:bg-white transition-all">
-                Contacto Directo
-            </a>
-        </div>
-    </nav>
-
-    <!-- Mobile Drawer -->
-    <div id="mobile-menu" class="fixed inset-0 bg-[#0d0b09]/98 backdrop-blur-2xl z-[90] flex flex-col justify-between p-8 pt-28 lg:hidden">
-        <div class="flex flex-col gap-6 text-left">
-            <a href="index.html" class="text-3xl font-serif-title italic text-white">Inicio</a>
-            <a href="casos.html" class="text-3xl font-serif-title italic text-amber-400">19 Casos Reales</a>
-            <a href="desarrollos.html" class="text-3xl font-serif-title italic text-white">Suite Pro</a>
-            <a href="blog.html" class="text-3xl font-serif-title italic text-white">Blog & AEO</a>
-        </div>
-
-        <div class="space-y-4 pt-6">
-            <a href="https://wa.me/56928623092" target="_blank" class="w-full text-center py-4 bg-amber-500 text-stone-950 font-black uppercase tracking-widest text-xs rounded-full block">
-                Contactar por WhatsApp
-            </a>
-        </div>
-    </div>
-
-    <main class="pt-36 pb-20 px-5 md:px-12 lg:px-20 container mx-auto">
-        <header class="mb-16">
-            <span class="font-handwriting text-amber-300 text-2xl mb-2 block">~ Imperfection & Analog Process</span>
-            <span class="text-xs font-mono text-amber-400 tracking-[0.4em] uppercase mb-4 block">// BEHANCE PORTFOLIO ARCHIVE (kulhunter)</span>
-            <h1 class="title-huge font-serif-title uppercase mb-6">19 Casos <br> <span class="font-serif-title italic text-amber-400">Reales.</span></h1>
-            <p class="text-lg text-stone-300 font-light max-w-3xl leading-relaxed">
-                Ingeniería táctica, AEO, interfaces reactivas y activaciones data-driven para grandes marcas corporativas y startups de escala.
-            </p>
-        </header>
-
-        <!-- AdSense Header Slot -->
-        <div class="my-8 text-center">
-            <ins class="adsbygoogle"
-                 style="display:block"
-                 data-ad-client="ca-pub-7868880098336635"
-                 data-ad-slot="auto"
-                 data-ad-format="auto"
-                 data-full-width-responsive="true"></ins>
-            <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-        </div>
-
-        <!-- Filter Tags -->
-        <div class="flex flex-wrap gap-2 mb-12" id="caseFilters">
-            <button onclick="filterCases('ALL')" class="case-filter-btn px-4 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-500 text-stone-950 shadow-lg" data-filter="ALL">Todos (19)</button>
-            <button onclick="filterCases('AEO')" class="case-filter-btn px-4 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider bg-white/5 border border-white/10 text-stone-400 hover:text-white" data-filter="AEO">AEO & SEO</button>
-            <button onclick="filterCases('Creative Tech')" class="case-filter-btn px-4 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider bg-white/5 border border-white/10 text-stone-400 hover:text-white" data-filter="Creative Tech">Creative Tech</button>
-            <button onclick="filterCases('BTL')" class="case-filter-btn px-4 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider bg-white/5 border border-white/10 text-stone-400 hover:text-white" data-filter="BTL">BTL & Hardware</button>
-            <button onclick="filterCases('Gold')" class="case-filter-btn px-4 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider bg-white/5 border border-white/10 text-stone-400 hover:text-white" data-filter="Gold">Premios (Effie & WINA)</button>
-        </div>
-
-        <!-- Grid of 19 Cases -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="casesContainer"></div>
-
-        <!-- AdSense Bottom Slot -->
-        <div class="my-16 text-center">
-            <ins class="adsbygoogle"
-                 style="display:block"
-                 data-ad-client="ca-pub-7868880098336635"
-                 data-ad-slot="auto"
-                 data-ad-format="auto"
-                 data-full-width-responsive="true"></ins>
-            <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-        </div>
-    </main>
-
-    <!-- Footer -->
-    <footer class="py-20 px-5 md:px-12 lg:px-20 border-t border-stone-800 bg-[#080706]">
-        <div class="container mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
-            <div>
-                <a href="index.html" class="text-2xl font-serif-title italic tracking-tight uppercase block">DAN TAGLE <span class="text-amber-500">.</span></a>
-                <p class="text-stone-500 text-xs font-mono">#1 GLOBAL CREATIVE TECHNOLOGIST BY CREATIVEPOOL</p>
-            </div>
-            <div class="flex gap-6 text-xs text-stone-400 uppercase font-mono tracking-widest">
-                <a href="https://www.behance.net/kulhunter" target="_blank" class="hover:text-amber-400">Behance Portfolio ↗</a>
-                <a href="https://creativepool.com/Dondt" target="_blank" class="hover:text-amber-400">CreativePool ↗</a>
-            </div>
-        </div>
-    </footer>
-
-    <script src="scripts/orchestrator_data.js"></script>
-    <script>
-        const caseImages = {
-            // 1: Hackeando el B2B Orgánico — SEO/AEO strategy
-            1: "https://images.unsplash.com/photo-1432888498266-38ffec3eaf0a?auto=format&fit=crop&q=80&w=800",
-            // 2: Santa's Live Tracking — dashboard, ERP cloud, data viz
-            2: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&q=80&w=800",
-            // 3: DOOH Reactivo al Clima — outdoor digital billboard, car ad
-            3: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&q=80&w=800",
-            // 4: Maps with Memory — Alzheimer, map, health app
-            4: "https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&q=80&w=800",
-            // 5: Ruleta BTL Data-Driven — event activation, roulette wheel
-            5: "https://images.unsplash.com/photo-1525932765158-8cefbe5e7afd?auto=format&fit=crop&q=80&w=800",
-            // 6: Pincel Robótico Gigante — art, robotics, car
-            6: "https://images.unsplash.com/photo-1493119508027-2b584f234d6c?auto=format&fit=crop&q=80&w=800",
-            // 7: Lanzamiento MIDEA Chile — home appliances, brand launch, Effie
-            7: "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?auto=format&fit=crop&q=80&w=800",
-            // 8: GiftCard de Tiempo — KidZania, kids, family time
-            8: "https://images.unsplash.com/photo-1566140967404-b8b3932483f5?auto=format&fit=crop&q=80&w=800",
-            // 9: Matchmaking Solidario — letters, Christmas, digital platform
-            9: "https://images.unsplash.com/photo-1481635700431-6f7cc82c9fe6?auto=format&fit=crop&q=80&w=800",
-            // 10: Make.Believe Sony — film, storytelling, creative
-            10: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&q=80&w=800",
-            // 11: La Energía Ya Viene — energy drink guerrilla marketing
-            11: "https://images.unsplash.com/photo-1542282088-72c9c27ed0cd?auto=format&fit=crop&q=80&w=800",
-            // 12: Duendes Mágicos — Christmas characters, retail, narrative universe
-            12: "https://images.unsplash.com/photo-1512389142860-9c449e58a543?auto=format&fit=crop&q=80&w=800",
-            // 13: El Niño Illuminati — viral social media, Copa América
-            13: "https://images.unsplash.com/photo-1611162617474-5b21e879e113?auto=format&fit=crop&q=80&w=800",
-            // 14: La Luna es Chilena — moon, Sony, web platform
-            14: "https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&q=80&w=800",
-            // 15: Prende Tu Verano — summer party, casino, music festival
-            15: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&q=80&w=800",
-            // 16: Auto Familiar de Madera — wooden car playground, SSangyong
-            16: "https://images.unsplash.com/photo-1558618047-3c8c76ca7d13?auto=format&fit=crop&q=80&w=800",
-            // 17: Recetas en Cueca — Chilean food, music, Fiestas Patrias
-            17: "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&q=80&w=800",
-            // 18: Alquimia Visual Bipolar — typography, graphic design, print
-            18: "https://images.unsplash.com/photo-1561070791-2526d30994b5?auto=format&fit=crop&q=80&w=800",
-            // 19: La Ilusión de los 2 Métodos — award print ad, negative space design
-            19: "https://images.unsplash.com/photo-1558403194-611308249627?auto=format&fit=crop&q=80&w=800"
-        };
-
-        let isMenuOpen = false;
-        function toggleMenu() {
-            isMenuOpen = !isMenuOpen;
-            const menu = document.getElementById('mobile-menu');
-            if (isMenuOpen) menu.classList.add('open');
-            else menu.classList.remove('open');
-        }
-
-        function renderCases(filterTag = 'ALL') {
-            const container = document.getElementById('casesContainer');
-            let list = MASTER_DATA.cases;
-            if (filterTag === 'AEO') list = list.filter(c => c.tags.includes('AEO') || c.tags.includes('SEO B2B'));
-            else if (filterTag === 'Creative Tech') list = list.filter(c => c.tags.includes('Creative Tech') || c.tags.includes('Engineering') || c.tags.includes('Dashboard'));
-            else if (filterTag === 'BTL') list = list.filter(c => c.tags.includes('BTL') || c.tags.includes('Hardware'));
-            else if (filterTag === 'Gold') list = list.filter(c => c.tags.includes('Effie Gold') || c.tags.includes('Gold WINA') || c.tags.includes('Design Award'));
-
-            container.innerHTML = list.map(c => {
-                const imgUrl = caseImages[c.id] || "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&q=80&w=800";
-                return `
-                <div class="analog-card group flex flex-col justify-between overflow-hidden">
-                    <div class="relative h-52 overflow-hidden bg-stone-900">
-                        <img src="${imgUrl}" alt="${c.title}" class="analog-img w-full h-full object-cover opacity-70 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700">
-                        <div class="absolute inset-0 bg-gradient-to-t from-[#0d0b09] via-[#0d0b09]/30 to-transparent p-6 flex flex-col justify-between">
-                            <div class="flex justify-between items-start">
-                                <span class="text-[10px] font-mono font-bold bg-amber-500 text-stone-950 px-2.5 py-1 rounded uppercase tracking-wider">${c.client}</span>
-                                <span class="text-[10px] font-mono bg-black/70 backdrop-blur-md px-2.5 py-1 rounded text-amber-300 border border-amber-500/30">CASE #0${c.id}</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="p-6 md:p-8 flex-1 flex flex-col justify-between">
-                        <div>
-                            <h3 class="text-3xl font-serif-title uppercase text-white mb-6 group-hover:text-amber-400 transition-colors leading-tight">${c.title}</h3>
-
-                            <div class="space-y-4 text-xs text-stone-300 border-t border-stone-800 pt-4 mb-6">
-                                <p><strong class="text-stone-500 uppercase block tracking-widest text-[10px]">Problema:</strong> ${c.prob}</p>
-                                <p><strong class="text-stone-500 uppercase block tracking-widest text-[10px]">Solución:</strong> ${c.sol}</p>
-                                <p><strong class="text-amber-400 uppercase block tracking-widest text-[10px]">Resultado:</strong> ${c.res}</p>
-                            </div>
-                        </div>
-
-                        <a href="${c.link}" target="_blank" class="inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-white hover:text-amber-400 border-b border-white/20 pb-1 w-fit transition-colors">
-                            Ver Case Study en Behance <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                        </a>
-                    </div>
-                </div>
-            `}).join('');
-            lucide.createIcons();
-        }
-
-        function filterCases(tag) {
-            document.querySelectorAll('.case-filter-btn').forEach(btn => {
-                if (btn.getAttribute('data-filter') === tag) {
-                    btn.className = 'case-filter-btn px-4 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-500 text-stone-950 shadow-lg';
-                } else {
-                    btn.className = 'case-filter-btn px-4 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider bg-white/5 border border-white/10 text-stone-400 hover:text-white';
-                }
-            });
-            renderCases(tag);
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            renderCases('ALL');
-            lucide.createIcons();
-        });
-    </script>
+<body class="dt-site">
+<!-- DT:header portafolio dt-main -->
+<header class="dt-shell">
+  <a class="dt-skip" href="#dt-main">Saltar al contenido</a>
+  <div class="dt-frame dt-nav">
+    <a class="dt-brand" href="/" aria-label="Dan Tagle, inicio"><img src="/brand/mark.svg" width="38" height="38" alt=""><b>Dan Tagle<i>.</i></b></a>
+    <button class="dt-menu" type="button" aria-expanded="false" aria-controls="dt-primary-nav" hidden>Menú<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <nav class="dt-nav-links" id="dt-primary-nav" aria-label="Principal"><a href="/">Inicio</a><a href="/casos.html" aria-current="page">Portafolio</a><a href="/desarrollos.html">Proyectos</a><a href="/blog/">Blog</a><a href="/productos/">Productos</a><a class="dt-nav-contact" href="/#contacto">Contacto <span aria-hidden="true">↗</span></a></nav>
+  </div>
+</header>
+<!-- DT:end-header -->
+<main id="dt-main" class="dt-main dt-page" tabindex="-1">
+<header class="dt-heading"><p class="dt-kicker dt-eyebrow">Portafolio</p><h1>Casos de trabajo.</h1><p class="dt-deck">Una selección de proyectos de estrategia, creatividad y tecnología. Cada caso abre la pieza de portafolio con más contexto.</p></header><div class="dt-grid">
+<article class="dt-card"><p class="dt-kicker">AEO · SEO B2B</p><h2>Hackeando el B2B Orgánico</h2><p>Arquitectura SEO y AEO para responder dudas técnicas exactas de decisores B2B.</p><a href="https://www.behance.net/gallery/231096043/a-b2b-creative-solution">Ver caso <span aria-hidden="true">↗</span></a></article>
+<article class="dt-card"><p class="dt-kicker">Creative Tech · Engineering</p><h2>Pincel Robótico Gigante</h2><p>Vehículo transformado en pincel gigante accionado por App y sistemas neumáticos.</p><a href="https://www.behance.net/gallery/45095931/Ssangyong-La-primera-pintura-hecha-con-un-auto">Ver caso <span aria-hidden="true">↗</span></a></article>
+<article class="dt-card"><p class="dt-kicker">Effie Gold · Growth</p><h2>Lanzamiento Estratégico Chile</h2><p>Estrategia 360º enfocada en escala, penetración digital y comunicación de valor.</p><a href="https://www.behance.net/gallery/20824907/MIDEA-Growth-Chile-Lanzamiento-Win-Effie">Ver caso <span aria-hidden="true">↗</span></a></article>
+<article class="dt-card"><p class="dt-kicker">Social Impact · Web App</p><h2>Matchmaking Solidario Navidad</h2><p>Plataforma de matchmaking digital para emparejar padrinos y niños en segundos.</p><a href="https://www.behance.net/gallery/139685235/CorreosChile-Navidad">Ver caso <span aria-hidden="true">↗</span></a></article>
+<article class="dt-card"><p class="dt-kicker">Brand · Content</p><h2>Make.Believe Storytelling</h2><p>Campaña audiovisual animada que diferencia entre el soñador y el ejecutor.</p><a href="https://www.behance.net/gallery/16671013/Make-dot-Believe-Sony">Ver caso <span aria-hidden="true">↗</span></a></article>
+<article class="dt-card"><p class="dt-kicker">Gold WINA · Print</p><h2>La Ilusión de los 2 Métodos</h2><p>Composición de espacio negativo que insinúa el concepto sin transgredir restricciones.</p><a href="https://www.behance.net/gallery/48577569/SEXSHOPCHILE-TWO-METHODS">Ver caso <span aria-hidden="true">↗</span></a></article></div><details class="dt-archive"><summary>Otros casos del portafolio</summary><ul><li><a href="https://www.behance.net/gallery/240982385/Santas-Tracking-Christmas-2025-2Win">Santa&#x27;s Live Tracking</a></li><li><a href="https://www.behance.net/gallery/44019443/SSangyong-Actyon-Sports-ADS-realtime">DOOH Reactivo al Clima</a></li><li><a href="https://www.behance.net/gallery/79370809/Bupa-Maps-with-Memory">Maps with Memory</a></li><li><a href="https://www.behance.net/gallery/217013571/BTL_-Ruleta-Tenpo">Ruleta BTL Data-Driven</a></li><li><a href="https://www.behance.net/gallery/43592137/KidZania-La-primera-GiftCard-de-tiempo">GiftCard de Tiempo</a></li><li><a href="https://www.behance.net/gallery/33374017/Chile-la-energia-ya-viene-Shot-Go">La Energía Ya Viene</a></li><li><a href="https://www.behance.net/gallery/16670095/Duendes-Cencosud">Duendes Mágicos Universo Narrativo</a></li><li><a href="https://www.behance.net/gallery/40426917/Illuminati-child-2016-Centennial-America-Cup">El Niño Illuminati</a></li><li><a href="https://www.behance.net/gallery/17818129/The-moon-is-Chilean-Sony">La Luna es Chilena</a></li><li><a href="https://www.behance.net/gallery/33561767/Enjoy-Prende-Tu-verano-2016">Prende Tu Verano</a></li><li><a href="https://www.behance.net/gallery/43610699/SSangyong-Car-4-children">Auto Familiar de Madera</a></li><li><a href="https://www.behance.net/gallery/33145231/Chilean-recipes-in-Cueca-version">Recetas en Cueca</a></li><li><a href="https://www.behance.net/gallery/45604075/International-Bipolar-Foundation-The-bipolar-Ad">Alquimia Visual Bipolar</a></li></ul></details>
+</main>
+<!-- DT:footer -->
+<footer class="dt-footer">
+  <div class="dt-frame dt-footer-inner">
+    <div><a class="dt-brand" href="/" aria-label="Dan Tagle, inicio"><img src="/brand/mark.svg" width="38" height="38" alt=""><b>Dan Tagle<i>.</i></b></a><p>Marketing, creatividad y productos digitales · Santiago, Chile</p></div>
+    <nav aria-label="Enlaces de pie"><a href="/herramientas/">Herramientas</a><a href="https://www.linkedin.com/in/taglecl/">LinkedIn</a><a href="https://github.com/kulhunter">GitHub</a><a href="/politica-de-privacidad.html">Privacidad</a></nav>
+  </div>
+</footer>
+<!-- DT:end-footer -->
 </body>
 </html>
