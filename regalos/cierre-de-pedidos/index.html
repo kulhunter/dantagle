@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es-CL"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Cierre de pedidos | Calcula encargos y fechas de despacho</title>
+<meta name="description" content="Calcula hasta cuándo tomar pedidos de regalos personalizados. Usa tus minutos libres, los trabajos ya reservados y los días reales de tu envío o retiro. Gratis, sin registro.">
+<link rel="canonical" href="https://dantagle.cl/regalos/cierre-de-pedidos/">
+<meta property="og:title" content="Cierre de pedidos · No vendas un encargo que no alcanzas a entregar">
+<meta property="og:description" content="Calendario y cupos de producción para talleres que venden regalos personalizados.">
+<meta property="og:url" content="https://dantagle.cl/regalos/cierre-de-pedidos/">
+<meta property="og:type" content="website">
+<link rel="icon" href="/brand/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/brand/site.css"><link rel="stylesheet" href="./taller.css">
+<script src="/brand/nav.js" defer></script><script type="module" src="./app.mjs"></script>
+</head><body class="dt-site taller">
+<!-- DT:header productos dt-main -->
+<header class="dt-shell">
+  <a class="dt-skip" href="#dt-main">Saltar al contenido</a>
+  <div class="dt-frame dt-nav">
+    <a class="dt-brand" href="/" aria-label="Dan Tagle, inicio"><img src="/brand/mark.svg" width="38" height="38" alt=""><b>Dan Tagle<i>.</i></b></a>
+    <button class="dt-menu" type="button" aria-expanded="false" aria-controls="dt-primary-nav" hidden>Menú<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <nav class="dt-nav-links" id="dt-primary-nav" aria-label="Principal"><a href="/">Inicio</a><a href="/casos.html">Portafolio</a><a href="/desarrollos.html">Proyectos</a><a href="/blog/">Blog</a><a href="/productos/" aria-current="page">Productos</a><a class="dt-nav-contact" href="/#contacto">Contacto <span aria-hidden="true">↗</span></a></nav>
+  </div>
+</header>
+<!-- DT:end-header -->
+<main class="shell" id="dt-main" tabindex="-1">
+<section class="hero" aria-labelledby="hero-title">
+<div><p class="eyebrow">Regalos / Herramientas para talleres</p>
+<h1 id="hero-title">Cierre de pedidos</h1>
+<p class="lead">Antes de decir «sí, llegamos», revisa si cabe.</p>
+<p>Calcula la última fecha para aceptar un encargo, cuánto taller queda disponible y cuándo debes despacharlo o tenerlo listo para retiro.</p>
+<div class="actions"><a href="#plan" class="action main">Armar mi calendario <span aria-hidden="true">↓</span></a><button class="action quiet" type="button" id="demo" hidden>Probar con San Valentín</button></div></div>
+<aside class="hero-card" aria-label="Así ordena el plan las fechas"><p>Tu taller / Calendario inverso</p><ol><li><b>Fecha que prometes</b><small>La fija tu cliente</small></li><li><b>Despacho o retiro</b><small>Separa envío de producción</small></li><li><b>Cierre de pedidos</b><small>Según tus minutos libres</small></li></ol></aside>
+</section>
+<section id="plan" aria-labelledby="plan-title">
+<header class="sectionhead"><p class="eyebrow">01 / Define el encargo</p><h2 id="plan-title">Calendario del taller</h2><p>Sin cuentas ni datos de clientes. Ingresa plazos que hayas confirmado con tu transportista.</p></header>
+<noscript><p>El cálculo y la impresión necesitan JavaScript. La herramienta no envía tus datos.</p></noscript>
+<div class="workspace" id="workspace" hidden>
+<form id="inputs">
+  <fieldset><legend>El encargo</legend>
+  <div class="fields">
+    <label>Fecha desde la que planificas<input id="today" required type="date"></label>
+    <label>Fecha prometida de entrega<input id="target" required type="date"></label>
+    <label>Unidades del encargo<input id="units" required type="number" inputmode="numeric" min="1" max="500" step="1"></label>
+    <label>Minutos por unidad<input id="minutes" required type="number" inputmode="numeric" min="1" max="720" step="1"></label>
+    <label>Minutos de taller por día<input id="daily" required type="number" inputmode="numeric" min="1" max="720" step="1"></label>
+    <label>Días hábiles para aprobar el diseño<input id="approvals" required type="number" inputmode="numeric" min="0" max="30" step="1"></label>
+  </div>
+  </fieldset>
+  <fieldset><legend>Cómo lo entregas</legend>
+  <div class="fields">
+    <label class="wide">Entrega<select id="mode"><option value="envio">Despacho por transportista</option><option value="retiro">Retiro en el taller</option></select></label>
+    <div id="shipping" class="fields wide">
+      <label>Días hábiles de tránsito<input id="transit" required type="number" inputmode="numeric" min="0" max="30" step="1"></label>
+      <label>Días de margen de tránsito<input id="cushion" required type="number" inputmode="numeric" min="0" max="30" step="1"></label>
+    </div>
+  </div>
+  <p class="hint">El trabajo debe estar listo el día anterior al despacho o retiro. El margen no es una garantía del transportista.</p>
+  </fieldset>
+  <details id="schedules"><summary>Días hábiles y cierres</summary>
+    <fieldset><legend>Días del taller</legend><div class="days" id="productionDays"></div></fieldset>
+    <fieldset id="carrier-set"><legend>Días del transportista</legend><div class="days" id="carrierDays"></div></fieldset>
+    <label>Cierres del taller <small>Opcional. Una fecha AAAA-MM-DD por línea.</small><textarea id="productionClosed" rows="2" placeholder="2027-02-08"></textarea></label>
+    <label id="carrier-closed-label">Cierres del transportista <small>Opcional. Una fecha AAAA-MM-DD por línea.</small><textarea id="carrierClosed" rows="2" placeholder="2027-02-11"></textarea></label>
+  </details>
+  <details id="reservations"><summary>Producción ya comprometida <span id="reservation-count"></span></summary>
+    <p class="hint">Descuenta los minutos de otros pedidos para evitar vender dos veces el mismo cupo.</p>
+    <div id="occupied"></div><button type="button" class="action" id="add-row">+ Agregar día ocupado</button>
+  </details>
+  <div class="actions"><button class="action main" type="submit">Calcular fechas y cupos</button><button class="action" type="button" id="reset">Vaciar calendario</button></div>
+  <label class="storage"><input type="checkbox" id="remember"> Guardar este calendario solo en este navegador</label>
+  <p class="hint" id="save-note" role="status"></p>
+</form>
+<section id="output" class="output" aria-labelledby="output-title" tabindex="-1">
+<p class="eyebrow">02 / Decide sin adivinar</p>
+<h2 id="output-title">Tu plan</h2>
+<p id="status">Completa el encargo o carga el ejemplo para ver las fechas.</p>
+<div id="result" hidden></div>
+</section>
+</div>
+</section>
+<section class="notes"><h2>Lo que el cálculo sí te dice</h2><p>Ordena el trabajo hacia atrás desde la fecha prometida. Los cupos son para este tipo de producto, con los mismos minutos por unidad y los días hábiles que ingresaste. Puedes mover un trabajo entre días, pero ningún día excede su capacidad.</p><h3>¿Recargos, couriers o festivos automáticos?</h3><p>No. Tú eliges el calendario del taller y del transportista. Antes de confirmar un pedido, revisa los horarios, los cortes y festivos de la ruta concreta.</p><p><a href="/regalos/">Volver a los juegos y herramientas</a></p></section>
+</main>
+<!-- DT:footer -->
+<footer class="dt-footer">
+  <div class="dt-frame dt-footer-inner">
+    <div><a class="dt-brand" href="/" aria-label="Dan Tagle, inicio"><img src="/brand/mark.svg" width="38" height="38" alt=""><b>Dan Tagle<i>.</i></b></a><p>Marketing, creatividad y productos digitales · Santiago, Chile</p></div>
+    <nav aria-label="Enlaces de pie"><a href="/herramientas/">Herramientas</a><a href="https://www.linkedin.com/in/taglecl/">LinkedIn</a><a href="https://github.com/kulhunter">GitHub</a><a href="/politica-de-privacidad.html">Privacidad</a></nav>
+  </div>
+</footer>
+<!-- DT:end-footer -->
+</body></html>

@@ -11,6 +11,7 @@ try{
  await page.goto(root+'/regalos/');
  assert.equal(await page.locator('a[href="/regalos/senal-0000/"]').count(),2);
  assert.equal(await page.locator('a[href="/regalos/mesa-de-redaccion/"]').count(),2);
+ assert.equal(await page.locator('a[href="/regalos/cierre-de-pedidos/"]').count(),1);
  assert.equal(await page.locator('.g-card').count(),0);
  for(const slug of Object.keys(catalog)){
    assert.equal((await page.goto(root+'/regalos/'+slug+'/')).status(),200,slug);
@@ -22,5 +23,5 @@ try{
  await page.locator('#demo-app :is(button,input,select,textarea,summary)').first().waitFor();
  assert.equal(checkoutHits,0);
  assert.deepEqual(faults,[]);
- console.log('40 archived public previews remain accessible without active pricing or checkout; new storefront has only Señal 00:00.');
+ console.log('40 archived public previews remain accessible without active pricing or checkout; new storefront links to the current games and planner.');
 }finally{await browser.close();}
