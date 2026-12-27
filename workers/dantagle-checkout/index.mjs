@@ -99,8 +99,12 @@ async function flow(env,path,params,method="GET"){
   const base=mode(env)==="production"?"https://www.flow.cl/api":"https://sandbox.flow.cl/api";
   const query=new URLSearchParams(signed);
   const signal=AbortSignal.timeout(9000);
-  const r=await fetch(base+path+(method==="GET"?"?"+query:""),{method,signal,redirect:"error",...(method==="POST"?{headers:{"Content-Type":"application/x-www-form-urlencoded"},body:query}:{})});
-  if(!r.ok)throw Error("Flow request failed");
+  const r=await fetch(base+path+(method==="GET"?"?"+query:""),{method,signal,redirect:"manual",...(method==="POST"?{headers:{"Content-Type":"application/x-www-form-urlencoded"},body:query.toString()}:{})});
+  if(!r.ok){
+    const body=await r.json().catch(()=>null);
+    const code=Number(body?.code);
+    throw Object.assign(Error("Flow request failed"),{gateway:r.status,reason:Number.isSafeInteger(code)?code:0});
+  }
   return r.json();
 }
 function checkoutURL(url,t){
@@ -212,7 +216,11 @@ async function createOrder(req,env){
   const f=await flow(env,"/payment/create",{commerceOrder:id,subject:spec.title+" - Dan Tagle",currency:"CLP",amount:spec.amount,email,urlConfirmation:APP+API+"/confirmation",urlReturn:APP+API+"/return",timeout:86400},"POST");
   const url=checkoutURL(f.url,f.token);if(f.flowOrder===undefined||f.flowOrder===null)throw Error("Missing order");
   await env.DB.prepare("UPDATE checkout_orders_v2 SET status='pending',flow_hash=?,flow_enc=?,flow_order=?,updated_at=? WHERE id=? AND status='creating'").bind(await hash(f.token),await seal(env,id,"flow",JSON.stringify({token:f.token,url})),String(f.flowOrder),now(),id).run();
- }catch{await env.DB.prepare("UPDATE checkout_orders_v2 SET status='create_uncertain',updated_at=? WHERE id=? AND status='creating'").bind(now(),id).run()}
+ }catch(error){
+  const kind=error?.gateway?"flow-"+error.gateway+"-"+error.reason:
+   error instanceof SyntaxError?"response-format":error instanceof TypeError?"request-type":
+   error?.name==="TimeoutError"?"timeout":error?.message?.startsWith("D1_ERROR")?"storage":"gateway";
+  await env.DB.prepare("UPDATE checkout_orders_v2 SET status='create_uncertain',updated_at=? WHERE id=? AND status='creating'").bind(now(),id).run();return json({status:"create_uncertain",orderId:id,diagnostic:kind})}
  const result=await byId(env.DB,id);if(!result||result.session_hash!==s)fail(404,"Pedido no encontrado.");return json(await ownerOrder(result,env));
 }
 async function synchronize(row,env,strict=false){

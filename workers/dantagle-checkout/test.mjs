@@ -21,7 +21,7 @@ globalThis.fetch=async (url,init)=>{
  const u=new URL(url);
  if(u.origin==="https://dantagle.cl"){const b=readFileSync(new URL("../.."+u.pathname,import.meta.url));return new Response(b)}
  assert.equal(u.origin,"https://sandbox.flow.cl");
- const p=Object.fromEntries((init.method==="POST"?init.body:u.searchParams).entries());
+ const p=Object.fromEntries((init.method==="POST"?new URLSearchParams(init.body):u.searchParams).entries());
  assert.equal(p.apiKey,env.FLOW_API_KEY);
  const expected=createHmac("sha256",env.FLOW_SECRET_KEY).update(Object.keys(p).filter(x=>x!=="s").sort().map(k=>k+p[k]).join("")).digest("hex");assert.equal(p.s,expected);
  if(u.pathname.endsWith("/create")){creates++;assert.ok(["19900","9900","14900","9990"].includes(p.amount));assert.equal(p.currency,"CLP");assert.equal(p.urlConfirmation,API+"/confirmation");const flowOrder=creates,t="fake-token-"+flowOrder;payments.set(t,{commerceOrder:p.commerceOrder,flowOrder,amount:Number(p.amount),currency:"CLP",status:1});return Response.json({url:"https://sandbox.flow.cl/app/web/pay.php",token:t,flowOrder})}
