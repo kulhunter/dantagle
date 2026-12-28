@@ -70,6 +70,11 @@ try {
     assert.equal(await hero.getByRole('link',{name:/Ver portafolio/}).getAttribute('href'),'https://creativepool.com/Dondt/projects');
     assert.equal(await hero.getByRole('link',{name:/Reconocimientos/}).getAttribute('href'),'https://creativepool.com/Dondt/achievements');
     assert.equal(await hero.getByRole('link',{name:/LinkedIn/}).getAttribute('href'),'https://www.linkedin.com/in/taglecl/');
+    const recent = page.locator('#proyectos-recientes');
+    assert.equal(await recent.locator('.dt-card').count(),2);
+    assert.equal(await recent.getByRole('link',{name:/ExamenConducir/}).getAttribute('href'),'https://creativepool.com/Dondt/projects/examenconducir-');
+    assert.equal(await recent.getByRole('link',{name:/Rompehielos/}).getAttribute('href'),'https://creativepool.com/Dondt/projects/rompehielos-icebreaker-');
+    assert.equal(await page.locator('#contacto a[href^="mailto:"]').count(),0);
     await page.goto(new URL('/productos/#herramientas',origin).href);
     assert.equal(await page.locator('#herramientas .dt-card a').count(),3);
     for (const href of ['/previsita-aire-acondicionado/', '/cotizaciones/', '/cobro-claro/']) {
