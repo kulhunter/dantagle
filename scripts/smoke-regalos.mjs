@@ -13,6 +13,7 @@ try{
  assert.equal(await page.locator('a[href="/regalos/mesa-de-redaccion/"]').count(),2);
  assert.equal(await page.locator('a[href="/regalos/cierre-de-pedidos/"]').count(),1);
  assert.equal(await page.locator('a[href="/regalos/cruce-de-marea/"]').count(),2);
+ assert.equal(await page.locator('a[href="/regalos/puestos-de-mesa/"]').count(),1);
  assert.equal(await page.locator('.g-card').count(),0);
  for(const slug of Object.keys(catalog)){
    assert.equal((await page.goto(root+'/regalos/'+slug+'/')).status(),200,slug);
