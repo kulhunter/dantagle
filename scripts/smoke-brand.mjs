@@ -63,7 +63,19 @@ try {
     assert.equal(new Set(links).size,links.length);
     for (const href of links) assert.equal((await page.request.get(href)).status(),200,href);
     await page.goto(new URL('/index.html#diagnostico',origin).href);
+    assert.equal(await page.locator('main h1').innerText(),'Dan Tagle.');
     assert.equal(await page.locator('#diagnostico .dt-card a').count(),3);
+    assert.equal(await page.locator('main a[href*="previsita"], main a[href="/cotizaciones/"]').count(),0);
+    const hero = page.locator('.dt-hero-actions').first();
+    assert.equal(await hero.getByRole('link',{name:/Ver portafolio/}).getAttribute('href'),'https://creativepool.com/Dondt/projects');
+    assert.equal(await hero.getByRole('link',{name:/Reconocimientos/}).getAttribute('href'),'https://creativepool.com/Dondt/achievements');
+    assert.equal(await hero.getByRole('link',{name:/LinkedIn/}).getAttribute('href'),'https://www.linkedin.com/in/taglecl/');
+    await page.goto(new URL('/productos/#herramientas',origin).href);
+    assert.equal(await page.locator('#herramientas .dt-card a').count(),3);
+    for (const href of ['/previsita-aire-acondicionado/', '/cotizaciones/', '/cobro-claro/']) {
+      assert.equal(await page.locator('#herramientas a[href="'+href+'"]').count(),1);
+      assert.equal((await page.request.get(new URL(href,origin).href)).status(),200,href);
+    }
     await page.goto(new URL('/blog.html',origin).href);
     await page.waitForURL('**/blog/');
     const casePdf = await page.request.get(new URL('/productos/el-reloj-de-la-estacion/muestra.pdf',origin).href);
