@@ -1,0 +1,170 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'"><meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#19342b"><title>Umbral SEO · Demo de migración a Shopify</title>
+<style>
+:root{font:16px/1.5 system-ui;color:#162923;background:#f5f4ec;--ink:#162923;--accent:#d5fe7b;--line:#c8cec2}*{box-sizing:border-box}body{margin:0}main{max-width:1100px;margin:auto;padding:26px 24px 72px}header{display:flex;justify-content:space-between;align-items:center;gap:18px;border-bottom:1px solid var(--line);padding:0 0 19px;font-weight:750}header small{font-weight:550;color:#43584f}h1{font-size:clamp(2.5rem,7vw,5rem);letter-spacing:-.075em;line-height:.98;margin:14px 0}h2,h3,p{margin-top:0}h2{font-size:1.5rem;margin-bottom:6px}p{margin-bottom:12px}.hero{color:#fff;background:#19342b;border-radius:23px;padding:clamp(22px,5vw,48px);margin:24px 0}.tag,.label{font-size:.73rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:#536258}.hero .tag{color:var(--accent)}.hero p:last-child{color:#d6e4d6;max-width:54ch;margin:20px 0 0}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}.pane,.tile,.outcome{padding:18px;background:#fcfcf5;border:1px solid var(--line);border-radius:14px}.pane small,.fine{font-size:.85rem;color:#46594e}.pane label{font-weight:800;display:block;margin-bottom:5px}textarea,input{font:inherit;width:100%;border:1px solid #98a89c;border-radius:8px;color:var(--ink);background:white;padding:10px;margin-top:9px}textarea{font:13px/1.4 ui-monospace,monospace;min-height:100px;resize:vertical}input[type=file]{font-size:.8rem;padding:6px;max-width:100%}button{font:inherit;font-weight:780;padding:10px 15px;border-radius:9px;border:1px solid var(--ink);background:var(--accent);color:var(--ink);cursor:pointer;min-height:44px}button.alt{background:transparent}button:disabled{opacity:.55;cursor:not-allowed}:focus-visible{outline:3px solid #807100;outline-offset:2px}.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0}.outcome{margin-top:25px}.stat{font-weight:850;font-size:2.1rem;letter-spacing:-.045em;display:block}.status{padding:10px 12px;border-left:4px solid #a36c13;background:#fff1d4;margin:12px 0}.error{color:#8b1e1e;font-weight:700}.ledger{display:grid;gap:6px}.row{display:grid;grid-template-columns:1.45fr .42fr 1fr 1fr;gap:12px;padding:12px 7px;border-bottom:1px solid var(--line);align-items:start;font-size:.9rem;overflow-wrap:anywhere}.row strong{font-size:.94rem}.row small{display:block;color:#46594e}.row .flag{color:#8a2e1e;font-weight:720}.mobilelabel{display:none}mark{background:#fff1d4}footer{margin-top:28px;color:#46594e;font-size:.85rem}[hidden]{display:none!important}@media(max-width:680px){main{padding:16px 13px 48px}.grid{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.tile{padding:9px}.tile .stat{font-size:clamp(.9rem,5vw,1.6rem)}.tile .label{font-size:.62rem;letter-spacing:0}.outcome{padding:12px}.row.head{display:none}.row{grid-template-columns:1fr 1fr;gap:8px}.mobilelabel{display:block}.row strong{grid-column:span 1}.row .clicks{text-align:right}}
+.hero .actions{margin:22px 0 0}.hero .hero-lead{color:#d6e4d6;max-width:54ch;margin:20px 0 0}.hero button{border-color:var(--accent)}.hero a{color:#f7ffe9;font-weight:720;padding:10px 0}.hero a:focus-visible{outline-color:var(--accent)} #out{scroll-margin-top:16px} @media(max-width:680px){textarea{font-size:16px}}
+</style>
+<main>
+<header><span>UMBRAL<span aria-hidden="true"> ◒</span></span><small>Demo gratuita · sin cuenta</small></header>
+<section class="hero"><div class="tag">Control de cambio / Shopify</div><h1>El SEO, antes<br>de apretar publicar.</h1><p class="hero-lead">Cruza los clics históricos de Search Console con tu plan de redirecciones. Revisa primero los pendientes con más tráfico, no solo los que aparecen primero en el CSV.</p><div class="actions"><button type="button" id="demo">Probar caso ficticio</button><a href="#files">Usar mis CSV</a></div></section>
+<section aria-labelledby="files"><div class="label">01 / Archivos de revisión</div><h2 id="files">Arma el diagnóstico</h2><p class="fine">Pega los CSV o elige archivos. El análisis se hace en tu navegador. La herramienta no sube ni guarda los archivos. Usa solo datos que tengas permiso para revisar. El archivo HTTP no reemplaza una revisión completa. Límite de 4 MB y 20.000 filas por archivo.</p>
+<label for="host">Dominio final de Shopify</label><input id="host" placeholder="tienda.cl" autocomplete="off" spellcheck="false">
+<div class="grid">
+<div class="pane"><label for="g">1. Search Console</label><small>Rendimiento → Páginas. Abre el ZIP exportado y usa solo Páginas.csv (no Consultas).</small><textarea id="g" placeholder="Páginas principales,Clics"></textarea><input type="file" id="fg" accept=".csv,.tsv,text/csv" aria-label="Archivo de Search Console"></div>
+<div class="pane"><label for="p">2. Plan de redirecciones</label><small>CSV de Shopify o lista con encabezados «Origen,Destino». No toca tu tienda.</small><textarea id="p" placeholder="Redirect from,Redirect to"></textarea><input type="file" id="fp" accept=".csv,.tsv,text/csv" aria-label="Archivo del plan"></div>
+<div class="pane"><label for="v">3. Evidencia HTTP <small>(opcional)</small></label><small>CSV All Redirects de Screaming Frog (EN) o formato del ejemplo. No ejecuta un rastreo.</small><textarea id="v" placeholder="Origen,Destino final,Estado HTTP,Saltos"></textarea><input type="file" id="fv" accept=".csv,.tsv,text/csv" aria-label="Archivo de evidencia HTTP"></div>
+</div>
+<div class="actions"><button id="run">Revisar archivos</button><button id="clear" class="alt">Limpiar</button></div>
+<p id="error" class="error" role="alert"></p></section>
+<section class="outcome" id="out" hidden aria-labelledby="result-title"><div class="label">02 / Diagnóstico · <span id="mode"></span></div><h2 id="result-title" tabindex="-1">Cola de revisión</h2>
+<div class="grid metrics"><div class="tile"><span class="stat" id="total"></span><span class="label">Clics incluidos</span></div><div class="tile"><span class="stat" id="risk"></span><span class="label">En URLs a revisar</span></div><div class="tile"><span class="stat" id="proof"></span><span class="label">Con evidencia</span></div></div>
+<p class="status" id="state" role="status"></p><p class="fine" id="coverage"></p>
+<div class="actions"><button id="download">Descargar pendientes CSV</button><label><input type="checkbox" id="all" style="width:auto"> Mostrar todas las URLs</label></div>
+<div class="ledger" id="ledger"></div></section>
+<footer>Los clics son históricos y corresponden al archivo, no son pérdidas estimadas. «Sin regla en el plan» no significa que una URL esté rota: podría mantenerse, requerir un 404/410 deliberado o necesitar una redirección. Un HTTP 200 tampoco confirma relevancia del destino, indexación o ventas.</footer></main>
+<script>
+function csv(input){
+ const s=input.replace(/^\uFEFF/,'').trim(); if(!s)throw Error('El archivo está vacío.');
+ const counts=[...s.split(/\r?\n/)[0].replace(/"[^"]*"/g,'')].reduce((a,c)=>(a[c]=(a[c]||0)+1,a),{});
+ const sep=[',',';','\t'].sort((a,b)=>(counts[b]||0)-(counts[a]||0))[0];
+ const out=[];let row=[],v='',q=false,quoted=false;
+ const field=()=>{row.push(v.trim());v='';quoted=false;};
+ const line=()=>{field();if(row.some(Boolean))out.push(row);row=[];};
+ for(let i=0;i<s.length;i++){const c=s[i];
+   if(q){if(c==='"'&&s[i+1]==='"'){v+='"';i++;}else if(c==='"')q=false;else v+=c;}
+   else if(c==='"'&&!v&&!quoted){q=true;quoted=true;}
+   else if(c===sep)field();
+   else if(c==='\n'||c==='\r'){if(c==='\r'&&s[i+1]==='\n')i++;line();}
+   else if(quoted&&c.trim())throw Error('Comillas mal cerradas en CSV.');
+   else v+=c;
+ }
+ if(q)throw Error('Comillas sin cerrar en CSV.');line();
+ const h=out.shift();if(!h||h.length<2)throw Error('Faltan columnas CSV.');
+ if(out.length>20000)throw Error('Máximo 20.000 filas por archivo.');
+ if(out.some(r=>r.length!==h.length))throw Error('Alguna fila tiene columnas de más o de menos.');
+ return {h,r:out};
+}
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+function rows(input,aliases,name,required=aliases.length){const {h,r}=csv(input),labels=h.map(norm);
+ const fields=aliases.map(choices=>labels.findIndex(l=>choices.includes(l)));
+ if(fields.slice(0,required).some(i=>i<0))throw Error(name+': revisa los encabezados del ejemplo.');
+ return r.map(row=>fields.map(i=>row[i]??''));
+}
+function parsed(s,host='audit.invalid'){
+ if(!s||/[\\#\u0000-\u0020]/.test(s)||s.startsWith('//')||!(s.startsWith('/')||/^https?:\/\//i.test(s)))return null;
+ if(/%($|[^0-9a-f]|[0-9a-f]($|[^0-9a-f]))/i.test(s))return null;
+ try{const u=new URL(s,'https://'+host);if(u.username||u.password||u.port)return null;
+ return {host:u.hostname,p:u.pathname+u.search,relative:s.startsWith('/'),secure:u.protocol==='https:'};}catch{return null;}
+}
+function count(s){if(/^\d+$/.test(s)&&Number.isSafeInteger(+s)&&+s<=1000000000)return +s;if(/^[1-9]\d{0,2}(?:[.,\u202f ]\d{3})+$/.test(s)){const v=Number(s.replace(/[^\d]/g,''));if(v<=1000000000)return v;}throw Error('Clics inválidos: «'+s.slice(0,20)+'». Usa un entero no negativo.');}
+const gcols=[['top pages','pages','pagina','paginas','paginas principales','url'],['clicks','clics']];
+const pcols=[['redirect from','origen','desde','url antigua','redirigir desde','origen del redireccionamiento'],['redirect to','destino','hacia','url nueva','redirigir a','destino del redireccionamiento']];
+const vcols=[[...pcols[0],'address','source'],['final','destino final','url final','final address'],['status','estado http','codigo http','final status code'],['hops','saltos','number of redirects'],['redirect loop'],['temp redirect in chain']];
+const marked=s=>['true','yes','si','1'].includes(norm(s));
+const blocked=u=>/^\/(?:apps|application|cart|carts|orders|services|shop)(?:[/?]|$)/i.test(u)||/^\/(?:products|collections|collections\/all)(?:\?|$)/i.test(u)||/^\/collections\/[^/?]+\/[^/?]+(?:[/?]|$)/i.test(u);
+function audit(g,p,v,hostInput){
+ let target;try{target=new URL('https://'+hostInput.trim());}catch{throw Error('Indica el dominio Shopify de destino.');}
+ if(!hostInput.trim()||!target.hostname.includes('.')||target.host!==hostInput.trim().toLowerCase()||target.pathname!=='/'||target.username||target.password||target.port)throw Error('Usa solo el dominio de destino, por ejemplo tienda.cl.');
+ const shop=target.hostname;
+ const pages=new Map();let old='', duplicatePages=0;
+ for(const [url,n] of rows(g,gcols,'Search Console')){
+   const entry=parsed(url);if(!entry||entry.relative)throw Error('Search Console: usa URLs absolutas de la pestaña Páginas.');
+   if(old&&entry.host!==old)throw Error('Search Console: separa archivos por host (www y sin www son distintos).');
+   old=entry.host;const clicks=count(n);
+   if(pages.has(entry.p)){duplicatePages++;pages.set(entry.p,Math.max(clicks,pages.get(entry.p)));}
+   else pages.set(entry.p,clicks);
+ }
+ if(!pages.size)throw Error('Search Console: no se encontraron páginas.');
+ const plans=new Map(), checked=new Map();let other=0;
+ for(const [a,b] of rows(p,pcols,'Plan de redirecciones')){
+  const from=parsed(a,old),to=parsed(b,shop);
+  if(!from||from.host!==old)throw Error('Plan: hay un origen inválido o fuera de '+old+'.');
+  const entry={to,b};if(!plans.has(from.p))plans.set(from.p,[]);
+  plans.get(from.p).push(entry);if(!pages.has(from.p))other++;
+ }
+ if(v.trim())for(const [a,b,status,depth,loop,temp] of rows(v,vcols,'Verificación HTTP',4)){
+  const from=parsed(a,old),to=parsed(b,shop);
+  if(!from||from.host!==old||(status&&!/^(?:0|[1-5]\d{2})$/.test(status))||(depth&&!/^\d{1,2}$/.test(depth)))throw Error('Verificación HTTP: revisa orígenes, estado y saltos.');
+  if(checked.has(from.p))throw Error('Verificación HTTP: un origen aparece más de una vez.');
+  checked.set(from.p,{to,status:+status,depth:depth===''?null:+depth,loop:marked(loop),temp:marked(temp)});
+ }
+ const result=[];
+ for(const [from,clicks] of pages){
+  const links=plans.get(from)||[], unique=[...new Set(links.map(x=>x.to?(x.to.secure?'https://':'http://')+x.to.host+x.to.p:x.b))];
+  const to=links[0]?.to;
+  let plan='Plan básico válido',risk=0;
+  if(!links.length){plan='Sin regla en el plan';risk=1;}
+  else if(unique.length>1){plan='Destinos contradictorios';risk=2;}
+  else if(!to){plan='Destino inválido';risk=2;}
+  else if(to.host!==shop){plan='Destino fuera de la tienda';risk=2;}
+  else if(!to.secure){plan='Destino HTTP sin HTTPS';risk=2;}
+  else if(old===shop&&from===to.p){plan='Redirección a sí misma';risk=2;}
+  else if(blocked(from)){plan='Ruta restringida en Shopify';risk=2;}
+  else if(from.includes('?')){plan='Origen con parámetros: revisar';risk=1;}
+  else if(to.p==='/'){plan='Destino en portada: revisar';risk=1;}
+  else if(plans.has(to.p)&&old===shop){plan='Posible cadena en el plan';risk=1;}
+  else if(links.length>1){plan='Regla repetida';risk=1;}
+  const proof=checked.get(from);let obs='Sin evidencia',obsRisk=0;
+  if(proof){
+   if(proof.loop){obs='Bucle según el rastreo';obsRisk=2;}
+   else if(!proof.status){obs='Sin respuesta HTTP final';obsRisk=2;}
+   else if(proof.status!==200){obs='HTTP '+proof.status+' final';obsRisk=2;}
+   else if(!proof.to||proof.to.host!==shop){obs='Final fuera de la tienda o inválido';obsRisk=2;}
+   else if(!proof.to.secure){obs='Final HTTP sin HTTPS';obsRisk=2;}
+   else if(to&&proof.to.p!==to.p){obs='Final distinto del plan';obsRisk=2;}
+   else if(proof.temp){obs='Redirección temporal en la cadena';obsRisk=1;}
+   else if(proof.depth>1){obs=proof.depth+' saltos hasta HTTP 200';obsRisk=1;}
+   else if(proof.depth===0&&from!==proof.to.p){obs='Evidencia inconsistente: 0 saltos';obsRisk=1;}
+   else if(proof.depth===null){obs='HTTP 200 · saltos no informados';obsRisk=1;}
+   else obs='HTTP 200 · '+proof.depth+' '+(proof.depth===1?'salto':'saltos');
+   if(!links.length&&old===shop&&proof.status===200&&proof.depth===0&&proof.to?.host===shop&&proof.to.secure&&proof.to.p===from){plan='Ruta conservada, sin regla';risk=0;}
+  }
+  result.push({from,clicks,plan,obs,proof:!!(proof?.status||proof?.loop),risk,obsRisk,dest:unique.length>1?'—':(to?.p||'—')});
+ }
+ result.sort((a,b)=>b.clicks-a.clicks||Math.max(b.risk,b.obsRisk)-Math.max(a.risk,a.obsRisk)||a.from.localeCompare(b.from));
+ return {old,shop,result,total:result.reduce((a,b)=>a+b.clicks,0), issues:result.filter(x=>x.risk||x.obsRisk),verified:result.filter(x=>x.proof).length,other,duplicatePages};
+}
+globalThis.umbralAudit=audit;
+
+const $=id=>document.getElementById(id), nf=new Intl.NumberFormat('es-CL');
+const sample={
+ host:'cafecostero.example',
+ g:'Páginas principales,Clics,Impresiones\nhttps://cafecostero.example/cafe-molido,1500,8900\nhttps://cafecostero.example/cafe-origen,810,4520\nhttps://cafecostero.example/capsulas,670,3950\nhttps://cafecostero.example/historia,400,1900\nhttps://cafecostero.example/contrapeso,40,600\nhttps://cafecostero.example/coleccion-antigua,0,22',
+ p:'Redirect from,Redirect to\n/cafe-molido,/products/molido-de-costa\n/cafe-origen,/products/origen\n/cafe-origen,/collections/cafe\n/historia,/pages/nuestra-historia\n/contrapeso,/products/balanza\n/coleccion-antigua,https://externo.example/oferta',
+ v:'Origen,Destino final,Estado HTTP,Saltos\n/cafe-molido,/products/molido-de-costa,404,1\n/historia,/pages/nuestra-historia,200,1'
+};let latest=null,fiction=false;
+function render(){
+ const a=latest, open=a.issues, listed=($('all').checked?a.result:open);
+ $('out').hidden=false;$('mode').textContent=fiction?'Datos ficticios':'Archivos del proyecto';
+ $('total').textContent=nf.format(a.total);$('risk').textContent=nf.format(open.reduce((s,r)=>s+r.clicks,0));$('proof').textContent=a.verified+'/'+a.result.length;
+ $('state').textContent=a.verified===0?'Solo revisión del plan. Sin evidencia HTTP: no permite aprobar el lanzamiento.':
+ a.verified===a.result.length?'Evidencia HTTP aportada para todas las URLs de este archivo. No equivale a una aprobación de lanzamiento.':
+ 'Evidencia HTTP parcial. Las rutas sin evidencia siguen sin comprobar.';
+ $('coverage').textContent=open.length+' de '+a.result.length+' URL(s) del archivo tienen observaciones. '+a.other+' regla(s) quedan fuera de esta revisión porque su origen no aparece en el archivo de Páginas.'+(a.duplicatePages?' URLs repetidas en Search Console: se conserva su mayor número de clics, no se suman.':'');
+ const ledger=$('ledger');ledger.replaceChildren();
+ function row(items,cls=''){const elem=document.createElement('div');elem.className='row '+cls;
+ for(const [value,tag,c,extra] of items){const t=document.createElement(tag||'span');t.className=c||'';t.textContent=value;if(extra){const e=document.createElement('small');e.textContent=extra;t.append(e);}elem.append(t);}ledger.append(elem);};
+ if(listed.length)row([['URL anterior'],['Clics'],['Plan'],['Evidencia HTTP']],'head label');
+ for(const r of listed.slice(0,120))row([[r.from,'strong','',r.dest==='—'?'':'→ '+r.dest],[nf.format(r.clicks),'span','clicks'],[r.plan,'span',r.risk?'flag':'','Clasificación del plan'],[r.obs,'span',r.obsRisk?'flag':'','Evidencia aportada']]);
+ if(!listed.length){const msg=document.createElement('p');msg.textContent='Sin observaciones en el alcance de estos archivos. No implica que la migración esté verificada.';ledger.append(msg);}
+ if(listed.length>120){const msg=document.createElement('p');msg.textContent='Vista limitada a 120 URL(s). El CSV incluye todos los pendientes.';ledger.append(msg);}
+ $('download').disabled=!open.length;
+}
+function run(){const inputs=['g','p','v'].map(k=>$(k).value);$('error').textContent='';
+ try{if(inputs.some(x=>x.length>4000000))throw Error('Uno de los archivos supera el tamaño permitido.');
+ latest=audit(...inputs,$('host').value);render();}catch(e){latest=null;$('out').hidden=true;$('error').textContent=e.message;}}
+$('demo').onclick=()=>{
+ $('error').textContent=''; $('all').checked=false; fiction=true;
+ latest=audit(sample.g,sample.p,sample.v,sample.host);render();
+ $('result-title').focus();
+};
+$('run').onclick=()=>{fiction=false;run();};$('all').onchange=()=>{if(latest)render();};
+$('clear').onclick=()=>{for(const k of ['host','g','p','v','fg','fp','fv'])$(k).value='';$('all').checked=false;fiction=false;latest=null;$('out').hidden=true;$('error').textContent='';};
+function changed(){fiction=false;latest=null;$('out').hidden=true;}
+for(const k of ['host','g','p','v'])$(k).addEventListener('input',changed);
+for(const k of ['g','p','v'])$('f'+k).onchange=async e=>{const f=e.target.files[0];if(!f)return;changed();try{if(f.size>4000000)throw Error('Máximo 4 MB por archivo.');$(k).value=await f.text();$('error').textContent='';}catch(err){$(k).value='';$('error').textContent=err.message;}};
+$('download').onclick=()=>{if(!latest?.issues.length)return;
+ const safe=x=>{let s=String(x);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};
+ const data=[['Modo','Origen','Clics históricos','Destino indicado','Plan','Evidencia HTTP'],...latest.issues.map(x=>[fiction?'Ficticio':'Proyecto',x.from,x.clicks,x.dest,x.plan,x.obs])].map(r=>r.map(safe).join(',')).join('\r\n');
+ const link=document.createElement('a'), href=URL.createObjectURL(new Blob(['\uFEFF',data],{type:'text/csv;charset=utf-8'}));link.href=href;link.download='umbral-pendientes.csv';link.click();setTimeout(()=>URL.revokeObjectURL(href),5000);
+};
+</script></html>
