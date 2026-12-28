@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict';
+const { chromium }=await import(process.env.PLAYWRIGHT_REGALOS||'../experiencias/node_modules/playwright/index.mjs');
+const base=new URL(process.env.REGALOS_URL||'http://127.0.0.1:8754/');
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_REGALOS,args:['--no-sandbox','--disable-dev-shm-usage']});
+try{
+ for(const width of [320,390,1230]){
+  const page=await browser.newPage({viewport:{width,height:820},hasTouch:width<600,isMobile:width<600});
+  const errors=[],network=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.route('**/*',r=>{if(new URL(r.request().url()).origin!==base.origin){network.push(r.request().url());return r.abort();}return r.continue();});
+  const b=name=>page.getByRole('button',{name,exact:true});
+  const activate=el=>width<600?el.tap():el.click();
+  const state=()=>page.locator('#status').innerText();
+  const fits=()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth);
+  await page.goto(new URL('regalos/',base).href);
+  await activate(page.getByRole('link',{name:'Probar Puestos de mesa',exact:true}));
+  await page.waitForURL('**/regalos/puestos-de-mesa/');
+  await activate(b('Cargar ejemplo'));
+  assert.match(await state(),/6 tarjetas/);
+  assert.equal(await page.locator('#preview-sheet .place-card').count(),6);
+  const rotation=await page.locator('#preview-sheet .face.back').first().evaluate(x=>getComputedStyle(x).transform);
+  assert.match(rotation,/matrix\(-1, 0, 0, -1/);
+  assert.ok(await fits());
+  if(process.env.PUESTOS_SHOT&&width===390)await page.screenshot({path:'/tmp/puestos-390.png',fullPage:true});
+  await page.locator('#guests').fill('Mesa 1 | Maite Rojas\nMesa 1 | Maite Rojas');
+  assert.equal(await b('Imprimir tarjetas').isVisible(),false);
+  await activate(b('Generar prueba'));
+  assert.match(await page.locator('#problems').innerText(),/Línea 2/);
+  await page.locator('#guests').fill(Array.from({length:9},(_,i)=>'Invitada '+(i+1)).join('\n'));
+  await activate(b('Generar prueba'));
+  assert.match(await page.locator('#problems').innerText(),/hasta 8 tarjetas/);
+  await page.locator('#guests').fill('Mesa 1 | '+ 'W'.repeat(68));
+  await activate(b('Generar prueba'));
+  assert.match(await page.locator('#problems').innerText(),/no cabe/);
+  await page.locator('#guests').fill('Mesa 1 | María José de la Fuente\nMesa 2 | Tomás Silva');
+  await page.locator('#paper').selectOption('A4');
+  await activate(b('Generar prueba'));
+  assert.match(await state(),/2 tarjetas.*1 hoja A4/);
+  await page.evaluate(()=>window.print=()=>{window.printed=(window.printed||0)+1;});
+  await activate(b('Imprimir tarjetas'));
+  assert.equal(await page.evaluate(()=>window.printed),1);
+  assert.equal(await page.locator('#print-zone .place-card').count(),2);
+  if(process.env.PUESTOS_PDF&&width===1230)await page.pdf({path:'/tmp/puestos-muestra.pdf',printBackground:true,preferCSSPageSize:true});
+  await page.reload();
+  assert.equal(await page.locator('#guests').inputValue(),'');
+  assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
+  await page.close();
+ }
+ if(process.env.PUESTOS_TALLER){
+  const page=await browser.newPage({viewport:{width:1180,height:800}});
+  const net=[];page.on('request',r=>{if(/^https?:/i.test(r.url()))net.push(r.url());});
+  await page.goto('file://'+process.env.PUESTOS_TALLER);
+  await page.getByText('Edición Taller',{exact:false}).first().waitFor();
+  const names=Array.from({length:25},(_,i)=>'Mesa '+(i%4+1)+' | Invitada prueba '+(i+1));
+  await page.locator('#guests').fill(names.join('\n'));
+  await page.getByLabel('Agrupar por mesas al imprimir').check();
+  await page.getByRole('button',{name:'Generar prueba',exact:true}).click();
+  assert.match(await page.locator('#status').innerText(),/25 tarjetas.*4 hojas Carta/);
+  await page.getByRole('button',{name:'Hoja siguiente',exact:true}).click();
+  assert.match(await page.locator('#page-count').innerText(),/Hoja 2 de 4/);
+  await page.evaluate(()=>window.print=()=>{});
+  await page.getByRole('button',{name:'Imprimir tarjetas',exact:true}).click();
+  assert.equal(await page.locator('#print-zone .print-sheet').count(),4);
+  assert.equal(await page.locator('#print-zone .place-card').count(),25);
+  await page.pdf({path:'/tmp/puestos-taller-carta.pdf',printBackground:true,preferCSSPageSize:true});
+  await page.getByRole('button',{name:'Imprimir hoja de montaje',exact:true}).click();
+  assert.equal(await page.locator('#print-zone .assembly-paper h3').count(),4);
+  await page.pdf({path:'/tmp/puestos-taller-montaje.pdf',printBackground:true,preferCSSPageSize:true});
+  assert.deepEqual(net,[]);
+  await page.close();
+ }
+ console.log('Puestos: muestra 320/390/1230 px, dos caras rotadas, papel, alertas, impresión y privacidad.');
+}finally{await browser.close();}

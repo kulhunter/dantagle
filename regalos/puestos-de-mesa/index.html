@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es-CL"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Puestos de mesa | Tarjetas plegables a partir de una lista</title>
+<meta name="description" content="Crea tarjetas plegables de nombres para una comida o evento. Pega tu lista, revisa las dos caras y prueba en papel Carta o A4. Los nombres no se envían ni guardan.">
+<link rel="canonical" href="https://dantagle.cl/regalos/puestos-de-mesa/">
+<meta property="og:title" content="Puestos de mesa · Tu lista, lista para doblar">
+<meta property="og:description" content="Tarjetas impresas a dos caras desde una sola hoja, sin editar nombre por nombre.">
+<meta property="og:url" content="https://dantagle.cl/regalos/puestos-de-mesa/"><meta property="og:type" content="website">
+<link rel="icon" href="/brand/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/brand/site.css"><link rel="stylesheet" href="./puestos.css">
+<script src="/brand/nav.js" defer></script><script type="module" src="./puestos.mjs"></script>
+</head><body class="dt-site puesto">
+<!-- DT:header productos dt-main -->
+<header class="dt-shell">
+  <a class="dt-skip" href="#dt-main">Saltar al contenido</a>
+  <div class="dt-frame dt-nav">
+    <a class="dt-brand" href="/" aria-label="Dan Tagle, inicio"><img src="/brand/mark.svg" width="38" height="38" alt=""><b>Dan Tagle<i>.</i></b></a>
+    <button class="dt-menu" type="button" aria-expanded="false" aria-controls="dt-primary-nav" hidden>Menú<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <nav class="dt-nav-links" id="dt-primary-nav" aria-label="Principal"><a href="/">Inicio</a><a href="/casos.html">Portafolio</a><a href="/desarrollos.html">Proyectos</a><a href="/blog/">Blog</a><a href="/productos/" aria-current="page">Productos</a><a class="dt-nav-contact" href="/#contacto">Contacto <span aria-hidden="true">↗</span></a></nav>
+  </div>
+</header>
+<!-- DT:end-header -->
+<main id="dt-main" tabindex="-1">
+ <header class="hero">
+ <div><p class="kicker" id="edition">Papelería · Muestra imprimible</p><h1>Puestos de mesa</h1><p class="deck">Tu lista, lista para doblar.</p>
+ <p>Una tarjeta para cada persona, con las dos caras en una sola hoja. Pega el listado, revisa la prueba y corta por las guías.</p>
+ <a class="button primary" href="#crear">Preparar tarjetas ↓</a></div>
+ <div class="art" aria-hidden="true"><div class="card-illustrated"><span>MESA 01</span><strong>Maite Rojas</strong><i></i><small>Encuentro de verano</small></div><div class="card-illustrated back"><span>MESA 02</span><strong>Tomás Silva</strong><i></i><small>Encuentro de verano</small></div></div>
+ </header>
+ <section id="crear" aria-labelledby="editor-title" class="work">
+  <section class="editor"><p class="kicker">01 / Lista y papel</p><h2 id="editor-title">Arma la prueba</h2>
+   <p id="limit">Muestra gratuita: hasta ocho tarjetas. El listado vive en esta pestaña, no en un servidor.</p>
+   <form id="form" hidden>
+    <label for="guests">Personas <span>Una por línea. Puedes escribir «Mesa | Nombre».</span></label>
+    <textarea id="guests" rows="7" maxlength="24000" spellcheck="false" placeholder="Mesa 1 | Maite Rojas&#10;Mesa 2 | Tomás Silva"></textarea>
+    <div class="actions"><button type="button" class="button" id="example">Cargar ejemplo</button><button type="button" class="button" id="clear">Vaciar lista</button></div>
+    <label for="occasion">Texto bajo el nombre <span>Opcional, hasta 42 caracteres.</span></label>
+    <input id="occasion" maxlength="42" placeholder="Encuentro de verano">
+    <div class="fields">
+     <label>Papel<select id="paper"><option value="Carta">Carta</option><option value="A4">A4</option></select></label>
+     <label>Tamaño de tarjeta<select id="format"><option value="clasica">Clásica</option><option value="ancha">Ancha</option><option value="compacta">Compacta</option></select></label>
+     <label>Estilo<select id="theme"><option value="botanico">Botánico</option><option value="tinta">Solo tinta</option><option value="terracota">Terracota</option></select></label>
+    </div>
+    <label class="check"><input type="checkbox" id="sort"> Agrupar por mesas al imprimir</label>
+    <button type="submit" class="button primary">Generar prueba</button>
+   </form>
+   <noscript>Necesitas JavaScript para distribuir las tarjetas. No enviamos los nombres a ningún servidor.</noscript>
+  </section>
+  <section id="proof" class="proof" tabindex="-1" aria-labelledby="proof-title"><p class="kicker">02 / Antes de imprimir</p><h2 id="proof-title">Vista previa</h2>
+   <p id="status" role="status">Pega una lista o carga el ejemplo para ver la primera hoja.</p>
+   <ul id="problems" hidden></ul>
+   <div id="preview" hidden>
+    <div class="pager"><button type="button" class="button" id="prev" aria-label="Hoja anterior">←</button><span id="page-count"></span><button type="button" class="button" id="next" aria-label="Hoja siguiente">→</button></div>
+    <div id="preview-sheet" aria-label="Vista de la hoja elegida"></div>
+    <p class="print-help">Imprime por una cara, al 100% o «Tamaño real». Desactiva encabezados y pies del navegador. La línea de prueba debe medir 50 mm antes de imprimir toda la tirada.</p>
+    <div class="actions"><button type="button" class="button primary" id="print">Imprimir tarjetas</button><button type="button" class="button" id="assembly-print">Imprimir hoja de montaje</button></div>
+    <details id="assembly"><summary>Ver hoja de montaje por mesa</summary><div id="groups"></div></details>
+   </div>
+  </section>
+ </section>
+ <section class="notes" id="offer"><p class="kicker">Para eventos con más invitados</p><h2>Puestos de mesa Taller</h2><p>La edición completa permite preparar hasta 180 tarjetas, paginarlas y sacar una hoja de montaje por mesa. El pago y la descarga comercial aún no están habilitados. Puedes imprimir esta muestra gratis.</p><a href="/regalos/">Volver a la colección</a></section>
+</main>
+<div id="print-zone" aria-hidden="true"></div>
+<!-- DT:footer -->
+<footer class="dt-footer">
+  <div class="dt-frame dt-footer-inner">
+    <div><a class="dt-brand" href="/" aria-label="Dan Tagle, inicio"><img src="/brand/mark.svg" width="38" height="38" alt=""><b>Dan Tagle<i>.</i></b></a><p>Marketing, creatividad y productos digitales · Santiago, Chile</p></div>
+    <nav aria-label="Enlaces de pie"><a href="/herramientas/">Herramientas</a><a href="https://www.linkedin.com/in/taglecl/">LinkedIn</a><a href="https://github.com/kulhunter">GitHub</a><a href="/politica-de-privacidad.html">Privacidad</a></nav>
+  </div>
+</footer>
+<!-- DT:end-footer -->
+</body></html>
