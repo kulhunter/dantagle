@@ -124,6 +124,16 @@ async function productData(bucket,contentKey,engine){
   const item=await file.json();
   if(!item||item.engine!==engine||!item.data||typeof item.data!=="object"||Array.isArray(item.data))
     fail(503,"Producto no disponible temporalmente.");
+  if(engine==="download"){
+    const {filename,zip}=item.data;
+    if(typeof filename!=="string"||!/^[-A-Za-z0-9_ ]{1,76}\.zip$/.test(filename)||
+      typeof zip!=="string"||zip.length<32||zip.length>240000||zip.length%4!==0||
+      !/^[A-Za-z0-9+/]+={0,2}$/.test(zip))fail(503,"Producto no disponible temporalmente.");
+    const raw=atob(zip);
+    if(raw.length<22||raw.length>180000||!raw.startsWith("PK\u0003\u0004"))
+      fail(503,"Producto no disponible temporalmente.");
+    return {filename,zip};
+  }
   return item.data;
 }
 async function create(req,env,catalog,origin,fetcher){

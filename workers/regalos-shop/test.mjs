@@ -8,7 +8,7 @@ const ORIGIN="https://dantagle.cl";
 const RECEIPT="ab".repeat(32), OTHER="cd".repeat(32);
 const KEY="products/familia/v1.json";
 const CATALOG={familia:{title:"Día en familia",price:6490,engine:"familia",version:"v1"},
-  parejas:{title:"Una cita",price:5990,engine:"parejas"}};
+  parejas:{title:"Una cita",price:5990,engine:"parejas"}, archivo:{title:"Solo prueba",price:6490,engine:"download",version:"v1"}};
 const PAYLOAD={engine:"familia",data:{level:"premium",unlisted:["do not ship to static assets"]}};
 const RATE={limit:async()=>({success:true})};
 function setup(){
@@ -148,4 +148,25 @@ test("parallel retries with one receipt cannot create a second Flow order",async
   assert(a.every(o=>["creating","pending"].includes(o.status)));
   assert.equal(s.count(),1);
   assert.equal(s.calls.filter(x=>x.url.endsWith("/create")).length,1);
+});
+
+test("ZIP private delivery is validated before order and only released on verified payment",async()=>{
+  const s=setup(), key="products/archivo/v1.json";
+  const zip=Buffer.concat([Buffer.from([80,75,3,4]),Buffer.alloc(40)]).toString("base64");
+  const trial={engine:"download",data:{zip,filename:"Muestra Taller.zip"}};
+  for(const data of [{...trial.data,filename:"../Muestra.zip"},{...trial.data,zip:Buffer.alloc(44).toString("base64")} ]){
+    s.objects.set(key,{...trial,data});
+    assert.equal((await s.start({slug:"archivo"})).status,503);
+  }
+  assert.equal(s.calls.length,0);
+  s.objects.set(key,trial);
+  const order=await (await s.start({slug:"archivo"})).json();
+  assert.equal(order.status,"pending");
+  assert.equal((await s.request("product",{body:{receipt:RECEIPT}})).status,409);
+  s.state.status=2;
+  assert.equal((await s.confirmation()).status,200);
+  assert.equal((await s.request("product",{body:{receipt:OTHER,id:order.id}})).status,404);
+  const delivery=await s.request("product",{body:{receipt:RECEIPT,id:order.id}});
+  assert.equal(delivery.headers.get("cache-control"),"private, no-store");
+  assert.deepEqual(await delivery.json(),{slug:"archivo",...trial});
 });

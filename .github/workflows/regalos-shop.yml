@@ -1,10 +1,10 @@
 name: Validate Regalos
 on:
   pull_request:
-    paths: [ 'regalos/**', 'workers/regalos-shop/**', 'scripts/smoke-regalos.mjs', 'scripts/smoke-senal.mjs', 'scripts/smoke-mesa.mjs', 'scripts/smoke-cierre.mjs', 'scripts/smoke-marea.mjs', 'scripts/smoke-puestos.mjs', '.github/workflows/regalos-shop.yml' ]
+    paths: [ 'regalos/**', 'workers/regalos-shop/**', 'scripts/smoke-regalos.mjs', 'scripts/smoke-senal.mjs', 'scripts/smoke-mesa.mjs', 'scripts/smoke-cierre.mjs', 'scripts/smoke-marea.mjs', 'scripts/smoke-puestos.mjs', 'scripts/smoke-regalo-download.mjs', '.github/workflows/regalos-shop.yml' ]
   push:
     branches: [ main ]
-    paths: [ 'regalos/**', 'workers/regalos-shop/**', 'scripts/smoke-regalos.mjs', 'scripts/smoke-senal.mjs', 'scripts/smoke-mesa.mjs', 'scripts/smoke-cierre.mjs', 'scripts/smoke-marea.mjs', 'scripts/smoke-puestos.mjs', '.github/workflows/regalos-shop.yml' ]
+    paths: [ 'regalos/**', 'workers/regalos-shop/**', 'scripts/smoke-regalos.mjs', 'scripts/smoke-senal.mjs', 'scripts/smoke-mesa.mjs', 'scripts/smoke-cierre.mjs', 'scripts/smoke-marea.mjs', 'scripts/smoke-puestos.mjs', 'scripts/smoke-regalo-download.mjs', '.github/workflows/regalos-shop.yml' ]
 permissions:
   contents: read
 jobs:
@@ -34,3 +34,4 @@ jobs:
           node scripts/smoke-cierre.mjs
           node scripts/smoke-marea.mjs
           node scripts/smoke-puestos.mjs
+          node scripts/smoke-regalo-download.mjs

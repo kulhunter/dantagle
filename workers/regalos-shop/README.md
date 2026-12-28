@@ -13,3 +13,7 @@ Entradas HTTP exactas, mismo origen y sin CORS: `GET /api/regalos/v1/config`; `P
 5. Producción usa **otro** Worker/D1/R2 y las credenciales de producción, con `GIFT_FLOW_MODE=production` y doble activación `GIFT_CHECKOUT_ENABLED=true` y `GIFT_PRODUCTION_APPROVED=true` solo tras verificar el paso anterior. Apagar la primera variable evita nuevas órdenes y no debe privar de acceso a órdenes ya pagadas. No borres órdenes pendientes cuyos estados sean inciertos. Si Flow devuelve 302, no se siguen redirecciones; no uses claves en otro destino. Versiona los payloads para poder mantener el acceso prometido.
 
 Referencias oficiales: [Flow Quickstart](https://developers.flow.cl/docs/quick-start), [Flow API](https://developers.flow.cl/api), [Estado de la orden](https://developers.flow.cl/docs/tutorial-basics/status).
+
+### Entrega de ZIP (borrador, sin activar)
+
+Para una futura entrega de una edición descargable pequeña, el motor opcional `download` acepta un JSON privado de R2 de la forma `{"engine":"download","data":{"filename":"Puestos de mesa Taller.zip","zip":"BASE64..."}}`. El ZIP no viaja en la muestra pública ni en Git. El endpoint existente primero valida que haya un archivo con nombre permitido, tamaño acotado y firma ZIP, y solo entrega sus bytes tras la confirmación existente. Nunca interpreta ni extrae entradas en el Worker. El código de compra recupera el enlace de descarga en un segundo navegador. Estas pruebas no sustituyen un pago real en Sandbox ni activan venta, SKU o ruta por sí solas.
