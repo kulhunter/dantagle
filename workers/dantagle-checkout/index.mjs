@@ -1,9 +1,11 @@
 import {makePDF} from "./pdf.mjs";
+import {validateDeck} from "../../rompehielo/deck.mjs";
 // Dan Tagle checkout — Flow REST integration. Never expose credentials to clients.
 const APP = "https://dantagle.cl";
 const API = "/api/checkout/v1";
 const RESCUE="videojuego-personalizado-para-parejas";
 const PRODUCTS={
+ rompehielo:{title:"Rompehielo",amount:9990,digital:true},
  [RESCUE]:{title:"Rescate en las nubes",amount:9990,digital:true},
  mision:{title:"MISIÓN",amount:19900,digital:true},
  aventura:{title:"Nuestra aventura",amount:19900,digital:true},
@@ -118,7 +120,7 @@ const headers={"Content-Type":"application/json; charset=utf-8","Cache-Control":
 const json=(v,status=200,extra={})=>new Response(JSON.stringify(v),{status,headers:{...headers,...extra}});
 const mode=env=>["sandbox","production"].includes(env.FLOW_MODE)?env.FLOW_MODE:null;
 const ready=env=>!!(env.DB&&(env.RESCUE_ONLY==='true'||(env.FILES&&env.BROWSER))&&env.WRITE_LIMIT&&env.READ_LIMIT&&env.CALLBACK_LIMIT&&env.FLOW_API_KEY&&env.FLOW_SECRET_KEY&&tokenValid(env.DATA_ENCRYPTION_KEY)&&tokenValid(env.RATE_LIMIT_KEY)&&mode(env));
-const sellable=(env,p)=>p===RESCUE||env.RESCUE_ONLY!=="true"&&mode(env)==="sandbox"&&env.TEST_LEGACY==="true";
+const sellable=(env,p)=>p==="rompehielo"?env.ROMPEHIELO_ENABLED==="true":p===RESCUE||env.RESCUE_ONLY!=="true"&&mode(env)==="sandbox"&&env.TEST_LEGACY==="true";
 const enabled=env=>ready(env)&&env.CHECKOUT_ENABLED==="true"&&(mode(env)==="sandbox"||env.PRODUCTION_APPROVED==="true");
 function clean(v){const t=v.normalize("NFC").trim();if(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u.test(t))fail(400,"El texto contiene caracteres no admitidos.");return t}
 function validatePhoto(s){
@@ -208,7 +210,9 @@ async function createOrder(req,env){
  const prior=await pending(env.DB,s,p,mode(env));if(prior)return json(await ownerOrder(prior,env));
  if(v.consent!==true)fail(400,"Autoriza el almacenamiento para continuar.");
  const email=typeof v.email==="string"?v.email.trim():"";if(email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))fail(400,"Indica un correo válido.");
- const gift=p==="mision"?validateGift(v.gift):spec.digital?experienceGift(v.gift,p):printableGift(v.gift,p);
+ let gift;
+ if(p==="rompehielo"){try{gift=validateDeck(v.gift)}catch(e){fail(400,"Mazo de Rompehielo inválido.")}}
+ else gift=p==="mision"?validateGift(v.gift):spec.digital?experienceGift(v.gift,p):printableGift(v.gift,p);
  const id="DAN-"+crypto.randomUUID(),g=token(),created=now();
  const ins=await env.DB.prepare("INSERT OR IGNORE INTO checkout_orders_v2(id,receipt_hash,receipt_enc,session_hash,gift_hash,gift_enc,payload_enc,product,mode,amount,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(id,h,await seal(env,id,"receipt",v.receipt),s,await hash(g),await seal(env,id,"gift",g),await seal(env,id,"payload",JSON.stringify(gift)),p,mode(env),spec.amount,"creating",created,created).run();
  if(!ins.meta?.changes){const row=await byReceipt(env.DB,h)||await pending(env.DB,s,p,mode(env));if(!row||row.session_hash!==s||row.product!==p||row.mode!==mode(env))fail(404,"Pedido no encontrado.");return json(await ownerOrder(row,env))}
@@ -306,7 +310,7 @@ export default {
   try{
    const u=new URL(req.url),path=u.pathname;
    if(u.origin!==APP)fail(404,"No encontrado.");
-   if(path===API+"/config"&&req.method==="GET"){const p=productOf(u.searchParams.get("product")||"mision");if(!p)fail(400,"Producto desconocido.");return json({enabled:enabled(env)&&sellable(env,p),mode:mode(env),amount:PRODUCTS[p].amount,currency:"CLP",expiresDays,product:p,delivery:PRODUCTS[p].digital?"experience":"pdf"})}
+   if(path===API+"/config"&&req.method==="GET"){const p=productOf(u.searchParams.get("product")||"mision");if(!p)fail(400,"Producto desconocido.");return json({enabled:enabled(env)&&sellable(env,p),mode:mode(env),amount:PRODUCTS[p].amount,currency:"CLP",expiresDays,product:p,delivery:p==="rompehielo"?"experience+pdf":PRODUCTS[p].digital?"experience":"pdf"})}
    const routes={session:newSession,orders:createOrder,status,recover,share,gift,download};
    const name=path.startsWith(API+"/")?path.slice(API.length+1):"",cb=name==="confirmation"||name==="return";
    if(!cb&&!Object.hasOwn(routes,name))fail(404,"No encontrado.");

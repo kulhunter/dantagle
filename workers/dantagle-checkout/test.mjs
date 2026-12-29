@@ -127,3 +127,31 @@ test("production sells only the new game", async()=>{
   assert.equal(cfg.enabled,p==="videojuego-personalizado-para-parejas");
  }
 });
+
+test("Rompehielo: isolated gate, exact 9990 price and encrypted paid-only deck delivery",async()=>{
+ const {generateDeck}=await import("../../rompehielo/deck.mjs");
+ const bank=JSON.parse(readFileSync(new URL("../../rompehielo/data/questions.json",import.meta.url)));
+ const deck=generateDeck(bank,{edition:"pareja",title:"Jacque y Dan",names:"Jacque, Dan",icon:"heart",color:"forest",memory:"Un viaje"});
+ const enabledEnv={...env,RESCUE_ONLY:"true",ROMPEHIELO_ENABLED:"true"};
+ const cfg=await call("/config?product=rompehielo",undefined,"",enabledEnv);
+ assert.deepEqual(await cfg.json(),{enabled:true,mode:"sandbox",amount:9990,currency:"CLP",expiresDays:365,product:"rompehielo",delivery:"experience+pdf"});
+ assert.equal((await (await call("/config?product=rompehielo",undefined,"",{...enabledEnv,ROMPEHIELO_ENABLED:"false"})).json()).enabled,false);
+ assert.equal((await (await call("/config?product=videojuego-personalizado-para-parejas",undefined,"",enabledEnv)).json()).enabled,true);
+ const c=await session(),receipt=code();
+ const args={product:"rompehielo",receipt,email:"test@example.com",consent:true,amount:1,gift:deck};
+ assert.equal((await call("/orders",args,c,{...enabledEnv,ROMPEHIELO_ENABLED:"false"})).status,403);
+ assert.equal((await call("/orders",{...args,gift:{...deck,cards:deck.cards.slice(0,53)}},c,enabledEnv)).status,400);
+ const made=await call("/orders",args,c,enabledEnv);assert.equal(made.status,200);
+ const order=await made.json();assert.equal(order.status,"pending");
+ const row=sql.prepare("SELECT * FROM checkout_orders_v2 WHERE id=?").get(order.orderId);assert.equal(row.amount,9990);
+ assert(!JSON.stringify(row).includes("Jacque y Dan"));assert.equal((await call("/gift",{giftId:code()},"",enabledEnv)).status,404);
+ await confirmPaid(order);
+ const paid=await status("rompehielo",c,order.orderId);assert.equal(paid.status,"paid");
+ assert(paid.url.startsWith("https://dantagle.cl/rompehielo/#regalo="));
+ const g=shareId(paid);
+ const gift=await call("/gift",{giftId:g},"",enabledEnv);assert.equal(gift.status,200);assert.deepEqual((await gift.json()).gift,deck);
+ assert.equal((await call("/download",{giftId:g},"",enabledEnv)).status,404); // PDF built locally from the authorized deck
+ const ret=await callback("/return",rawFlow(order));assert.equal(ret.headers.get("location"),"https://dantagle.cl/rompehielo/#pago");
+ const revoked=await call("/share",{orderId:order.orderId,action:"revoke"},c,enabledEnv);assert.equal(revoked.status,200);
+ assert.equal((await call("/gift",{giftId:g},"",enabledEnv)).status,404);
+});

@@ -6,6 +6,7 @@ preview_urls = false
 routes = [{pattern="dantagle.cl/api/checkout/v1/*", zone_name="dantagle.cl"}]
 
 [vars]
+ROMPEHIELO_ENABLED = "false"
 FLOW_MODE = "production"
 CHECKOUT_ENABLED = "true"
 PRODUCTION_APPROVED = "true"
