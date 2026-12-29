@@ -28,7 +28,7 @@ try{for(const opts of [{viewport:{width:1400,height:950}},{...devices['iPhone 11
  await page.locator('#artModes [data-key="icon"]').click();assert((await page.locator('#iconOptions button').count())>30);await page.locator('#artModes [data-key="avatars"]').click();
  await page.locator('#artModes [data-key="photo"]').click();const {PHOTO_TEST}=await import('./photo-fixture.mjs');await page.locator('#photoFile').setInputFiles({name:'sample.jpg',mimeType:'image/jpeg',buffer:Buffer.from(PHOTO_TEST.split(',')[1],'base64')});
  await page.waitForSelector('#photoAdjust:not([hidden])');await page.waitForFunction(()=>document.getElementById('photoStatus').textContent.includes('Foto lista'));
- await page.locator('#stepNext').click();await page.locator('#generate').click();await page.waitForSelector('#previewBack svg image');await page.locator('#editDesign').click();await page.locator('#stepNext').click();await page.locator('#artModes [data-key="avatars"]').click();
+ await page.locator('#stepNext').click();await page.locator('#generate').click();await page.waitForSelector('#previewBack svg image');await page.locator('#editDesign').click();await page.locator('#artModes [data-key="avatars"]').click();
  await page.locator('#stepNext').click();assert.match(await page.locator('#stepNumber').textContent(),/Paso 5/);assert.equal(await page.locator('#checkoutPanel').isVisible(),false);
  await page.locator('#generate').click();await page.waitForSelector('#checkoutPanel:not([hidden])');await page.waitForFunction(()=>!document.getElementById('payButton').disabled);
  assert.equal(await page.locator('#previewBack svg').count(),1);
