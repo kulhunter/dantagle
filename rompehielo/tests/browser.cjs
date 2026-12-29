@@ -1,6 +1,6 @@
 function pathForRequire(){return require('node:path').resolve(__dirname,'../../experiencias/package.json')}
 const {chromium,devices}=require('node:module').createRequire(pathForRequire())('playwright');const fs=require('fs');const path=require('path');const assert=require('node:assert/strict');
-const root=path.resolve(__dirname,'..');const mime={'.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.html':'text/html','.json':'application/json','.pdf':'application/pdf','.svg':'image/svg+xml'};
+const root=path.resolve(__dirname,'..');const mime={'.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.html':'text/html','.json':'application/json','.pdf':'application/pdf','.svg':'image/svg+xml','.webp':'image/webp'};
 (async()=>{const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,args:['--no-sandbox']});
 try{for(const opts of [{viewport:{width:1400,height:950}},{...devices['iPhone 11']}]){
  const ctx=await browser.newContext({...opts,acceptDownloads:true});const page=await ctx.newPage();let gift,submitted;const errors=[];page.on('pageerror',err=>errors.push(err.message));
@@ -16,9 +16,28 @@ try{for(const opts of [{viewport:{width:1400,height:950}},{...devices['iPhone 11
  if(process.env.RH_SCREENSHOTS)await page.screenshot({path:'/tmp/rh-store-'+opts.viewport.width+'.png',fullPage:true});
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  const dl=page.waitForEvent('download');await page.locator('a[download][href$="dan-y-jacque-carta.pdf"]').click();const sample=await dl;assert(sample.suggestedFilename().includes('carta.pdf'));
- await page.locator('.demo-copy a').click();await page.waitForSelector('#gameView:not([hidden])');assert.equal(await page.locator('#gameTitle').textContent(),'Edición Dan y Jacque');
- assert.match(await page.locator('#gameProgress').textContent(),/1 de 54/);await page.locator('#flip').click();assert.match(await page.locator('#gameCard .front-question').textContent(),/Dan/);
- await page.locator('#next').click();assert.match(await page.locator('#gameProgress').textContent(),/2 de 54/);
+ await page.locator('#previewSample').click();await page.waitForSelector('#printDialog[open]');
+ assert.match(await page.locator('#sheetStatus').textContent(),/Hoja 1 de 9/);
+ await page.waitForFunction(()=>document.querySelector('#sheetFront img')?.naturalWidth>0);
+ assert.match(await page.locator('#openPDF').getAttribute('href'),/dan-y-jacque-carta.pdf/);
+ await page.selectOption('#paperFormat','a4');assert.match(await page.locator('#sheetStatus').textContent(),/Hoja 1 de 6/);
+ await page.locator('#nextSheet').click();assert.equal(await page.locator('#sheetFront .sheet-card').count(),9);assert.equal(await page.locator('#sheetBack .sheet-card').count(),9);
+ await page.locator('#previousSheet').click();await page.waitForFunction(()=>document.querySelector('#sheetBack img')?.naturalWidth>0);
+ if(process.env.RH_SCREENSHOTS)await page.screenshot({path:'/tmp/rh-print-'+opts.viewport.width+'.png'});
+ await page.locator('#closePrint').click();await page.locator('#showBoxSample').click();await page.waitForSelector('#boxDialog[open]');await page.waitForFunction(()=>document.querySelector('#boxDialog img')?.naturalWidth>0);await page.locator('#closeBox').click();
+ await page.locator('.demo-copy a').click();await page.waitForSelector('#gameView:not([hidden])');await page.waitForSelector('#welcomeDialog[open]');
+ assert.equal(await page.locator('#gameEyebrow').textContent(),'Juego de prueba: Edición Dan y Jacque');
+ assert.equal(await page.locator('#gameTitle').textContent(),'Turno de Dan · Carta 1 de 54');
+ assert.match(await page.locator('#welcomeDescription').textContent(),/mazo de prueba/);
+ if(process.env.RH_SCREENSHOTS)await page.screenshot({path:'/tmp/rh-welcome-'+opts.viewport.width+'.png'});
+ await page.locator('#welcomeNext').click();assert.equal(await page.locator('[data-welcome-step="1"]').isVisible(),true);
+ await page.locator('#welcomeNext').click();assert.match(await page.locator('#welcomeTurnText').textContent(),/Dan.*Jacque/);
+ await page.locator('#welcomeNext').click();await page.waitForSelector('#welcomeDialog:not([open])',{state:'attached'});
+ assert.equal(await page.locator('#flip').textContent(),'VOLTEAR CARTA');assert.match(await page.locator('#next').textContent(),/Turno de Jacque/);
+ await page.locator('#flip').click();assert.match(await page.locator('#gameCard .front-question').textContent(),/Dan/);
+ await page.locator('#next').click();assert.equal(await page.locator('#gameTitle').textContent(),'Turno de Jacque · Carta 2 de 54');assert.match(await page.locator('#next').textContent(),/Turno de Dan/);
+ if(process.env.RH_SCREENSHOTS)await page.screenshot({path:'/tmp/rh-game-'+opts.viewport.width+'.png'});
+ await page.locator('#helpGame').click();await page.waitForSelector('#welcomeDialog[open]');await page.locator('#welcomeJump').click();
  await page.locator('#demoCTA').click();await page.waitForSelector('#store:not([hidden])');
  await page.fill('#names','Ana, Nico');assert.equal(await page.locator('#checkoutPanel').isVisible(),false);
  await page.locator('#stepNext').click();assert.match(await page.locator('#stepNumber').textContent(),/Paso 2/);await page.fill('#memory','Viaje al norte');await page.fill('#hobby','Bicicletas');await page.fill('#place','La playa');
@@ -38,7 +57,7 @@ try{for(const opts of [{viewport:{width:1400,height:950}},{...devices['iPhone 11
  if(process.env.RH_SCREENSHOTS)await page.screenshot({path:'/tmp/rh-checkout-'+opts.viewport.width+'.png',fullPage:true});
  await page.fill('#recipient','Test');await page.fill('#phone','+56912345678');await page.selectOption('#region','Metropolitana');await page.fill('#commune','Santiago');await page.fill('#address','Example 123');await page.check('#continental');await page.fill('#email','test@example.com');await page.check('#consent');
  await page.locator('#payButton').click();await page.waitForSelector('#orderView:not([hidden])');await page.waitForSelector('#orderAction:not([hidden])');assert.equal(submitted.gift.cards.length,108);assert.equal(submitted.gift.backDesign.avatars[0].hair,"bun");assert.equal(submitted.gift.backDesign.avatars[1].hair,"curly");assert.equal(submitted.gift.backDesign.avatars[1].gesture,"coffee");assert.equal(submitted.expectedAmount,34990);assert.equal(submitted.shipping.continental,true);assert(submitted.gift.cards.some(c=>c.question.includes('Viaje al norte')));assert(submitted.gift.cards.some(c=>c.question.includes('Bicicletas')));
- await page.locator('#orderAction').click();await page.waitForSelector('#gameView:not([hidden])');assert.match(await page.locator('#gameProgress').textContent(),/1 de 108/);await page.selectOption('#paperFormat','oficio');
+ await page.locator('#orderAction').click();await page.waitForSelector('#gameView:not([hidden])');await page.waitForSelector('#welcomeDialog[open]');assert.match(await page.locator('#welcomeDescription').textContent(),/108 cartas únicas/);assert.equal(await page.locator('#welcomeCreate').isVisible(),false);await page.locator('#welcomeJump').click();assert.match(await page.locator('#gameTitle').textContent(),/Turno de Ana · Carta 1 de 108/);await page.locator('#previewPDF').click();await page.waitForSelector('#printDialog[open]');await page.selectOption('#paperFormat','oficio');assert.match(await page.locator('#sheetStatus').textContent(),/Hoja 1 de 12/);assert.equal(await page.locator('#sheetFront .sheet-card').count(),9);assert.match(await page.locator('#openPDF').getAttribute('href'),/^blob:/);
  const customP=page.waitForEvent('download');await page.locator('#pdf').click();const custom=await customP;assert(custom.suggestedFilename().includes('ana-y-nico-oficio'));const bytes=fs.readFileSync(await custom.path());assert.equal(bytes.subarray(0,5).toString(),'%PDF-');assert(bytes.toString('latin1').includes('/Count 24'));
  assert.deepEqual(errors,[]);console.log(opts.viewport.width,'demo, sample, builder, 108, physical, paid access, PDF: passed');
  await ctx.close();
