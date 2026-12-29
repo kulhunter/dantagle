@@ -7,6 +7,7 @@ routes = [{pattern="dantagle.cl/api/checkout/v1/*", zone_name="dantagle.cl"}]
 
 [vars]
 ROMPEHIELO_ENABLED = "false"
+ROMPEHIELO_PRINT_ENABLED = "false"
 FLOW_MODE = "production"
 CHECKOUT_ENABLED = "true"
 PRODUCTION_APPROVED = "true"

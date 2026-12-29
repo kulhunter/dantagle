@@ -7,6 +7,7 @@ preview_urls = false
 
 [vars]
 ROMPEHIELO_ENABLED = "false"
+ROMPEHIELO_PRINT_ENABLED = "false"
 FLOW_MODE = "sandbox"
 CHECKOUT_ENABLED = "false"
 PRODUCTION_APPROVED = "false"

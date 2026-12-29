@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'workers/dantagle-checkout/**'
+      - 'rompehielo/**'
       - 'experiencias/**'
       - 'videojuego-personalizado-para-parejas/**'
       - 'scripts/rescate.browser.mjs'
@@ -20,6 +21,7 @@ on:
   pull_request:
     paths:
       - 'workers/dantagle-checkout/**'
+      - 'rompehielo/**'
       - 'experiencias/**'
       - 'videojuego-personalizado-para-parejas/**'
       - 'scripts/rescate.browser.mjs'
@@ -48,7 +50,7 @@ jobs:
         with:
           node-version: '24'
       - run: node --check taller/app.js && node --check mision/app.js && node --check workers/dantagle-checkout/index.mjs
-      - run: node --test workers/dantagle-checkout/test.mjs taller/test.mjs experiencias/game.test.mjs experiencias/draft-backup.test.mjs scripts/smoke-public.test.mjs cobro-claro/backup.test.mjs cotizaciones/previsit.test.mjs aventura/crear/funnel.test.mjs aventura/crear/play.test.mjs
+      - run: node --test rompehielo/tests/deck.test.mjs workers/dantagle-checkout/test.mjs taller/test.mjs experiencias/game.test.mjs experiencias/draft-backup.test.mjs scripts/smoke-public.test.mjs cobro-claro/backup.test.mjs cotizaciones/previsit.test.mjs aventura/crear/funnel.test.mjs aventura/crear/play.test.mjs
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -68,6 +70,8 @@ jobs:
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           curl --fail --silent --retry 5 --retry-connrefused --retry-delay 1 http://127.0.0.1:48937/ >/dev/null
           node scripts/rescate.browser.mjs
+      - name: Test Rompehielo demo, expansion, physical checkout and PDF on desktop and mobile
+        run: node rompehielo/tests/browser.cjs
       - run: node experiencias/browser.test.mjs
       - run: node previsita-aire-acondicionado/browser.test.mjs
       - run: node cobro-claro/browser.test.mjs

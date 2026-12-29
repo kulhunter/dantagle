@@ -24,7 +24,7 @@ globalThis.fetch=async (url,init)=>{
  const p=Object.fromEntries((init.method==="POST"?new URLSearchParams(init.body):u.searchParams).entries());
  assert.equal(p.apiKey,env.FLOW_API_KEY);
  const expected=createHmac("sha256",env.FLOW_SECRET_KEY).update(Object.keys(p).filter(x=>x!=="s").sort().map(k=>k+p[k]).join("")).digest("hex");assert.equal(p.s,expected);
- if(u.pathname.endsWith("/create")){creates++;assert.ok(["19900","9900","14900","9990"].includes(p.amount));assert.equal(p.currency,"CLP");assert.equal(p.urlConfirmation,API+"/confirmation");const flowOrder=creates,t="fake-token-"+flowOrder;payments.set(t,{commerceOrder:p.commerceOrder,flowOrder,amount:Number(p.amount),currency:"CLP",status:1});return Response.json({url:"https://sandbox.flow.cl/app/web/pay.php",token:t,flowOrder})}
+ if(u.pathname.endsWith("/create")){creates++;assert.ok(["19900","9900","14900","9990","14990","44980","49980"].includes(p.amount));assert.equal(p.currency,"CLP");assert.equal(p.urlConfirmation,API+"/confirmation");const flowOrder=creates,t="fake-token-"+flowOrder;payments.set(t,{commerceOrder:p.commerceOrder,flowOrder,amount:Number(p.amount),currency:"CLP",status:1});return Response.json({url:"https://sandbox.flow.cl/app/web/pay.php",token:t,flowOrder})}
  return Response.json(payments.get(p.token));
 };
 const call=(path,body,cookie="",e=env,extra={})=>worker.fetch(new Request(API+path,{method:body===undefined?"GET":"POST",headers:{"Content-Type":"application/json",Origin:"https://dantagle.cl","CF-Connecting-IP":"192.0.2.1",Cookie:cookie,...extra},...(body===undefined?{}:{body:JSON.stringify(body)})}),e);
@@ -129,14 +129,13 @@ test("production sells only the new game", async()=>{
 });
 
 test("Rompehielo: isolated gate, exact 9990 price and encrypted paid-only deck delivery",async()=>{
- // Isolate this scenario from earlier test traffic sharing the same mock database and IP.
  sql.prepare("DELETE FROM checkout_rate_v2").run();
  const {generateDeck}=await import("../../rompehielo/deck.mjs");
  const bank=JSON.parse(readFileSync(new URL("../../rompehielo/data/questions.json",import.meta.url)));
  const deck=generateDeck(bank,{edition:"pareja",title:"Jacque y Dan",names:"Jacque, Dan",icon:"heart",color:"forest",memory:"Un viaje"});
  const enabledEnv={...env,RESCUE_ONLY:"true",ROMPEHIELO_ENABLED:"true"};
  const cfg=await call("/config?product=rompehielo",undefined,"",enabledEnv);
- assert.deepEqual(await cfg.json(),{enabled:true,mode:"sandbox",amount:9990,currency:"CLP",expiresDays:365,product:"rompehielo",delivery:"experience+pdf"});
+ assert.deepEqual(await cfg.json(),{enabled:true,mode:"sandbox",amount:9990,currency:"CLP",expiresDays:365,product:"rompehielo",delivery:"experience+pdf",options:{extension:{cards:54,amount:5000},physical:{enabled:false,amount:34990}}});
  assert.equal((await (await call("/config?product=rompehielo",undefined,"",{...enabledEnv,ROMPEHIELO_ENABLED:"false"})).json()).enabled,false);
  assert.equal((await (await call("/config?product=videojuego-personalizado-para-parejas",undefined,"",enabledEnv)).json()).enabled,true);
  const c=await session(),receipt=code();
@@ -156,4 +155,41 @@ test("Rompehielo: isolated gate, exact 9990 price and encrypted paid-only deck d
  const ret=await callback("/return",rawFlow(order));assert.equal(ret.headers.get("location"),"https://dantagle.cl/rompehielo/#pago");
  const revoked=await call("/share",{orderId:order.orderId,action:"revoke"},c,enabledEnv);assert.equal(revoked.status,200);
  assert.equal((await call("/gift",{giftId:g},"",enabledEnv)).status,404);
+});
+
+test("Rompehielo extension: 108 unique cards, 14,990 CLP, and physical add-on isolated from gift links",async()=>{
+ sql.prepare("DELETE FROM checkout_rate_v2").run();
+ const {generateDeck,extendDeck}=await import("../../rompehielo/deck.mjs");
+ const bank=JSON.parse(readFileSync(new URL("../../rompehielo/data/questions.json",import.meta.url)));
+ const input={edition:"pareja",title:"Ana y Nico",names:"Ana,Nico",hobby:"Bicicleta",memory:"Paseo al mar",future:"Viajar al norte",icon:"heart",color:"forest"};
+ const base=generateDeck(bank,input),deck=extendDeck(bank,input,base);
+ assert.equal(deck.cards.length,108);assert.deepEqual(deck.cards.slice(0,54),base.cards);
+ const e={...env,RESCUE_ONLY:"true",ROMPEHIELO_ENABLED:"true"};
+ const c=await session(),args={product:"rompehielo",receipt:code(),email:"customer@example.com",consent:true,gift:deck};
+ const shipping={recipient:"Test Recipient",phone:"+56912345678",region:"Metropolitana",commune:"Santiago",address:"Test Address 123",shippingNote:"Test instructions",continental:true};
+ assert.equal((await call("/orders",{...args,expectedAmount:9990},c,e)).status,409);
+ assert.equal((await call("/orders",{...args,physical:true,shipping},c,e)).status,403);
+ const ext=await call("/orders",{...args,amount:1,expectedAmount:14990},c,e);assert.equal(ext.status,200);
+ const extOrder=await ext.json();assert.equal(extOrder.amount,14990);assert.equal(extOrder.rompehielo.cards,108);
+ await confirmPaid(extOrder);
+ const extPaid=await status("rompehielo",c,extOrder.orderId);
+ assert.equal((await (await call("/gift",{giftId:shareId(extPaid)},"",e)).json()).gift.cards.length,108);
+ sql.prepare("DELETE FROM checkout_rate_v2").run();
+ const f={...e,ROMPEHIELO_PRINT_ENABLED:"true",ROMPEHIELO_FULFILLMENT_KEY:code()};
+ const config=await (await call("/config?product=rompehielo",undefined,"",f)).json();assert.equal(config.options.physical.enabled,true);
+ const buyer=await session(),physical={...args,receipt:code(),physical:true,shipping,expectedAmount:49980};
+ assert.equal((await call("/orders",{...physical,shipping:{...shipping,continental:false}},buyer,f)).status,400);
+ const or=await call("/orders",physical,buyer,f);assert.equal(or.status,200);const order=await or.json();assert.equal(order.amount,49980);
+ const row=sql.prepare("SELECT * FROM checkout_orders_v2 WHERE id=?").get(order.orderId);assert.equal(row.amount,49980);assert(!JSON.stringify(row).includes(shipping.address));assert(!JSON.stringify(row).includes(args.email));
+ const auth={Authorization:"Bearer "+f.ROMPEHIELO_FULFILLMENT_KEY};
+ assert.equal((await call("/rompehielo-fulfillment",{action:"list"},"",f)).status,401);
+ assert.equal((await call("/rompehielo-fulfillment",{action:"deck",orderId:order.orderId},"",f,auth)).status,404);
+ assert.equal((await (await call("/rompehielo-fulfillment",{action:"list"},"",f,auth)).json()).orders.some(x=>x.orderId===order.orderId),false);
+ await confirmPaid(order);
+ const paid=await status("rompehielo",buyer,order.orderId);assert.equal(paid.rompehielo.physical,true);
+ const publicGift=await (await call("/gift",{giftId:shareId(paid)},"",f)).json();assert.deepEqual(publicGift.gift,deck);assert(!JSON.stringify(publicGift).includes(shipping.address));assert(!JSON.stringify(publicGift).includes(args.email));
+ const listed=(await (await call("/rompehielo-fulfillment",{action:"list"},"",f,auth)).json()).orders.find(x=>x.orderId===order.orderId);assert.equal(listed.shipping.address,shipping.address);assert.equal(listed.cards,108);
+ assert.deepEqual((await (await call("/rompehielo-fulfillment",{action:"deck",orderId:order.orderId},"",f,auth)).json()).deck,deck);
+ assert.equal((await call("/rompehielo-fulfillment",{action:"dispatch",orderId:order.orderId,status:"shipped",tracking:"TEST-123"},"",f,auth)).status,200);
+ const shipped=await status("rompehielo",buyer,order.orderId);assert.equal(shipped.rompehielo.tracking,"TEST-123");assert.equal(shipped.rompehielo.dispatch,"Enviado");assert(!JSON.stringify(shipped).includes(shipping.address));
 });

@@ -1,11 +1,11 @@
 import {makePDF} from "./pdf.mjs";
-import {validateDeck} from "../../rompehielo/deck.mjs";
+import {validateDeck,priceFor,COUNT,MAX_COUNT,PRICE,EXTENSION_PRICE,PRINT_PRICE} from "../../rompehielo/deck.mjs";
 // Dan Tagle checkout — Flow REST integration. Never expose credentials to clients.
 const APP = "https://dantagle.cl";
 const API = "/api/checkout/v1";
 const RESCUE="videojuego-personalizado-para-parejas";
 const PRODUCTS={
- rompehielo:{title:"Rompehielo",amount:9990,digital:true},
+ rompehielo:{title:"Rompehielo",amount:PRICE,digital:true},
  [RESCUE]:{title:"Rescate en las nubes",amount:9990,digital:true},
  mision:{title:"MISIÓN",amount:19900,digital:true},
  aventura:{title:"Nuestra aventura",amount:19900,digital:true},
@@ -121,6 +121,7 @@ const json=(v,status=200,extra={})=>new Response(JSON.stringify(v),{status,heade
 const mode=env=>["sandbox","production"].includes(env.FLOW_MODE)?env.FLOW_MODE:null;
 const ready=env=>!!(env.DB&&(env.RESCUE_ONLY==='true'||(env.FILES&&env.BROWSER))&&env.WRITE_LIMIT&&env.READ_LIMIT&&env.CALLBACK_LIMIT&&env.FLOW_API_KEY&&env.FLOW_SECRET_KEY&&tokenValid(env.DATA_ENCRYPTION_KEY)&&tokenValid(env.RATE_LIMIT_KEY)&&mode(env));
 const sellable=(env,p)=>p==="rompehielo"?env.ROMPEHIELO_ENABLED==="true":p===RESCUE||env.RESCUE_ONLY!=="true"&&mode(env)==="sandbox"&&env.TEST_LEGACY==="true";
+const printEnabled=env=>env.ROMPEHIELO_PRINT_ENABLED==="true"&&tokenValid(env.ROMPEHIELO_FULFILLMENT_KEY);
 const enabled=env=>ready(env)&&env.CHECKOUT_ENABLED==="true"&&(mode(env)==="sandbox"||env.PRODUCTION_APPROVED==="true");
 function clean(v){const t=v.normalize("NFC").trim();if(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u.test(t))fail(400,"El texto contiene caracteres no admitidos.");return t}
 function validatePhoto(s){
@@ -147,7 +148,8 @@ const schema=[
 "CREATE INDEX IF NOT EXISTS checkout_owner_v2 ON checkout_orders_v2(session_hash,product,mode,created_at)",
 "CREATE UNIQUE INDEX IF NOT EXISTS checkout_pending_v2 ON checkout_orders_v2(session_hash,product,mode) WHERE status IN ('creating','pending','create_uncertain')",
 "CREATE INDEX IF NOT EXISTS checkout_expiry_v2 ON checkout_orders_v2(expires_at)",
-"CREATE TABLE IF NOT EXISTS checkout_rate_v2 (bucket TEXT PRIMARY KEY,n INTEGER NOT NULL,expires_at INTEGER NOT NULL)"
+"CREATE TABLE IF NOT EXISTS checkout_rate_v2 (bucket TEXT PRIMARY KEY,n INTEGER NOT NULL,expires_at INTEGER NOT NULL)",
+"CREATE TABLE IF NOT EXISTS rompehielo_dispatch_v1 (order_id TEXT PRIMARY KEY,status TEXT NOT NULL,tracking TEXT NOT NULL DEFAULT '',updated_at INTEGER NOT NULL)"
 ];
 const initializers=new WeakMap();
 async function init(db){let p=initializers.get(db);if(!p){p=(async()=>{for(const q of schema)await db.prepare(q).run()})();initializers.set(db,p)}try{await p}catch(e){initializers.delete(db);throw e}}
@@ -189,11 +191,73 @@ const byReceipt=(db,h)=>db.prepare("SELECT * FROM checkout_orders_v2 WHERE recei
 const latest=(db,s,p,m)=>db.prepare("SELECT * FROM checkout_orders_v2 WHERE session_hash=? AND product=? AND mode=? ORDER BY created_at DESC LIMIT 1").bind(s,p,m).first();
 const pending=(db,s,p,m)=>db.prepare("SELECT * FROM checkout_orders_v2 WHERE session_hash=? AND product=? AND mode=? AND status IN ('creating','pending','create_uncertain')").bind(s,p,m).first();
 const validId=s=>typeof s==="string"&&/^DAN-[a-f0-9-]{36}$/.test(s);
+const REGIONS=["Arica y Parinacota","Tarapacá","Antofagasta","Atacama","Coquimbo","Valparaíso","Metropolitana","O'Higgins","Maule","Ñuble","Biobío","La Araucanía","Los Ríos","Los Lagos","Aysén","Magallanes"];
+function shippingData(v,email){
+ if(!v||typeof v!=="object"||Array.isArray(v))fail(400,"Completa los datos de despacho.");
+ const out={email};
+ for(const [k,max] of Object.entries({recipient:100,phone:25,region:60,commune:80,address:180,shippingNote:160})){
+  if(typeof v[k]!=="string"||v[k].length>max||(!v[k].trim()&&k!=="shippingNote"))fail(400,"Completa los datos de despacho.");
+  out[k]=clean(v[k]);
+ }
+ if(!REGIONS.includes(out.region)||!/^\+?[0-9 ()-]{8,25}$/.test(out.phone)||out.phone.replace(/\D/g,"").length<8||v.continental!==true)fail(400,"Verifica teléfono, región y dirección de despacho en Chile continental.");
+ return out;
+}
+async function rompePayload(row,env){
+ if(!row.payload_enc)return null;
+ const raw=JSON.parse(await unseal(env,row.id,"payload",row.payload_enc));
+ return raw.version===2&&raw.deck?raw:{version:2,deck:raw,shipping:null};
+}
+async function dispatchFor(db,id){
+ return await db.prepare("SELECT status,tracking FROM rompehielo_dispatch_v1 WHERE order_id=?").bind(id).first();
+}
+const dispatchLabels={preparing:"Preparando impresión",shipped:"Enviado",delivered:"Entregado"};
+async function fulfillment(req,env){
+ // Private merchant operations, separate from buyer cookies and public gift links.
+ if(!tokenValid(env.ROMPEHIELO_FULFILLMENT_KEY))fail(404,"No encontrado.");
+ const auth=req.headers.get("Authorization")||"",candidate=auth.startsWith("Bearer ")?auth.slice(7):"";
+ if(!tokenValid(candidate))fail(401,"Clave de administración inválida.");
+ const a=await hash(candidate),b=await hash(env.ROMPEHIELO_FULFILLMENT_KEY);
+ let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);
+ if(diff)fail(401,"Clave de administración inválida.");
+ const v=await readJSON(req,2048);
+ if(v.action==="list"){
+  const at=v.before?.at??Number.MAX_SAFE_INTEGER,beforeId=v.before?.id??"~";
+  if(!Number.isSafeInteger(at)||at<0||typeof beforeId!=="string"||beforeId.length>48)fail(400,"Cursor inválido.");
+  const {results}=await env.DB.prepare("SELECT id,amount,created_at,paid_at,payload_enc FROM checkout_orders_v2 WHERE product='rompehielo' AND mode=? AND status='paid' AND payload_enc IS NOT NULL AND amount>? AND (created_at<? OR (created_at=? AND id<?)) ORDER BY created_at DESC,id DESC LIMIT 26").bind(mode(env),PRICE+EXTENSION_PRICE,at,at,beforeId).all();
+  const orders=[];
+  for(const row of results.slice(0,25)){
+   const payload=await rompePayload(row,env);
+   if(!payload?.shipping)continue;
+   const d=await dispatchFor(env.DB,row.id);
+   orders.push({orderId:row.id,amount:row.amount,paidAt:row.paid_at,edition:payload.deck.edition,cards:payload.deck.cards.length,shipping:payload.shipping,status:d?.status||"preparing",tracking:d?.tracking||""});
+  }
+  const last=results[24];
+  return json({orders,next:results.length>25?{at:last.created_at,id:last.id}:null});
+ }
+ if(!validId(v.orderId))fail(404,"Pedido no encontrado.");
+ const row=await byId(env.DB,v.orderId);
+ if(!row||row.product!=="rompehielo"||row.mode!==mode(env)||row.status!=="paid"||!row.payload_enc)fail(404,"Pedido no encontrado.");
+ const payload=await rompePayload(row,env);
+ if(!payload?.shipping)fail(404,"No es un pedido físico.");
+ if(v.action==="deck")return json({orderId:row.id,deck:payload.deck});
+ if(v.action==="dispatch"){
+  if(!Object.hasOwn(dispatchLabels,v.status)||typeof v.tracking!=="string"||v.tracking.length>100)fail(400,"Estado de despacho inválido.");
+  const tracking=clean(v.tracking);
+  await env.DB.prepare("INSERT INTO rompehielo_dispatch_v1(order_id,status,tracking,updated_at) VALUES(?,?,?,?) ON CONFLICT(order_id) DO UPDATE SET status=excluded.status,tracking=excluded.tracking,updated_at=excluded.updated_at").bind(row.id,v.status,tracking,now()).run();
+  return json({ok:true,status:v.status,tracking});
+ }
+ fail(400,"Acción inválida.");
+}
 async function ownerOrder(row,env){
  if(!row)return {status:"not_found"};
  if(row.mode!==mode(env))return {status:"environment_mismatch"};
- const out={status:row.status,orderId:row.id,product:row.product,mode:row.mode};
+ const out={status:row.status,orderId:row.id,product:row.product,mode:row.mode,...(row.product==="rompehielo"?{amount:row.amount}:{})};
  if(row.status==="paid"&&row.expires_at<=now())return {...out,status:"expired"};
+ if(row.product==="rompehielo"&&row.payload_enc){
+  const p=await rompePayload(row,env);
+  out.rompehielo={cards:p.deck.cards.length,physical:!!p.shipping};
+  if(p.shipping&&row.status==="paid"){const d=await dispatchFor(env.DB,row.id);out.rompehielo.dispatch=dispatchLabels[d?.status]||dispatchLabels.preparing;out.rompehielo.tracking=d?.tracking||""}
+ }
  if(row.receipt_enc)out.recoveryCode=await unseal(env,row.id,"receipt",row.receipt_enc);
  if(row.status==="paid")return {...out,expiresAt:row.expires_at,url:row.gift_enc?productPath(row.product)+"#regalo="+await unseal(env,row.id,"gift",row.gift_enc):null};
  if(row.status==="pending"&&row.flow_enc)out.checkoutUrl=JSON.parse(await unseal(env,row.id,"flow",row.flow_enc)).url;
@@ -210,14 +274,24 @@ async function createOrder(req,env){
  const prior=await pending(env.DB,s,p,mode(env));if(prior)return json(await ownerOrder(prior,env));
  if(v.consent!==true)fail(400,"Autoriza el almacenamiento para continuar.");
  const email=typeof v.email==="string"?v.email.trim():"";if(email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))fail(400,"Indica un correo válido.");
- let gift;
- if(p==="rompehielo"){try{gift=validateDeck(v.gift)}catch(e){fail(400,"Mazo de Rompehielo inválido.")}}
+ let gift,amount=spec.amount,subject=spec.title;
+ if(p==="rompehielo"){
+  let deck;try{deck=validateDeck(v.gift)}catch(e){fail(400,"Mazo de Rompehielo inválido.")}
+  if(v.physical!==undefined&&typeof v.physical!=="boolean")fail(400,"Opción de impresión inválida.");
+  const physical=v.physical===true;
+  if(physical&&!printEnabled(env))fail(403,"La impresión física todavía no está disponible.");
+  if(!physical&&v.shipping!==undefined)fail(400,"Los datos de envío solo se aceptan para pedidos físicos.");
+  amount=priceFor(deck.cards.length,physical);
+  if(v.expectedAmount!==undefined&&v.expectedAmount!==amount)fail(409,"El importe cambió. Actualiza la página y revisa el total.");
+  subject=spec.title+" "+deck.cards.length+" cartas"+(physical?" + impresión y envío":"");
+  gift=physical?{version:2,deck,shipping:shippingData(v.shipping,email)}:deck;
+ }
  else gift=p==="mision"?validateGift(v.gift):spec.digital?experienceGift(v.gift,p):printableGift(v.gift,p);
  const id="DAN-"+crypto.randomUUID(),g=token(),created=now();
- const ins=await env.DB.prepare("INSERT OR IGNORE INTO checkout_orders_v2(id,receipt_hash,receipt_enc,session_hash,gift_hash,gift_enc,payload_enc,product,mode,amount,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(id,h,await seal(env,id,"receipt",v.receipt),s,await hash(g),await seal(env,id,"gift",g),await seal(env,id,"payload",JSON.stringify(gift)),p,mode(env),spec.amount,"creating",created,created).run();
+ const ins=await env.DB.prepare("INSERT OR IGNORE INTO checkout_orders_v2(id,receipt_hash,receipt_enc,session_hash,gift_hash,gift_enc,payload_enc,product,mode,amount,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(id,h,await seal(env,id,"receipt",v.receipt),s,await hash(g),await seal(env,id,"gift",g),await seal(env,id,"payload",JSON.stringify(gift)),p,mode(env),amount,"creating",created,created).run();
  if(!ins.meta?.changes){const row=await byReceipt(env.DB,h)||await pending(env.DB,s,p,mode(env));if(!row||row.session_hash!==s||row.product!==p||row.mode!==mode(env))fail(404,"Pedido no encontrado.");return json(await ownerOrder(row,env))}
  try{
-  const f=await flow(env,"/payment/create",{commerceOrder:id,subject:spec.title+" - Dan Tagle",currency:"CLP",amount:spec.amount,email,urlConfirmation:APP+API+"/confirmation",urlReturn:APP+API+"/return",timeout:86400},"POST");
+  const f=await flow(env,"/payment/create",{commerceOrder:id,subject:subject+" - Dan Tagle",currency:"CLP",amount,email,urlConfirmation:APP+API+"/confirmation",urlReturn:APP+API+"/return",timeout:86400},"POST");
   const url=checkoutURL(f.url,f.token);if(f.flowOrder===undefined||f.flowOrder===null)throw Error("Missing order");
   await env.DB.prepare("UPDATE checkout_orders_v2 SET status='pending',flow_hash=?,flow_enc=?,flow_order=?,updated_at=? WHERE id=? AND status='creating'").bind(await hash(f.token),await seal(env,id,"flow",JSON.stringify({token:f.token,url})),String(f.flowOrder),now(),id).run();
  }catch(error){
@@ -289,7 +363,11 @@ async function giftRow(req,env){
  const row=await env.DB.prepare("SELECT * FROM checkout_orders_v2 WHERE gift_hash=? AND status='paid' AND expires_at>?").bind(h,now()).first();
  if(!row||row.mode!==mode(env)||!row.payload_enc)fail(404,"Regalo no encontrado o vencido.");return row;
 }
-async function gift(req,env){const row=await giftRow(req,env);return json({mode:row.mode,product:row.product,...(PRODUCTS[row.product]?.digital?{gift:JSON.parse(await unseal(env,row.id,"payload",row.payload_enc))}:{})})}
+async function gift(req,env){
+ const row=await giftRow(req,env);
+ if(row.product==="rompehielo"){const p=await rompePayload(row,env);return json({mode:row.mode,product:row.product,gift:p.deck})}
+ return json({mode:row.mode,product:row.product,...(PRODUCTS[row.product]?.digital?{gift:JSON.parse(await unseal(env,row.id,"payload",row.payload_enc))}:{})});
+}
 async function download(req,env){
  const row=await giftRow(req,env);if(PRODUCTS[row.product]?.digital)fail(404,"Archivo no encontrado.");
  const key="orders/"+row.id+".pdf";let file=await env.FILES.get(key);
@@ -310,14 +388,14 @@ export default {
   try{
    const u=new URL(req.url),path=u.pathname;
    if(u.origin!==APP)fail(404,"No encontrado.");
-   if(path===API+"/config"&&req.method==="GET"){const p=productOf(u.searchParams.get("product")||"mision");if(!p)fail(400,"Producto desconocido.");return json({enabled:enabled(env)&&sellable(env,p),mode:mode(env),amount:PRODUCTS[p].amount,currency:"CLP",expiresDays,product:p,delivery:p==="rompehielo"?"experience+pdf":PRODUCTS[p].digital?"experience":"pdf"})}
-   const routes={session:newSession,orders:createOrder,status,recover,share,gift,download};
+   if(path===API+"/config"&&req.method==="GET"){const p=productOf(u.searchParams.get("product")||"mision");if(!p)fail(400,"Producto desconocido.");return json({enabled:enabled(env)&&sellable(env,p),mode:mode(env),amount:PRODUCTS[p].amount,currency:"CLP",expiresDays,product:p,delivery:p==="rompehielo"?"experience+pdf":PRODUCTS[p].digital?"experience":"pdf",...(p==="rompehielo"?{options:{extension:{cards:COUNT,amount:EXTENSION_PRICE},physical:{enabled:printEnabled(env)&&enabled(env)&&sellable(env,p),amount:PRINT_PRICE}}}:{})})}
+   const routes={session:newSession,orders:createOrder,status,recover,share,gift,download,"rompehielo-fulfillment":fulfillment};
    const name=path.startsWith(API+"/")?path.slice(API.length+1):"",cb=name==="confirmation"||name==="return";
    if(!cb&&!Object.hasOwn(routes,name))fail(404,"No encontrado.");
    if(req.method!=="POST")fail(405,"Método no admitido.");
    if(!cb&&req.headers.get("Origin")!==APP)fail(403,"Origen no autorizado.");
    if(!ready(env))fail(503,"La activación aún no está disponible.");
-   await edgeRate(req,env,cb?"CALLBACK_LIMIT":["session","orders","recover","share","download"].includes(name)?"WRITE_LIMIT":"READ_LIMIT",name);
+   await edgeRate(req,env,cb?"CALLBACK_LIMIT":["session","orders","recover","share","download","rompehielo-fulfillment"].includes(name)?"WRITE_LIMIT":"READ_LIMIT",name);
    await init(env.DB);
    return cb?await callback(req,env,name==="return"):await routes[name](req,env);
   }catch(e){return e instanceof HTTPError?json({error:e.message},e.status):json({error:"No pudimos completar la solicitud. Intenta de nuevo."},503)}
@@ -328,6 +406,6 @@ export default {
   await env.DB.prepare("DELETE FROM checkout_sessions_v2 WHERE expires_at<?").bind(t).run();
   // Leave uncertain and pending payments for merchant reconciliation; do not destroy paid gifts.
   const {results}=await env.DB.prepare("SELECT id FROM checkout_orders_v2 WHERE payload_enc IS NOT NULL AND ((status IN ('paid','revoked') AND expires_at<=?) OR (status IN ('rejected','canceled') AND created_at<?)) LIMIT 100").bind(t,t-30*DAY).all();
-  for(const r of results){if(env.FILES)await env.FILES.delete("orders/"+r.id+".pdf");await env.DB.prepare("UPDATE checkout_orders_v2 SET payload_enc=NULL,gift_hash=NULL,gift_enc=NULL,receipt_enc='',flow_enc=NULL WHERE id=?").bind(r.id).run()}
+  for(const r of results){await env.DB.prepare("DELETE FROM rompehielo_dispatch_v1 WHERE order_id=?").bind(r.id).run();if(env.FILES)await env.FILES.delete("orders/"+r.id+".pdf");await env.DB.prepare("UPDATE checkout_orders_v2 SET payload_enc=NULL,gift_hash=NULL,gift_enc=NULL,receipt_enc='',flow_enc=NULL WHERE id=?").bind(r.id).run()}
  }
 };
