@@ -388,7 +388,7 @@ export default {
   try{
    const u=new URL(req.url),path=u.pathname;
    if(u.origin!==APP)fail(404,"No encontrado.");
-   if(path===API+"/config"&&req.method==="GET"){const p=productOf(u.searchParams.get("product")||"mision");if(!p)fail(400,"Producto desconocido.");return json({enabled:enabled(env)&&sellable(env,p),mode:mode(env),amount:PRODUCTS[p].amount,currency:"CLP",expiresDays,product:p,delivery:p==="rompehielo"?"experience+pdf":PRODUCTS[p].digital?"experience":"pdf",...(p==="rompehielo"?{options:{extension:{cards:COUNT,amount:EXTENSION_PRICE},physical:{enabled:printEnabled(env)&&enabled(env)&&sellable(env,p),amount:PRINT_PRICE}}}:{})})}
+   if(path===API+"/config"&&req.method==="GET"){const p=productOf(u.searchParams.get("product")||"mision");if(!p)fail(400,"Producto desconocido.");return json({enabled:enabled(env)&&sellable(env,p),mode:mode(env),amount:PRODUCTS[p].amount,currency:"CLP",expiresDays,product:p,delivery:p==="rompehielo"?"experience+pdf":PRODUCTS[p].digital?"experience":"pdf",...(p==="rompehielo"?{options:{designVersion:1,extension:{cards:COUNT,amount:EXTENSION_PRICE},physical:{enabled:printEnabled(env)&&enabled(env)&&sellable(env,p),amount:PRINT_PRICE}}}:{})})}
    const routes={session:newSession,orders:createOrder,status,recover,share,gift,download,"rompehielo-fulfillment":fulfillment};
    const name=path.startsWith(API+"/")?path.slice(API.length+1):"",cb=name==="confirmation"||name==="return";
    if(!cb&&!Object.hasOwn(routes,name))fail(404,"No encontrado.");
