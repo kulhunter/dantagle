@@ -129,6 +129,8 @@ test("production sells only the new game", async()=>{
 });
 
 test("Rompehielo: isolated gate, exact 9990 price and encrypted paid-only deck delivery",async()=>{
+ // Isolate this scenario from earlier test traffic sharing the same mock database and IP.
+ sql.prepare("DELETE FROM checkout_rate_v2").run();
  const {generateDeck}=await import("../../rompehielo/deck.mjs");
  const bank=JSON.parse(readFileSync(new URL("../../rompehielo/data/questions.json",import.meta.url)));
  const deck=generateDeck(bank,{edition:"pareja",title:"Jacque y Dan",names:"Jacque, Dan",icon:"heart",color:"forest",memory:"Un viaje"});
