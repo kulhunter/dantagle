@@ -56,14 +56,60 @@ async function diagnose(env,wantPost){
  }
  return new Response(JSON.stringify(report),{status:200,headers:{...common,"Content-Type":"application/json; charset=utf-8"}});
 }
-const core=worker((url,init)=>{
- const target=new URL(url);
- const route=init.method==="POST"?"/api/payment/create":"/api/payment/getStatus";
- if(target.origin!=="https://sandbox.flow.cl"||target.pathname!==route)throw new Error("Sandbox transport not allowed");
- const body=init.method==="POST"&&init.body instanceof URLSearchParams?init.body.toString():init.body;
- // 'manual' surfaces the status, but requestFlow accepts only successful JSON.
- return fetch(url,{...init,body,redirect:"manual"});
-});
+function category(payload, code, status){
+ // Provider messages classify locally only; raw text must not cross this boundary.
+ const m=typeof payload?.message==="string"?payload.message.slice(0,240).toLowerCase():"";
+ if(/firma|signature|clave secreta|secret key/.test(m))return "invalid-signature";
+ if(/api.?key|credencial|api key/.test(m))return "invalid-credential";
+ if(/correo|e.mail/.test(m))return "invalid-email";
+ if(/monto|currency|moneda|amount/.test(m))return "invalid-amount-or-currency";
+ if(/timeout|expir/.test(m))return "invalid-timeout";
+ if(/url|callback|retorno|dominio/.test(m))return "invalid-url-or-callback";
+ if(/orden.*(duplic|existe)|duplicate/.test(m))return "duplicate-order";
+ if(/comercio|merchant|medio de pago/.test(m))return "merchant-configuration";
+ if(code!==null)return "provider-api-error";
+ return status>=500?"provider-unavailable":"provider-rejected-request";
+}
+async function failureDetails(r){
+ const json=/^application\/json(?:;|$)/i.test(r.headers.get("Content-Type")||"");
+ if(r.status>=300&&r.status<400){
+  let same=false;
+  try{const loc=r.headers.get("Location");if(loc)same=new URL(loc,"https://sandbox.flow.cl").origin==="https://sandbox.flow.cl";}catch{}
+  return {status:r.status,code:null,category:same?"sandbox-redirect":"non-sandbox-or-unknown-redirect"};
+ }
+ if(r.ok)return {status:r.status,code:null,category:json?"json-response":"non-json-response"};
+ if(!json)return {status:r.status,code:null,category:"non-json-error"};
+ let data=null;
+ try {
+  const reader=r.clone().body?.getReader();let size=0;const chunks=[];
+  if(reader){
+   for(;;){
+    const {value,done}=await reader.read();if(done)break;
+    size+=value.length;if(size>8192){void reader.cancel().catch(()=>{});break;}chunks.push(value);
+   }
+   if(size<=8192){const bytes=new Uint8Array(size);let i=0;for(const c of chunks){bytes.set(c,i);i+=c.length;}data=JSON.parse(new TextDecoder().decode(bytes));}
+  }
+ }catch{/* sanitized category only */}
+ const raw=data?.code;
+ const numeric=typeof raw==="string"&&/^-?\d{1,5}$/.test(raw)?Number(raw):raw;
+ const code=Number.isInteger(numeric)&&Math.abs(numeric)<=99999?numeric:null;
+ return {status:r.status,code,category:category(data,code,r.status)};
+}
+function coreFor(report){
+ return worker(async (url,init)=>{
+  const target=new URL(url);
+  const route=init.method==="POST"?"/api/payment/create":"/api/payment/getStatus";
+  if(target.origin!=="https://sandbox.flow.cl"||target.pathname!==route)throw new Error("Sandbox transport not allowed");
+  const body=init.method==="POST"&&init.body instanceof URLSearchParams?init.body.toString():init.body;
+  try {
+   // 'manual' surfaces the status, but requestFlow accepts only successful JSON.
+   const r=await fetch(url,{...init,body,redirect:"manual"});
+   if(report&&route==="/api/payment/create")Object.assign(report,await failureDetails(r));
+   return r;
+  }catch(e){if(report&&route==="/api/payment/create")Object.assign(report,{status:0,code:null,category:"network-failure"});throw e;}
+ });
+}
+const core=coreFor();
 export default Object.freeze({
  async fetch(req,env){
   const u=new URL(req.url);
@@ -86,6 +132,21 @@ export default Object.freeze({
   });
   // Eliminate the incoming Basic header before entering payment processing.
   const forwarded=new Request(req);forwarded.headers.delete("Authorization");
-  return core.fetch(forwarded,settings);
+  // Opt-in on the same staff start: no second Flow call and no production host.
+  const trace=endpoint==="start"&&req.method==="POST"&&u.searchParams.get("diagnostico")==="1";
+  if(!trace)return core.fetch(forwarded,settings);
+  const report={status:0,code:null,category:"not-sent"};
+  const res=await coreFor(report).fetch(forwarded,settings);
+  const headers=new Headers(res.headers);
+  headers.set("X-Sandbox-Flow-HTTP",String(report.status));
+  headers.set("X-Sandbox-Flow-Category",report.category);
+  if(report.code!==null)headers.set("X-Sandbox-Flow-Code",String(report.code));
+  if(!res.ok){
+   void res.body?.cancel().catch(()=>{});
+   headers.set("Content-Type","application/json; charset=utf-8");
+   return new Response(JSON.stringify(report),{status:res.status,headers});
+  }
+  // Successful staff users still get their regular checkout link and recovery instructions.
+  return new Response(res.body,{status:res.status,headers});
  }
 });

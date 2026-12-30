@@ -69,6 +69,15 @@ try {
   };
   const ok=await req("start",{method:"POST",headers:{...headers,Origin:"https://dantagle.cl","CF-Connecting-IP":"192.0.2.42"},body:new URLSearchParams({email:"fixture@example.test"})});
   assert.equal(ok.status,200);assert.match(await ok.text(),/Abrir Flow Sandbox/);
+  let providerCalls=0;
+  globalThis.fetch=async()=>{providerCalls++;return Response.json({code:"123", message:"Error de firma. Private example abc@test.invalid", token:"must-not-leak"},{status:401});};
+  const flagged=await req("start?diagnostico=1",{method:"POST",headers:{...headers,Origin:"https://dantagle.cl","CF-Connecting-IP":"192.0.2.42"},body:new URLSearchParams({email:"fixture@example.test"})});
+  assert.equal(flagged.status,503);assert.equal(flagged.headers.get("X-Sandbox-Flow-Code"),"123");
+  assert.deepEqual(await flagged.json(),{status:401,code:123,category:"invalid-signature"});
+  assert.equal(providerCalls,1);
+  const anon=await req("start?diagnostico=1",{method:"POST",headers:{Origin:"https://dantagle.cl"},body:new URLSearchParams({email:"fixture@example.test"})});
+  assert.equal(anon.status,401);
+  assert.equal(providerCalls,1);
  } finally {globalThis.fetch=originalFetch;db.close();}
- console.log("17 isolated wrapper checks passed; no external ops.");
+ console.log("19 isolated wrapper checks passed; no external ops.");
 } finally {rmSync(dir,{recursive:true,force:true});}
