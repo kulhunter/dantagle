@@ -1,0 +1,40 @@
+name: La Norma de 3 · aula protegida sin cobros
+on:
+  push:
+    branches: [feature/la-norma-de-3-flow-sandbox]
+    paths: ['.github/workflows/la-norma-protected-only.yml']
+permissions:
+  contents: read
+concurrency:
+  group: n3-protected-disabled
+  cancel-in-progress: false
+jobs:
+  no-payment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Pruebas locales de denegación y rangos
+        working-directory: workers/la-norma-de-3
+        run: |
+          node --test secure-session/test.mjs private-assets.test.mjs private-assets-upload.test.mjs protected-disabled.test.mjs
+      - name: Aislar aula y carga temporal sin configurar ningún pago
+        working-directory: workers/la-norma-de-3
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          N3_PROTECTED_DEPLOY_APPROVED: '1'
+          N3_COURSE_RELEASE: 'curso-protegido-20261230-r1'
+          N3_COURSE_MANIFEST_SHA: 'ff1081c0a79d70d159b8e845e02243c462fb321036f70fd363c8376a27727b18'
+          N3_UPLOAD_BEARER_SHA256: 'a840b74631837126e39f1f300e1e0c691669baf09c79e0a3cbd14728fc72cceb'
+        run: |
+          set -euo pipefail
+          export N3_PROTECTED_RATE_KEY="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
+          echo "::add-mask::$N3_PROTECTED_RATE_KEY"
+          python3 deploy-protected-disabled.py protected
+          export N3_UPLOAD_MANIFEST_GZ_B64="$(cat buyer-asset-allowlist.sha256.gz.b64.txt)"
+          export N3_UPLOAD_START="$(date -u +%s)"
+          export N3_UPLOAD_EXPIRES="$((N3_UPLOAD_START+1800))"
+          python3 deploy-protected-disabled.py importer
