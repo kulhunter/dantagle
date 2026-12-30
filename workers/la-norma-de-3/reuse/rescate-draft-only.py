@@ -52,6 +52,8 @@ def proposal(baseline,pin):
        e=old_exports.get("default") or {}
        need(e.get("type") in (None,"worker"),"Unsupported live default export type.")
        result["exports"]={"default":{k:e[k] for k in ("type","cache") if e.get(k) is not None},"Norma3Flow":{"type":"worker"}}
+    else:
+       result["exports"]={"default":{"type":"worker"},"Norma3Flow":{"type":"worker"}}
     result.update(annotations={"workers/message":"Private Norma3 Flow RPC draft only; inherited exact active Rescate configuration.","workers/tag":"n3-private-rpc-draft"},main_module=main,
       bindings=[{"name":name,"type":"inherit","version_id":pin} for name in by_name])
     new=[]
