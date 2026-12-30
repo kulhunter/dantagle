@@ -48,3 +48,4 @@
 .dts-support a{color:var(--dt-green);text-underline-offset:3px}
 .dts-store a:focus-visible{outline:3px solid #9a5a34;outline-offset:4px}
 @media(max-width:680px){.dts-heading{padding:21px 18px 24px;margin-bottom:23px}.dts-store{padding-top:17px!important}.dts-feature{grid-template-columns:1fr;padding:15px;gap:15px}.dts-grid{grid-template-columns:1fr;gap:14px}.dts-card-body{padding:15px}.dts-group{margin-bottom:27px}}
+.dts-gift-tip.dts-resource{margin:14px 0 0}.dts-resource a,.dts-gift-tip a{color:var(--dt-green);text-underline-offset:3px}

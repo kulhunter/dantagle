@@ -19,3 +19,4 @@ h1,h2,h3,p{margin-top:0}h1,h2,h3{font-family:Georgia,serif;font-weight:500;lette
 .hero-trailer figcaption .transcript{font-size:.84rem;color:#d3e4d8;padding-top:.35rem;max-width:58ch}
 .hero-trailer .transcript summary{cursor:pointer;font-weight:700}
 .hero-trailer .transcript p{margin:.45rem 0 0}
+@media(max-width:370px){.top-in{flex-direction:column;align-items:flex-start;gap:0;padding:.4rem 0}.top nav{width:100%;justify-content:space-between;flex-wrap:wrap}.top nav a{min-height:38px;display:inline-flex;align-items:center}}

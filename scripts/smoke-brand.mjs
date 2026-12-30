@@ -56,10 +56,12 @@ try {
     await nav.getByRole('link',{name:'Blog',exact:true}).click();
     await page.waitForURL('**/blog/');
     assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'),'https://dantagle.cl/blog/');
-    assert.equal(await page.locator('.dt-card').count(),3);
+    for (const section of ['videos','regalos','freelance']) {
+      assert.equal(await page.locator(`section[aria-labelledby="${section}"] .dt-card`).count(),3,section);
+    }
     await page.getByText('Archivo de marketing y tecnología',{exact:true}).click();
     const links = await page.locator('.dt-archive[open] li a, .dt-card a').evaluateAll(items=>items.map(a=>a.href));
-    assert.equal(links.length,12);
+    assert.equal(links.length,18);
     assert.equal(new Set(links).size,links.length);
     for (const href of links) assert.equal((await page.request.get(href)).status(),200,href);
     await page.goto(new URL('/index.html#diagnostico',origin).href);
@@ -101,7 +103,7 @@ try {
   }
   const noJs = await browser.newPage({javaScriptEnabled:false,viewport:{width:320,height:568}});
   await noJs.goto(new URL('/blog/',origin).href);
-  assert.equal(await noJs.locator('.dt-card a').count(),3);
+  assert.equal(await noJs.locator('.dt-card a').count(),9);
   assert.ok(await noJs.getByRole('navigation',{name:'Principal',exact:true}).isVisible());
   await noJs.close();
 } finally { await browser.close(); }
