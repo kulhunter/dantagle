@@ -79,13 +79,16 @@ try {
     assert.equal(await page.locator('#contacto a[href^="mailto:"]').count(),0);
     await page.goto(new URL('/productos/#herramientas',origin).href);
     assert.equal(await page.locator('#herramientas a[href="/herramientas/"]').count(),1);
-    assert.deepEqual(await page.locator('[data-offer]').evaluateAll(cards=>cards.map(x=>x.dataset.offer)),['norma','rompehielo','rescate']);
-    assert.equal(await page.locator('main a[href="/cuento/"], main a[href="/tablero/"], main a[href="/citas/"]').count(),0);
+    assert.deepEqual(await page.locator('[data-offer]').evaluateAll(cards=>cards.map(x=>x.dataset.offer)),["norma", "rompehielo", "rescate", "escape", "expediente", "cuento", "tablero", "citas", "mascotas", "diario", "museo", "anuario", "karaoke", "premios", "cumplequiz", "bingoboda", "evento", "tesoro", "carta", "catalogo", "fidelizacion", "portafolio", "cv", "identidad", "acreditacion", "ruleta"]);
+    for (const key of ['cuento','tablero','citas']) {
+      const card = page.locator('[data-offer="'+key+'"]');
+      assert.equal(await card.locator('a[href="/'+key+'/"]').count(),1);
+    }
     for (const href of ['/previsita-aire-acondicionado/', '/cotizaciones/', '/cobro-claro/']) {
       assert.equal((await page.request.get(new URL(href,origin).href)).status(),200,href);
     }
     await page.goto(new URL('/regalos/',origin).href);
-    assert.deepEqual(await page.locator('[data-offer]').evaluateAll(cards=>cards.map(x=>x.dataset.offer)),['rompehielo','rescate']);
+    assert.deepEqual(await page.locator('[data-offer]').evaluateAll(cards=>cards.map(x=>x.dataset.offer)),["rompehielo", "rescate", "escape", "expediente", "cuento", "tablero", "citas", "mascotas", "diario", "museo", "anuario", "karaoke", "premios", "cumplequiz", "bingoboda", "evento", "tesoro"]);
     assert.equal((await page.request.get(new URL('/blog/grabar-tres-reels-en-una-sesion.html',origin).href)).status(),200);
 
     await page.goto(new URL('/blog.html',origin).href);
