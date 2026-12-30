@@ -1,4 +1,4 @@
-// Dantagle checkout | Rompehielo pricing v2, campaña Que no se enfríe la noche. Fuente: workers/dantagle-checkout/index.mjs
+// Dantagle checkout | compilado para Editar código de Cloudflare. No contiene claves. Fuente: workers/dantagle-checkout/index.mjs
 
 // taller/print.js
 (() => {
@@ -312,21 +312,12 @@ function validateAppearance(v, names = []) {
 var PRICE = 9990;
 var COUNT = 54;
 var EXTENSION_PRICE = 5e3;
-var PRINT_PRICE = 34990;
-var PRINT_EXTENSION_PRICE = 2e4;
-var BUNDLE_PRICE = 54990;
-var PRICING_VERSION = 2;
+var PRINT_PRICE = 2e4;
 var MAX_COUNT = COUNT * 2;
-function priceBreakdown(count, physical = false) {
+var priceFor = (count, physical = false) => {
   if (![COUNT, MAX_COUNT].includes(count)) throw Error("Cantidad de cartas inválida.");
-  const expanded = count === MAX_COUNT, digital = PRICE + (expanded ? EXTENSION_PRICE : 0), printing = physical ? PRINT_PRICE + (expanded ? PRINT_EXTENSION_PRICE : 0) : 0, subtotal = digital + printing, discount = physical && expanded ? subtotal - BUNDLE_PRICE : 0;
-  return { digital, printing, subtotal, discount, total: subtotal - discount };
-}
-var priceFor = (count, physical = false) => priceBreakdown(count, physical).total;
-function excludedShippingDestination(...parts) {
-  const normalized = parts.join(" ").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ");
-  return /\b(?:punta arenas|isla de pascua|rapa nui|hanga roa)\b/.test(normalized);
-}
+  return PRICE + (count === MAX_COUNT ? EXTENSION_PRICE : 0) + (physical ? PRINT_PRICE : 0);
+};
 var CONTEXTS = {
   tinder_primera_cita: "Primera cita",
   cita_ambigua: "Nos estamos conociendo",
@@ -773,8 +764,7 @@ function shippingData(v, email) {
     if (typeof v[k] !== "string" || v[k].length > max || !v[k].trim() && k !== "shippingNote") fail(400, "Completa los datos de despacho.");
     out[k] = clean2(v[k]);
   }
-  if (excludedShippingDestination(out.commune, out.address)) fail(400, "El despacho incluido no cubre Punta Arenas, Rapa Nui ni Isla de Pascua.");
-  if (!REGIONS.includes(out.region) || !/^\+?[0-9 ()-]{8,25}$/.test(out.phone) || out.phone.replace(/\D/g, "").length < 8 || v.continental !== true) fail(400, "Confirma teléfono, región, dirección y cobertura de Blue Express.");
+  if (!REGIONS.includes(out.region) || !/^\+?[0-9 ()-]{8,25}$/.test(out.phone) || out.phone.replace(/\D/g, "").length < 8 || v.continental !== true) fail(400, "Verifica teléfono, región y dirección de despacho en Chile continental.");
   return out;
 }
 async function rompePayload(row, env) {
@@ -1026,7 +1016,7 @@ var index_default = {
       if (path === API + "/config" && req.method === "GET") {
         const p = productOf(u.searchParams.get("product") || "mision");
         if (!p) fail(400, "Producto desconocido.");
-        return json({ enabled: enabled(env) && sellable(env, p), mode: mode(env), amount: PRODUCTS[p].amount, currency: "CLP", expiresDays, product: p, delivery: p === "rompehielo" || collectionKeys.includes(p) ? "experience+pdf" : PRODUCTS[p].digital ? "experience" : "pdf", ...p === "rompehielo" ? { options: { designVersion: 1, extension: { cards: COUNT, amount: EXTENSION_PRICE }, physical: { enabled: printEnabled(env) && enabled(env) && sellable(env, p), amount: PRINT_PRICE, pricingVersion: PRICING_VERSION, extensionAmount: PRINT_EXTENSION_PRICE, bundleTotal: BUNDLE_PRICE, baseTotal: priceFor(COUNT, true), extendedTotal: priceFor(MAX_COUNT, true) } } } : {} });
+        return json({ enabled: enabled(env) && sellable(env, p), mode: mode(env), amount: PRODUCTS[p].amount, currency: "CLP", expiresDays, product: p, delivery: p === "rompehielo" || collectionKeys.includes(p) ? "experience+pdf" : PRODUCTS[p].digital ? "experience" : "pdf", ...p === "rompehielo" ? { options: { designVersion: 1, extension: { cards: COUNT, amount: EXTENSION_PRICE }, physical: { enabled: printEnabled(env) && enabled(env) && sellable(env, p), amount: PRINT_PRICE } } } : {} });
       }
       const routes = { session: newSession, orders: createOrder, status, recover, share, gift, download, "rompehielo-fulfillment": fulfillment };
       const name = path.startsWith(API + "/") ? path.slice(API.length + 1) : "", cb = name === "confirmation" || name === "return";

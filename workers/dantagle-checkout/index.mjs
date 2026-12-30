@@ -1,6 +1,6 @@
 import { validateCollection, keys as collectionKeys } from "../../coleccion/model.mjs";
 import {makePDF} from "./pdf.mjs";
-import {validateDeck,priceFor,COUNT,MAX_COUNT,PRICE,EXTENSION_PRICE,PRINT_PRICE,PRINT_EXTENSION_PRICE,BUNDLE_PRICE,PRICING_VERSION,excludedShippingDestination} from "../../rompehielo/deck.mjs";
+import {validateDeck,priceFor,COUNT,MAX_COUNT,PRICE,EXTENSION_PRICE,PRINT_PRICE} from "../../rompehielo/deck.mjs";
 // Dan Tagle checkout — Flow REST integration. Never expose credentials to clients.
 const APP = "https://dantagle.cl";
 const API = "/api/checkout/v1";
@@ -204,8 +204,7 @@ function shippingData(v,email){
   if(typeof v[k]!=="string"||v[k].length>max||(!v[k].trim()&&k!=="shippingNote"))fail(400,"Completa los datos de despacho.");
   out[k]=clean(v[k]);
  }
- if(excludedShippingDestination(out.commune,out.address))fail(400,"El despacho incluido no cubre Punta Arenas, Rapa Nui ni Isla de Pascua.");
- if(!REGIONS.includes(out.region)||!/^\+?[0-9 ()-]{8,25}$/.test(out.phone)||out.phone.replace(/\D/g,"").length<8||v.continental!==true)fail(400,"Confirma teléfono, región, dirección y cobertura de Blue Express.");
+ if(!REGIONS.includes(out.region)||!/^\+?[0-9 ()-]{8,25}$/.test(out.phone)||out.phone.replace(/\D/g,"").length<8||v.continental!==true)fail(400,"Verifica teléfono, región y dirección de despacho en Chile continental.");
  return out;
 }
 async function rompePayload(row,env){
@@ -395,7 +394,7 @@ export default {
   try{
    const u=new URL(req.url),path=u.pathname;
    if(u.origin!==APP)fail(404,"No encontrado.");
-   if(path===API+"/config"&&req.method==="GET"){const p=productOf(u.searchParams.get("product")||"mision");if(!p)fail(400,"Producto desconocido.");return json({enabled:enabled(env)&&sellable(env,p),mode:mode(env),amount:PRODUCTS[p].amount,currency:"CLP",expiresDays,product:p,delivery:p==="rompehielo"||collectionKeys.includes(p)?"experience+pdf":PRODUCTS[p].digital?"experience":"pdf",...(p==="rompehielo"?{options:{designVersion:1,extension:{cards:COUNT,amount:EXTENSION_PRICE},physical:{enabled:printEnabled(env)&&enabled(env)&&sellable(env,p),amount:PRINT_PRICE,pricingVersion:PRICING_VERSION,extensionAmount:PRINT_EXTENSION_PRICE,bundleTotal:BUNDLE_PRICE,baseTotal:priceFor(COUNT,true),extendedTotal:priceFor(MAX_COUNT,true)}}}:{})})}
+   if(path===API+"/config"&&req.method==="GET"){const p=productOf(u.searchParams.get("product")||"mision");if(!p)fail(400,"Producto desconocido.");return json({enabled:enabled(env)&&sellable(env,p),mode:mode(env),amount:PRODUCTS[p].amount,currency:"CLP",expiresDays,product:p,delivery:p==="rompehielo"||collectionKeys.includes(p)?"experience+pdf":PRODUCTS[p].digital?"experience":"pdf",...(p==="rompehielo"?{options:{designVersion:1,extension:{cards:COUNT,amount:EXTENSION_PRICE},physical:{enabled:printEnabled(env)&&enabled(env)&&sellable(env,p),amount:PRINT_PRICE}}}:{})})}
    const routes={session:newSession,orders:createOrder,status,recover,share,gift,download,"rompehielo-fulfillment":fulfillment};
    const name=path.startsWith(API+"/")?path.slice(API.length+1):"",cb=name==="confirmation"||name==="return";
    if(!cb&&!Object.hasOwn(routes,name))fail(404,"No encontrado.");
