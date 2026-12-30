@@ -1,0 +1,5 @@
+# Pin the original source; install with compatible CUDA PyTorch wheels on HF.
+heartlib @ git+https://github.com/HeartMuLa/heartlib.git@4406d1edaddbc0e0adcc94c1206e49c355be6f75
+gradio==6.2.0
+huggingface_hub>=0.34,<2
+spaces
