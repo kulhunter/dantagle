@@ -7,14 +7,14 @@ permissions:
   contents: read
 jobs:
   release:
-    if: github.event.before == 'b0aa477ca0420df0ee03ba78ef2de870da08d5f4'
+    if: github.event.before == 'ad40baa9ac009f8e236e5e39c29e29306d0473a2'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     concurrency: norma3-protected-course-activation
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: '4b17fcd3bd080ab7cfb3a0c0c856c260335b45e0'
+          ref: 'c7cf0b39f86e147b0564c48a2820415779142333'
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -32,7 +32,7 @@ jobs:
           path='reuse/course-activation.py'
           origin='https://dantagle.cl'
           p='/la-norma-de-3/pago/'
-          known_adapter='d99c72ab-2a05-4e70-b8ba-8a321caafe62'
+          known_adapter='25be4202-ddbf-4cff-9e71-dfea67762ec1'
           def require(ok,message):
               if not ok: raise RuntimeError(message)
           def oper(mode, **extra):
@@ -81,7 +81,7 @@ jobs:
           try:
               staff=oper('staff',**shared,N3_COURSE_ACTIVE_VERSION=base,
                  N3_STAFF_INTENT_DIGEST=hashlib.sha256(token.encode()).hexdigest(),
-                 N3_STAFF_INTENT_EXPIRES=str(int(time.time())+1200))['active_version']
+                 N3_STAFF_INTENT_EXPIRES=str(int(time.time())+1200),N3_STAFF_ALLOW_NEW_INTENT='1')['active_version']
               wait_config(False)
               test_headers={'Authorization':'Bearer '+token,'Origin':origin,'Content-Type':'application/x-www-form-urlencoded'}
               for delay in (1,3,6,10,15,20):
@@ -93,8 +93,15 @@ jobs:
                   raise RuntimeError('Staff build was not observable on the public edge')
               status,body,_=req(p+'validacion',b'email=not-an-email',test_headers,authorized=True)
               require(status==400,'Staff edge or provider-readiness check not confirmed (HTTP '+str(status)+')')
-              fields=urllib.parse.urlencode({'email':'norma3-checkout-qa@example.com'}).encode()
-              status,body,_=req(p+'validacion',fields,{'Authorization':'Bearer '+token,'Origin':origin,'Content-Type':'application/x-www-form-urlencoded'},authorized=True)
+              fields=urllib.parse.urlencode({'email':'dan.tagle+norma3-qa@gmail.com'}).encode()
+              status,body,kind=req(p+'validacion',fields,{'Authorization':'Bearer '+token,'Origin':origin,'Content-Type':'application/x-www-form-urlencoded'},authorized=True)
+              if kind.get_content_type()=='application/json':
+                  report=json.loads(body)
+                  stage=report.get('stage','')
+                  if isinstance(stage,str) and re.fullmatch(r'[a-z-]{3,40}',stage):
+                      safe={k:report[k] for k in ('http','code') if type(report.get(k)) is int and 0<=report[k]<=9999}
+                      raise RuntimeError('Flow create verification: '+stage+' '+json.dumps(safe))
+                  raise RuntimeError('Unexpected staff diagnostic response')
               if status!=200:
                   require(False,'Flow intent did not return an unpaid checkout; site remains closed (HTTP '+str(status)+')')
               parser=Links(); parser.feed(body.decode())
