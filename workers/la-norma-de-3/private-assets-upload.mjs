@@ -31,6 +31,17 @@ function validate(m){
  }
  return total<=40*MIB;
 }
+async function emptyBody(req){
+ const n=req.headers.get("Content-Length");
+ if((n!==null&&n!=="0")||req.headers.has("Content-Encoding"))return false;
+ if(!req.body)return true;
+ const rd=req.body.getReader();
+ try {
+  for(;;){const {value,done}=await rd.read();if(done)return true;
+   if(value?.byteLength){await rd.cancel();return false;}
+  }
+ }finally{rd.releaseLock();}
+}
 async function exactBody(req,size){
  const count=req.headers.get("Content-Length");
  if(count!==null&&(!/^\d{1,6}$/.test(count)||Number(count)!==size))return null;
@@ -71,7 +82,7 @@ export function uploadWorker(manifestJSON, clock=()=>Math.floor(Date.now()/1000)
    const query=(s,...args)=>db.prepare(s).bind(...args);
    const meta=()=>query("SELECT manifest_sha256,file_count,complete FROM private_asset_release WHERE id=?",release).first();
    if(path==="init"){
-    if(req.body)return out(400,{ok:false});
+    if(!(await emptyBody(req)))return out(400,{ok:false});
     await query("INSERT OR IGNORE INTO private_asset_release VALUES(?,?,?,0)",release,m.manifestSha256,m.files.length).run();
     const mark=await meta();
     if(!mark||mark.complete!==0||mark.file_count!==m.files.length||!same(mark.manifest_sha256,m.manifestSha256))return out(409,{ok:false});
@@ -83,7 +94,7 @@ export function uploadWorker(manifestJSON, clock=()=>Math.floor(Date.now()/1000)
    const mark=await meta();
    if(!mark||mark.complete!==0||mark.file_count!==m.files.length||!same(mark.manifest_sha256,m.manifestSha256))return out(409,{ok:false});
    if(path==="seal"){
-    if(req.body)return out(400,{ok:false});
+    if(!(await emptyBody(req)))return out(400,{ok:false});
     const files=await query("SELECT key,size,sha256 FROM private_asset_file WHERE release=?",release).all();
     const rows=new Map((files.results||[]).map(f=>[f.key,f]));
     if(rows.size!==m.files.length||m.files.some(f=>rows.get(f.key)?.size!==f.size||!same(rows.get(f.key)?.sha256,f.sha256)))return out(409,{ok:false});

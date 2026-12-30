@@ -20,7 +20,7 @@ jobs:
         working-directory: workers/la-norma-de-3
         run: |
           node --test secure-session/test.mjs private-assets.test.mjs private-assets-upload.test.mjs protected-disabled.test.mjs
-      - name: Aislar aula y carga temporal sin configurar ningún pago
+      - name: Actualizar solo el importador temporal sin habilitar pagos
         working-directory: workers/la-norma-de-3
         shell: bash
         env:
@@ -33,7 +33,7 @@ jobs:
           set -euo pipefail
           export N3_PROTECTED_RATE_KEY="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
           echo "::add-mask::$N3_PROTECTED_RATE_KEY"
-          python3 deploy-protected-disabled.py protected
+          # Existing fail-closed learner route stays untouched.
           export N3_UPLOAD_MANIFEST_GZ_B64="$(cat buyer-asset-allowlist.sha256.gz.b64.txt)"
           export N3_UPLOAD_START="$(date -u +%s)"
           export N3_UPLOAD_EXPIRES="$((N3_UPLOAD_START+1800))"
