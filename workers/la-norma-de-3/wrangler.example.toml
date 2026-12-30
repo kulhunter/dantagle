@@ -1,0 +1,19 @@
+name = "dantagle-course-checkout"
+main = "worker.mjs"
+compatibility_date = "2026-01-01"
+workers_dev = false
+preview_urls = false
+# Add the verified dantagle.cl zone route through Cloudflare after sandbox testing.
+# Scope only the storefront subpath /la-norma-de-3/pago/*.
+[vars]
+SITE_ORIGIN = "https://dantagle.cl"
+FLOW_MODE = "sandbox"
+CHECKOUT_ENABLED = "0"
+# Add verified D1 and private R2 identifiers. Never give this bucket a public URL.
+# [[d1_databases]]
+# binding = "ORDERS"
+# database_name = "dantagle-course-checkout"
+# database_id = "<D1 database ID>"
+# [[r2_buckets]]
+# binding = "LESSONS"
+# bucket_name = "<private bucket name>"
