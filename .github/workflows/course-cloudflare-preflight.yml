@@ -18,7 +18,7 @@ jobs:
         shell: bash
         run: |
           python3 - <<'PY'
-          import json, os, re, urllib.request
+          import json, os, re, urllib.request, urllib.error
           token = os.environ.get('CF_TOKEN','')
           account = os.environ.get('CF_ACCOUNT','')
           print('Cloudflare token configurado:', bool(token))
@@ -42,4 +42,29 @@ jobs:
                   except Exception:
                       continue
               print('Cloudflare verificado activo:', active)
+          def get(path):
+              try:
+                  req = urllib.request.Request('https://api.cloudflare.com/client/v4'+path,headers={'Authorization':'Bearer '+token})
+                  with urllib.request.build_opener(NoRedirect()).open(req,timeout=9) as res:
+                      payload = json.load(res)
+                  return res.status, payload.get('result') if payload.get('success') is True else None
+              except urllib.error.HTTPError as err:
+                  return err.code, None
+              except Exception:
+                  return 0, None
+          if token:
+              zstatus, zones = get('/zones?name=dantagle.cl')
+              zones = [z for z in zones or [] if z.get('name') == 'dantagle.cl' and z.get('status') == 'active']
+              print('Cloudflare zona exacta activa:', zstatus, len(zones)==1)
+              if len(zones)==1:
+                  a = zones[0].get('account',{}).get('id','')
+                  z = zones[0].get('id','')
+                  if re.fullmatch('[0-9a-f]{32}',a) and re.fullmatch('[0-9a-f]{32}',z):
+                      for service, endpoint in [
+                          ('D1','/accounts/'+a+'/d1/database?per_page=10'),
+                          ('R2','/accounts/'+a+'/r2/buckets?per_page=10'),
+                          ('Workers','/accounts/'+a+'/workers/scripts'),
+                          ('Rutas','/zones/'+z+'/workers/routes')]:
+                          status, result = get(endpoint)
+                          print('Permiso Cloudflare '+service+':', status, result is not None)
           PY
