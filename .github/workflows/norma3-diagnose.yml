@@ -1,0 +1,111 @@
+name: Diagnose the existing unpaid course verification without creating an order
+on:
+  push:
+    branches: ['feature/la-norma-de-3-flow-sandbox']
+    paths: ['.github/workflows/norma3-diagnose.yml']
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    if: github.event.before == 'c7cf0b39f86e147b0564c48a2820415779142333'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    concurrency: norma3-protected-course-activation
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'c7cf0b39f86e147b0564c48a2820415779142333'
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify diagnostic and checkout contract
+        working-directory: workers/la-norma-de-3
+        run: node --test reuse/protected-entry.test.mjs reuse/service-core/test.mjs
+      - name: Verify existing unpaid intent using Flow read-only lookup
+        working-directory: workers/la-norma-de-3
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import datetime,hashlib,json,os,re,secrets,subprocess,time,urllib.request,urllib.error
+          origin='https://dantagle.cl'
+          old='d99c72ab-2a05-4e70-b8ba-8a321caafe62'
+          def operation(script,mode,**extra):
+              env=os.environ | extra
+              r=subprocess.run(['python3','reuse/'+script,mode],env=env,capture_output=True,text=True)
+              if r.returncode: raise RuntimeError('Unexpected control-plane state at '+mode)
+              return json.loads(r.stdout)
+          def cf(path,data=None):
+              headers={'Authorization':'Bearer '+os.environ['CLOUDFLARE_API_TOKEN'],'Accept':'application/json','Content-Type':'application/json'}
+              url='https://api.cloudflare.com/client/v4'+path
+              with urllib.request.urlopen(urllib.request.Request(url,headers=headers,data=None if data is None else json.dumps(data).encode()),timeout=15) as r:
+                  raw=json.load(r)
+                  if raw.get('success') is not True: raise RuntimeError('Cloudflare did not verify operation')
+                  return raw['result']
+          def req(path, bearer=None,post=False):
+              h={'Origin':origin,'User-Agent':'Mozilla/5.0 Course release verifier','Cache-Control':'no-cache'}
+              if bearer:h['Authorization']='Bearer '+bearer
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(origin+path,headers=h,data=b'' if post else None),timeout=18) as r:
+                      return r.status, r.read(100000), r.headers.get_content_type()
+              except urllib.error.HTTPError as e:
+                  return e.status,e.read(100000),e.headers.get_content_type()
+          def configs():
+              out=[]
+              for slug in ('videojuego-personalizado-para-parejas','rompehielo','mision'):
+                  status,body,_=req('/api/checkout/v1/config?product='+slug)
+                  if status!=200:raise RuntimeError('Legacy config read failed')
+                  out.append(json.loads(body))
+              return out
+          def course(mode,**extra):
+              return operation('course-activation.py',mode,N3_COURSE_ACTIVATION_MODE=mode,**extra)
+          pin=course('inspect')
+          if pin['legacy_version']!=old:raise RuntimeError('Unexpected Rescate deployment')
+          closed=pin['pin']
+          if json.loads(req('/la-norma-de-3/pago/disponibilidad')[1]).get('available') is not False:
+              raise RuntimeError('Course unexpectedly open; stop')
+          baseline=configs()
+          draft=operation('rescate-draft-only.py','upload-diagnostic',N3_RESCATE_DRAFT_UPLOAD_APPROVED='1',N3_RESCATE_BASE_VERSION=old)['created_nonserving_version']
+          zones=cf('/zones?name=dantagle.cl')
+          if len(zones)!=1 or zones[0]['name']!='dantagle.cl':raise RuntimeError('Expected site zone missing')
+          d='/accounts/'+zones[0]['account']['id']+'/workers/scripts/dantagle-rescate/deployments'
+          def live():
+              return [(x['version_id'],x['percentage']) for x in cf(d)['deployments'][0]['versions']]
+          def deploy(v):
+              cf(d,{'strategy':'percentage','versions':[{'version_id':v,'percentage':100}]})
+          if live()!=[(old,100)]:raise RuntimeError('Existing Worker changed after draft')
+          deploy(draft)
+          try:
+              for delay in (2,4,6):
+                  time.sleep(delay)
+                  if live()==[(draft,100)] and configs()==baseline:break
+              else:raise RuntimeError('Existing products changed')
+          except Exception:
+              if live()==[(draft,100)]:deploy(old)
+              raise
+          print('Legacy checkout configurations unchanged; read-only diagnostic adapter active:',draft)
+          # From 15:29:45Z to 15:31:00Z; the only attempt was at 15:30:19Z.
+          token=secrets.token_urlsafe(32)
+          shared={'N3_COURSE_CLOSED_BASE':closed,'N3_RESCATE_ACTIVE_VERSION':draft}
+          try:
+              staff=course('staff',**shared,N3_COURSE_ACTIVE_VERSION=closed,
+                 N3_STAFF_INTENT_DIGEST=hashlib.sha256(token.encode()).hexdigest(),
+                 N3_STAFF_INTENT_EXPIRES=str(int(time.time())+900),
+                 N3_DIAG_FROM='1798644585',N3_DIAG_UNTIL='1798644660')['active_version']
+              for delay in (2,4,8,12,20):
+                  time.sleep(delay)
+                  s,b,m=req('/la-norma-de-3/pago/validacion-diagnostico',token,True)
+                  if s==200 and m=='application/json':
+                      result=json.loads(b)
+                      break
+              else:raise RuntimeError('Read-only diagnosis did not reach the active edge')
+              if set(result)!= {'stage','http','code','status'} or not re.fullmatch(r'[a-z-]{3,40}',result.get('stage','')) or any(not (result[k] is None or type(result[k]) is int and 0<=result[k]<=9999) for k in ('http','code','status')):
+                  raise RuntimeError('Unsafe diagnostic output excluded')
+              print('Course read-only verification:',json.dumps(result))
+          finally:
+              current=course('inspect')['pin']
+              if current!=closed:
+                  course('rollback',**shared,N3_COURSE_ACTIVE_VERSION=current)
+              print('Course restored to original closed version. No new order or charge requested.')
+          PY
