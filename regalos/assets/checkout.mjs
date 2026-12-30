@@ -28,5 +28,6 @@ export function save(info){
 }
 export const engines = {
   eventos:()=>import('./eventos.mjs'), parejas:()=>import('./parejas.mjs'), juegos:()=>import('./juegos.mjs'),
-  familia:()=>import('./familia.mjs'), herramientas:()=>import('./herramientas.mjs')
+  familia:()=>import('./familia.mjs'), herramientas:()=>import('./herramientas.mjs'),
+  download:()=>import('./download.mjs')
 };
