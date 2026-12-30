@@ -1,0 +1,86 @@
+name: Activate the internal course adapter while preserving existing checkouts
+on:
+  push:
+    branches: ['ops/norma3-rescate-preflight']
+    paths: ['.github/workflows/norma3-activate-rescate-adapter.yml']
+permissions: {}
+jobs:
+  activate:
+    if: github.event.before == '335f82fbad82af980e03130ce1f98aab45ccef1b'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency: norma3-live-rescate-adapter
+    steps:
+      - name: Deploy the reviewed version and verify old product configuration
+        shell: bash
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json,os,subprocess,time,urllib.error,urllib.request
+          api='https://api.cloudflare.com/client/v4'
+          old='c109ec5e-1cf9-4e88-adba-7c86aab25404'
+          new='d99c72ab-2a05-4e70-b8ba-8a321caafe62'
+          def call(path, data=None):
+              h={'Authorization':'Bearer '+os.environ['CF_TOKEN'],'Accept':'application/json'}
+              if data is not None:
+                  h['Content-Type']='application/json'
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(api+path,headers=h,data=None if data is None else json.dumps(data).encode()),timeout=15) as r:
+                      ans=json.load(r)
+              except urllib.error.HTTPError as e:
+                  raise RuntimeError('Cloudflare HTTP '+str(e.code)) from None
+              if ans.get('success') is not True:
+                  raise RuntimeError('Cloudflare did not confirm operation')
+              return ans['result']
+          def require(x,label):
+              if not x: raise RuntimeError(label)
+          def check_public():
+              state={}
+              for slug,enabled,amount in [('videojuego-personalizado-para-parejas',True,9990),('rompehielo',True,9990),('mision',False,19900)]:
+                  text=subprocess.check_output(['curl','-fsS','--max-time','7','https://dantagle.cl/api/checkout/v1/config?product='+slug],text=True)
+                  data=json.loads(text)
+                  require(data['mode']=='production' and data['enabled'] is enabled and data['amount']==amount,'Legacy product configuration differs')
+                  state[slug]=data
+              return state
+          z=call('/zones?name=dantagle.cl')
+          require(len(z)==1 and z[0]['name']=='dantagle.cl','Expected domain missing')
+          a=z[0]['account']['id']
+          name='dantagle-rescate'
+          d='/accounts/'+a+'/workers/scripts/'+name+'/deployments'
+          modern='/accounts/'+a+'/workers/workers/'+name+'/versions/'
+          def active():
+              return [(i['version_id'],i['percentage']) for i in call(d)['deployments'][0]['versions']]
+          def deploy(v):
+              call(d,{'strategy':'percentage','versions':[{'version_id':v,'percentage':100}]})
+          if active()==[(new,100)]:
+              check_public()
+              print('Already active, verified existing products unchanged.')
+              raise SystemExit(0)
+          require(active()==[(old,100)],'Current deployment changed; stopped')
+          before,after=call(modern+old),call(modern+new)
+          require(before['compatibility_date']==after['compatibility_date'] and before.get('compatibility_flags')==after.get('compatibility_flags'),'Runtime config changed')
+          bm=lambda v:{b['name']:b for b in v['bindings']}
+          require(bm(before)==bm(after),'Binding metadata changed')
+          require(set(after.get('exports',{}))=={'default','Norma3Flow'},'Expected named export missing')
+          baseline=check_public()
+          require(active()==[(old,100)],'Active version changed during preflight')
+          deploy(new)
+          try:
+              ok=False
+              for delay in (2,4,6):
+                  time.sleep(delay)
+                  try:
+                      ok=active()==[(new,100)] and check_public()==baseline
+                  except (OSError,RuntimeError,KeyError,ValueError,subprocess.CalledProcessError):
+                      ok=False
+                  if ok: break
+              require(ok,'Post-deploy verification differed')
+          except Exception:
+              if active()==[(new,100)]:
+                  deploy(old)
+                  require(active()==[(old,100)],'Rollback not verified; inspect deployment immediately')
+                  print('Rolled back after failed legacy regression verification.')
+              raise
+          print('Internal Norma3Flow adapter active. Rescate, Rompehielo and MISIÓN public config exactly unchanged.')
+          PY
