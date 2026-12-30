@@ -1,0 +1,32 @@
+name: Validate and upload non-live course checkout draft
+on:
+  push:
+    branches: ['feature/la-norma-de-3-flow-sandbox']
+    paths: ['.github/workflows/norma3-rescate-nonlive.yml']
+permissions:
+  contents: read
+jobs:
+  draft:
+    if: github.event.before == 'ba865e0864945429a2384be27d2caed994f402d6'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'ba865e0864945429a2384be27d2caed994f402d6'
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Course and private delivery integration tests
+        working-directory: workers/la-norma-de-3
+        run: node --test reuse/protected-entry.test.mjs reuse/service-core/test.mjs
+      - name: Upload one inactive version, never route or deploy
+        working-directory: workers/la-norma-de-3
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          N3_RESCATE_DRAFT_UPLOAD_APPROVED: '1'
+          N3_RESCATE_BASE_VERSION: 'c109ec5e-1cf9-4e88-adba-7c86aab25404'
+        run: |
+          python3 reuse/rescate-draft-only.py inspect
+          python3 reuse/rescate-draft-only.py upload-draft

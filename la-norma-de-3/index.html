@@ -54,10 +54,17 @@
 <section class="section" id="compra"><div class="wrap offer">
 <div><p class="index">Estudio DanTagle / Aula digital</p><h2>Haz tus primeros tres videos.</h2><p>El curso incluye el método, ejemplos aplicados y plantillas de trabajo para que puedas seguir creando cuando terminen las lecciones.</p><ul class="deliverables"><li>9 lecciones animadas con locución</li><li>3 guías y un calendario editable de 12 publicaciones</li><li>Guías y plantillas descargables · las clases se ven en el aula</li></ul></div>
 <aside class="price" aria-label="Precio y disponibilidad del curso"><p class="index">Curso completo</p><p class="amount">$7.990 <small>CLP</small></p><p class="terms">Un solo pago · Sin suscripción</p>
-<!-- CHECKOUT_GATE_START: Replace button and status only once end-to-end payment and delivery are verified. -->
-<button type="button" class="button primary" disabled aria-describedby="checkout-info">Compra aún no habilitada</button>
-<p id="checkout-info" class="status">Estamos preparando el pago y la entrega del acceso. En esta página todavía no se realizan cobros.</p>
-<!-- CHECKOUT_GATE_END -->
+<!-- Checkout stays closed unless the production Worker confirms availability. -->
+<div id="checkout-closed">
+<button type="button" class="button primary" disabled aria-describedby="checkout-info">Compra no disponible</button>
+</div>
+<p id="checkout-info" class="status" role="status">La compra no está disponible en este momento. Puedes ver la muestra y revisar el programa.</p>
+<form id="checkout-form" action="/la-norma-de-3/pago/start" method="post" hidden>
+<p><label for="checkout-email">Correo electrónico para el pago</label><br>
+<input id="checkout-email" name="email" type="email" autocomplete="email" required maxlength="254" disabled style="width:100%;max-width:100%;box-sizing:border-box;font:inherit;padding:.7rem;margin-top:.35rem;border:1px solid #627266;border-radius:.5rem;color:#151f19;background:#fff"></p>
+<button id="checkout-submit" class="button primary" type="submit" disabled aria-describedby="checkout-info">Ir al pago seguro</button>
+</form>
+<p class="status">¿Ya compraste? <a href="/la-norma-de-3/pago/estado">Revisa tu compra</a> o <a href="/la-norma-de-3/pago/recuperar">recupera tu acceso</a>.</p>
 </aside></div></section>
 
 <section class="section faq"><div class="wrap faq-in"><div><p class="index">Antes de partir</p><h2>Preguntas frecuentes.</h2></div>
@@ -65,5 +72,29 @@
 </div></section>
 </main>
 <footer><div class="wrap foot"><span>La Norma de 3 · Estudio DanTagle</span><a href="https://dantagle.cl/">Ir a dantagle.cl</a></div></footer>
+<script>
+(async () => {
+  if (location.origin !== "https://dantagle.cl") return;
+  const form = document.getElementById("checkout-form");
+  const email = document.getElementById("checkout-email");
+  const submit = document.getElementById("checkout-submit");
+  const closed = document.getElementById("checkout-closed");
+  const status = document.getElementById("checkout-info");
+  try {
+    const response = await fetch("/la-norma-de-3/pago/disponibilidad", {
+      credentials: "same-origin", mode: "same-origin", cache: "no-store",
+      redirect: "error", headers: { Accept: "application/json" }
+    });
+    if (!response.ok || !/^application\/json(?:\s*;|$)/i.test(response.headers.get("content-type") || "")) return;
+    const offer = await response.json();
+    if (!offer || offer.available !== true || offer.amount !== 7990 || offer.currency !== "CLP") return;
+    status.textContent = "Pago único de $7.990 CLP mediante Flow. El acceso se habilita una vez confirmado el pago.";
+    closed.hidden = true;
+    email.disabled = false;
+    submit.disabled = false;
+    form.hidden = false;
+  } catch { /* The default UI remains closed if availability cannot be verified. */ }
+})();
+</script>
 </body>
 </html>
