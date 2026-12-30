@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-      - name: Probar aislamiento del contenido de prueba
+      - name: Probar aislamiento y diagnóstico privado
         working-directory: workers/la-norma-de-3
         run: node sandbox-test.mjs
       - name: Desplegar prueba sin modificar producción

@@ -66,6 +66,9 @@ def query(account,dbid,sql):
     need(isinstance(ret,list) and len(ret)==1 and ret[0].get("success") is True,"D1 statement was not verified.")
     return ret[0].get("results",[])
 
+def route_pattern(item):
+    return str(item.get("pattern","")).removeprefix("https://")
+
 def main():
     need(binding("COURSE_SANDBOX_DEPLOY_APPROVED")=="1","No explicit sandbox deployment authorization flag set.")
     need(binding("GITHUB_REPOSITORY")=="kulhunter/dantagle" and binding("GITHUB_REF")=="refs/heads/feature/la-norma-de-3-flow-sandbox","Unexpected repo or branch. No operations executed.")
@@ -82,7 +85,7 @@ def main():
     routes_path=f"/zones/{zone}/workers/routes"
     routes=api("GET",routes_path)
     need(isinstance(routes,list),"Failed to verify route inventory.")
-    same=[r for r in routes if str(r.get("pattern","")).removeprefix("https://")==ROUTE]
+    same=[r for r in routes if route_pattern(r)==ROUTE]
     need(len(same)<=1 and all(r.get("script")==SCRIPT for r in same),"Isolated route has a different owner; stopped.")
     configs=api("GET",f"{base}/workers/scripts/{SCRIPT}/settings",missing=True)
     if configs is not None:
@@ -110,7 +113,7 @@ def main():
     need(isinstance(aliases,dict) and aliases.get("enabled") is False and aliases.get("previews_enabled") is False,"Could not verify worker preview/default domains were disabled. Route not changed.")
     if not same:api("POST",routes_path,{"pattern":ROUTE,"script":SCRIPT})
     verify=api("GET",routes_path)
-    need(any(r.get("pattern")==ROUTE and r.get("script")==SCRIPT for r in verify),"Cannot verify isolated route.")
+    need(any(route_pattern(r)==ROUTE and r.get("script")==SCRIPT for r in verify),"Cannot verify isolated route.")
     print("Authorized fixture-only sandbox deployed on the isolated route. No real course, R2, production Flow, or billing settings were touched.")
 
 if __name__=="__main__":

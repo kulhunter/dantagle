@@ -1,4 +1,4 @@
-import { worker } from "./sandbox-core.mjs";
+import { worker, signed } from "./sandbox-core.mjs";
 
 const ORIGIN = "https://dantagle.cl";
 const BASE = "/la-norma-de-3/pago-sandbox/";
@@ -32,6 +32,20 @@ async function auth(req, env){
  let diff=0;for(let i=0;i<hash.length;i++)diff|=hash[i]^known[i];
  return diff===0;
 }
+async function diagnose(env){
+ const endpoint="https://sandbox.flow.cl/api/payment/getStatus";
+ const report={status:0,json:false,locationStaysSandbox:false};
+ try {
+  const qs=await signed(env.FLOW_SANDBOX_SECRET_KEY,{apiKey:env.FLOW_SANDBOX_API_KEY,token:"synthetic-n3-does-not-exist"});
+  const r=await fetch(endpoint+"?"+qs,{method:"GET",redirect:"manual",headers:{Accept:"application/json"},signal:AbortSignal.timeout(8000)});
+  report.status=r.status;
+  report.json=/^application\/json(?:;|$)/i.test(r.headers.get("Content-Type")||"");
+  const loc=r.headers.get("Location");
+  if(loc){const target=new URL(loc,endpoint);report.locationStaysSandbox=target.origin==="https://sandbox.flow.cl"&&!target.username&&!target.password;}
+  await r.body?.cancel();
+ }catch{/* No provider body, exception details or target URL is exposed. */}
+ return new Response(JSON.stringify(report),{status:200,headers:{...common,"Content-Type":"application/json; charset=utf-8"}});
+}
 const core=worker();
 export default Object.freeze({
  async fetch(req,env){
@@ -44,6 +58,7 @@ export default Object.freeze({
   if(endpoint!=="confirmar"&&!(await auth(req,env))){
     return refuse("Acceso de laboratorio restringido.",401,{"WWW-Authenticate":'Basic realm="Norma3 sandbox privado", charset="UTF-8"'});
   }
+  if(endpoint==="diagnostico")return req.method==="GET"?diagnose(env):refuse("No encontrado.",404);
   if(endpoint===""&&req.method==="GET"){
    return new Response(`<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Laboratorio Flow</title><h1>Checkout de laboratorio</h1><p>Solo para personal autorizado. Cuenta, pago y descarga de prueba; no se cobra y no contiene el curso.</p><form action="${BASE}start" method="post"><label>Correo sandbox <input name="email" type="email" required></label><button>Crear orden sintética de $7.990 CLP</button></form><p><a href="${BASE}estado">Ver estado</a></p>`,{headers:{...common,"Content-Type":"text/html; charset=utf-8","Content-Security-Policy":"default-src 'none'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"}});
   }
