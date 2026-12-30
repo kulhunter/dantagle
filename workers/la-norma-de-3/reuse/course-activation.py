@@ -61,6 +61,12 @@ def main():
    digest=env("N3_STAFF_INTENT_DIGEST");exp=int(env("N3_STAFF_INTENT_EXPIRES"))
    need(re.fullmatch("[0-9a-f]{64}",digest) and int(time.time())+60<exp<=int(time.time())+3600,"Staff digest/expiry invalid.")
    add("N3_STAFF_INTENT_DIGEST",digest,True);add("N3_STAFF_INTENT_EXPIRES",str(exp))
+   if env("N3_STAFF_ALLOW_NEW_INTENT")=="1":
+    add("N3_STAFF_CREATE_ENABLED","1")
+   else:
+    start=int(env("N3_DIAG_FROM"));end=int(env("N3_DIAG_UNTIL"));now=int(time.time())
+    need(now-86400<=start<end<=now and end-start<=180,"Invalid window for scoped read-only diagnosis.")
+    add("N3_DIAG_FROM",str(start));add("N3_DIAG_UNTIL",str(end))
   else:
    add("N3_PUBLIC_CHECKOUT","true");add("N3_RELEASE_GATE",APPROVAL)
   settings={k:closed[k] for k in ("compatibility_date","compatibility_flags","observability","usage_model","limits","placement","cache_options") if closed.get(k) is not None}
