@@ -7,14 +7,14 @@ permissions:
   contents: read
 jobs:
   release:
-    if: github.event.before == 'f12a0b8a4181f9371d944d6d956ed4d73b8de404'
+    if: github.event.before == 'ed7de3b49f90ee0e723ea5998195efb522a0f7d4'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     concurrency: norma3-protected-course-activation
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 'f12a0b8a4181f9371d944d6d956ed4d73b8de404'
+          ref: '4b17fcd3bd080ab7cfb3a0c0c856c260335b45e0'
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -97,7 +97,23 @@ jobs:
                   if u.scheme=='https' and u.hostname in {'flow.cl','www.flow.cl','web.flow.cl','api.flow.cl'} and urllib.parse.parse_qs(u.query).get('token'):
                       choices.append(link)
               require(len(choices)==1,'Expected one real hosted Flow checkout link')
-              require(any(c.name for c in cookie),'No private order session issued')
+              # A GET to the verified provider site is display-only; no card or payment POST.
+              clean_get=urllib.request.build_opener(NoExternalRedirect)
+              url=choices[0]
+              for attempt in range(5):
+                  if attempt:
+                      u=urllib.parse.urlsplit(url)
+                      require(u.scheme=='https' and u.hostname in {'flow.cl','www.flow.cl','web.flow.cl','api.flow.cl'} and not (u.username or u.password or u.port),'Flow redirected to an unexpected provider')
+                  try:
+                      with clean_get.open(urllib.request.Request(url,headers={'Accept':'text/html','User-Agent':'Mozilla/5.0'}),timeout=12) as r:
+                          require(r.status==200 and r.headers.get_content_type()=='text/html','Flow hosted checkout not confirmed')
+                      break
+                  except urllib.error.HTTPError as e:
+                      require(e.code in (301,302,303,307,308) and e.headers.get('Location'),'Flow hosted checkout rejected the visit (HTTP '+str(e.code)+')')
+                      url=urllib.parse.urljoin(url,e.headers['Location'])
+              else:
+                  raise RuntimeError('Flow hosted checkout redirected repeatedly')
+              require(any(c.name and c.secure for c in cookie),'No private order session issued')
               require(req(p+'aula/',authorized=True)[0]==401 and req(p+'aula/lecciones/01.mp4',authorized=True)[0]==401,'Unpaid order unexpectedly authorized')
               require(req(p+'aula/')[0]==401 and config(False),'Anonymous protection not verified')
               print('Real Flow created a CLP order with a hosted link, no payment submitted; unpaid and anonymous access denied.')
