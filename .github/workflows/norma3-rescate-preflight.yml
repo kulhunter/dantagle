@@ -55,4 +55,15 @@ jobs:
               if name=='metadata':
                   data=json.loads(part.get_payload(decode=True))
                   print('Main module:',safe_name(data.get('main_module') or data.get('body_part')))
+          key=active['versions'][0]['version_id']
+          for label, suffix in [('Modern named Worker', '/workers/workers/dantagle-rescate/versions/'), ('Legacy script version','/workers/scripts/dantagle-rescate/versions/')]:
+              try:
+                  version=payload('/accounts/'+a+suffix+key+'?include=modules')
+              except RuntimeError as err:
+                  print(label, str(err))
+                  continue
+              print(label,'root fields:', sorted(version.keys()))
+              print(label,'resources fields:', sorted((version.get('resources') or {}).keys()))
+              modules=version.get('modules') or []
+              for item in modules: print(label,'module:',safe_name(item.get('name')), sorted(item.keys()))
           PY
