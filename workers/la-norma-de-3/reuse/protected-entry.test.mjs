@@ -43,6 +43,7 @@ test("protected production route uses short session and streaming asset DB over 
  assert.equal((await req("start",{body:"email=fixture%40example.test"})).status,503);
  assert.equal(calls,0);
  const staffToken="a".repeat(43);
+ env.N3_STAFF_CREATE_ENABLED="1";
  env.N3_STAFF_INTENT_DIGEST=createHash("sha256").update(staffToken).digest("hex");
  env.N3_STAFF_INTENT_EXPIRES=String(Math.floor(Date.now()/1000)+60);
  assert.equal((await req("validacion",{body:"email=fixture%40example.test"})).status,404);
@@ -79,6 +80,22 @@ test("unrecognized Flow number types, unknown statuses, mismatched amount and of
  }
  for(const bad of [null,[],{url:"https://example.test/checkout",flowOrder:8080,token:"synthetic-test-123"},{url:"https://api.flow.cl/checkout",flowOrder:"8080",token:"synthetic-test-123"}]){
   const rpc=norma3Flow(credentials,()=>Promise.resolve(Response.json(bad)));
-  assert.deepEqual(await rpc.create(id,"fixture@example.test"),{ok:false,reason:"gateway-unavailable"});
+  assert.equal((await rpc.create(id,"fixture@example.test")).ok,false);
  }
+});
+
+test("order diagnosis is GET-only and strips provider identifying fields",async()=>{
+ const id="n3-023e105f-2a42-4f8b-a1c1-73f6a2a30c0f";
+ const credentials={FLOW_MODE:"production",FLOW_API_KEY:"synthetic-flow-api-key",FLOW_SECRET_KEY:"synthetic-flow-secret"};
+ let called=0;
+ const rpc=norma3Flow(credentials,(url,opts)=>{
+   called++;assert.equal(opts.method,"GET");
+   const u=new URL(url);assert.equal(u.pathname,"/api/payment/getStatusByCommerceId");assert.equal(u.searchParams.get("commerceId"),id);
+   return Promise.resolve(Response.json({commerceOrder:id,flowOrder:8080,currency:"CLP",amount:7990,status:1,payer:"discard@example.test"}));
+ });
+ assert.deepEqual(await rpc.diagnoseChannelAndOrder("legacy-order"),{stage:"invalid-request",http:null,code:null});
+ assert.deepEqual(await rpc.diagnoseChannelAndOrder(id),{stage:"order-status-confirmed",http:200,code:null,status:1});
+ assert.equal(called,1);
+ const rejected=norma3Flow(credentials,()=>Promise.resolve(Response.json({code:"114",message:"do not relay"}, {status:401})));
+ assert.deepEqual((await rejected.create(id,"fixture@example.test")).diagnostic,{stage:"flow-http",http:401,code:114});
 });
