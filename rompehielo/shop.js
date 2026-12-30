@@ -113,6 +113,8 @@ async function api(path,body,signal){
 }
 const money=n=>'$'+Number(n).toLocaleString('es-CL');
 function renderCart(){
+ if(!printReady)$('physical').checked=false;
+ $('physical').disabled=!printReady;
  const count=$('extension').checked?MAX_COUNT:COUNT,physical=$('physical').checked;
  const total=priceFor(count,physical);
  $('physicalPrice').textContent='+'+money(PRINT_PRICE);
@@ -120,7 +122,7 @@ function renderCart(){
  $('totalPrice').textContent=money(total);$('totalDescription').textContent=count+' cartas · juego y PDF'+(physical?' + impresión y envío':'');
  $('payButton').textContent='Pagar '+money(total)+' con Flow →';
  $('payButton').disabled=!paymentReady||(physical&&!printReady);
- $('physicalNotice').hidden=!physical||printReady;
+ $('physicalNotice').hidden=printReady;
  $('shippingFields').hidden=!physical||!printReady;
  for(const id of ['recipient','phone','region','commune','address']){$(id).required=physical&&printReady;$(id).disabled=!physical||!printReady}
  $('shippingNote').disabled=!physical||!printReady;$('continental').disabled=!physical||!printReady;$('continental').required=physical&&printReady;
