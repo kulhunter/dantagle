@@ -28,12 +28,12 @@ try{
     assert.equal((await page.goto(origin+'/productos/')).status(),200);
     const flagship='/productos/el-reloj-de-la-estacion/';
     assert.equal(await page.locator('h1').count(),1);
-    assert.match(await page.locator('h1').innerText(),/Productos digitales/);
-    assert.equal(await page.getByRole('heading',{level:2,name:/El reloj de la estación/}).count(),1);
-    assert.equal(await page.getByRole('heading',{level:2,name:'Rompehielo',exact:true}).count(),1);
-    assert.equal(await page.getByRole('link',{name:'Crear mi Rompehielo →'}).getAttribute('href'),'/rompehielo/');
-    await page.getByRole('link',{name:'Explorar el expediente'}).click();
-    assert.equal(new URL(page.url()).pathname,flagship);
+    assert.match(await page.locator('h1').innerText(),/La tienda/);
+    assert.deepEqual(await page.locator('[data-offer]').evaluateAll(nodes=>nodes.map(n=>n.dataset.offer)),['norma','rompehielo','rescate']);
+    assert.equal(await page.locator('main a[href="/rompehielo/#crear"]').count(),1);
+    assert.equal(await page.locator('main a[href="'+flagship+'"]').count(),0);
+    assert.equal((await page.goto(origin+flagship)).status(),200);
+    assert.match(await page.locator('meta[name=robots]').getAttribute('content'),/noindex/);
     const art=page.locator('.art-panel img');
     assert.equal(await art.evaluate(img=>img.complete&&img.naturalWidth>0),true);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
@@ -42,9 +42,7 @@ try{
     assert.match(response.headers()['content-type'],/^application\/pdf/);
     assert.ok((await response.body()).subarray(0,5).equals(Buffer.from('%PDF-')));
     assert.match(await page.locator('.fine').innerText(),/no está a la venta/);
-    await page.goto(origin+'/productos/');
-    await page.getByText('Experiencias y prototipos anteriores',{exact:true}).click();
-    await page.getByRole('link',{name:'Banco de pruebas',exact:true}).click();
+    assert.equal((await page.goto(origin+'/productos/laboratorio/')).status(),200);
     assert.equal(new URL(page.url()).pathname,'/productos/laboratorio/');
     for(const [path,headline,label] of [
       ['/aventura/','Nuestra aventura','Borrador local'],

@@ -76,11 +76,16 @@ try {
     assert.equal(await recent.getByRole('link',{name:/Rompehielos/}).getAttribute('href'),'https://creativepool.com/Dondt/projects/rompehielos-icebreaker-');
     assert.equal(await page.locator('#contacto a[href^="mailto:"]').count(),0);
     await page.goto(new URL('/productos/#herramientas',origin).href);
-    assert.equal(await page.locator('#herramientas .dt-card a').count(),3);
+    assert.equal(await page.locator('#herramientas a[href="/herramientas/"]').count(),1);
+    assert.deepEqual(await page.locator('[data-offer]').evaluateAll(cards=>cards.map(x=>x.dataset.offer)),['norma','rompehielo','rescate']);
+    assert.equal(await page.locator('main a[href="/cuento/"], main a[href="/tablero/"], main a[href="/citas/"]').count(),0);
     for (const href of ['/previsita-aire-acondicionado/', '/cotizaciones/', '/cobro-claro/']) {
-      assert.equal(await page.locator('#herramientas a[href="'+href+'"]').count(),1);
       assert.equal((await page.request.get(new URL(href,origin).href)).status(),200,href);
     }
+    await page.goto(new URL('/regalos/',origin).href);
+    assert.deepEqual(await page.locator('[data-offer]').evaluateAll(cards=>cards.map(x=>x.dataset.offer)),['rompehielo','rescate']);
+    assert.equal((await page.request.get(new URL('/blog/grabar-tres-reels-en-una-sesion.html',origin).href)).status(),200);
+
     await page.goto(new URL('/blog.html',origin).href);
     await page.waitForURL('**/blog/');
     const casePdf = await page.request.get(new URL('/productos/el-reloj-de-la-estacion/muestra.pdf',origin).href);

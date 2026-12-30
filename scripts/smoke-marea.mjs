@@ -15,9 +15,7 @@ try{
   const click=el=>width<600?el.tap():el.click();
   const map=prepare(MAPS[index]),board=page.locator('#chart');
   const fits=()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth);
-  await page.goto(new URL('regalos/',base).href);
-  await click(page.getByRole('link',{name:'Jugar Cruce de Marea',exact:true}));
-  await page.waitForURL("**/regalos/cruce-de-marea/");
+  assert.equal((await page.goto(new URL('regalos/cruce-de-marea/',base).href)).status(),200);
   await board.waitFor();
   assert.ok(await fits());
   await page.locator('.hero img').evaluate(x=>x.decode());

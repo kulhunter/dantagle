@@ -103,9 +103,8 @@ try{
  }
  const c=await browser.newContext({javaScriptEnabled:false,viewport:{width:360,height:700}});const p=await c.newPage();
  assert.equal((await p.goto(origin+'/productos/')).status(),200);
- const demo=p.getByRole('link',{name:'Jugar la demo',exact:true});
- await demo.waitFor();
- assert.equal(await demo.getAttribute('href'),path+'?demo=1');
- await p.getByRole('link',{name:'Crear mi aventura',exact:true}).click();
+ assert.equal(await p.locator('main a[href^="/aventura/crear/"]').count(),0);
+ assert.equal((await p.goto(origin+path)).status(),200);
+ assert.match(await p.locator('meta[name=robots]').getAttribute('content'),/noindex/);
  assert.equal(new URL(p.url()).pathname,path);await p.locator('#product-faq').waitFor();await c.close();
 }finally{await browser?.close();await new Promise(done=>server.close(done));}

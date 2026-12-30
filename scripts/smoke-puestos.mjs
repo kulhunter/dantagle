@@ -12,9 +12,7 @@ try{
   const activate=el=>width<600?el.tap():el.click();
   const state=()=>page.locator('#status').innerText();
   const fits=()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth);
-  await page.goto(new URL('regalos/',base).href);
-  await activate(page.getByRole('link',{name:'Probar Puestos de mesa',exact:true}));
-  await page.waitForURL('**/regalos/puestos-de-mesa/');
+  assert.equal((await page.goto(new URL('regalos/puestos-de-mesa/',base).href)).status(),200);
   await activate(b('Cargar ejemplo'));
   assert.match(await state(),/6 tarjetas/);
   assert.equal(await page.locator('#preview-sheet .place-card').count(),6);
