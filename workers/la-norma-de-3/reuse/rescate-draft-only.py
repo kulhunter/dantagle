@@ -71,12 +71,29 @@ def proposal(baseline,pin):
     result["modules"]=new
     return result
 
+def diagnostic_proposal(baseline,original,pin):
+    need(baseline.get("id")==pin and original.get("id")=="c109ec5e-1cf9-4e88-adba-7c86aab25404","Exact live and original version identities required.")
+    main=baseline.get("main_module")
+    old=original.get("modules",[])
+    live=baseline.get("modules",[])
+    addname=str(PurePosixPath(main).parent/"norma3-flow-rpc.mjs")
+    need(main==original.get("main_module") and len(old)==1 and old[0].get("name")==main and len(live)==2 and {x.get("name") for x in live}=={main,addname},"Unexpected deployed module layout.")
+    raw=base64.b64decode(old[0]["content_base64"],validate=True)
+    joined=base64.b64decode(next(x["content_base64"] for x in live if x["name"]==main),validate=True)
+    suffix=joined[len(raw):]
+    need(joined.startswith(raw) and suffix.count(b"export class Norma3Flow")==1 and b"norma3-flow-rpc.mjs" in suffix and len(suffix)<1200,"Deployed default source could not be separated from the known appended module.")
+    need({b["name"]:b["type"] for b in original["bindings"]}=={b["name"]:b["type"] for b in baseline["bindings"]},"Active settings differ from original reviewed binding names/types.")
+    result=proposal(original,original["id"])
+    result["bindings"]=[{"name":b["name"],"type":"inherit","version_id":pin} for b in baseline["bindings"]]
+    result["annotations"]={"workers/message":"Norma3 read-only diagnosis RPC draft; original legacy handler preserved.","workers/tag":"n3-rpc-diagnostic"}
+    return result
+
 def main():
     verb=sys.argv[1] if len(sys.argv)==2 else ""
-    need(verb in ("inspect","upload-draft"),"Use inspect or upload-draft only.")
+    need(verb in ("inspect","upload-draft","upload-diagnostic"),"Use inspect, upload-draft or upload-diagnostic only.")
     need(12<=len(binding("CLOUDFLARE_API_TOKEN"))<512,"Missing scoped API token.")
     need(binding("GITHUB_REPOSITORY")=="kulhunter/dantagle","Unexpected checkout repository.")
-    if verb=="upload-draft":
+    if verb.startswith("upload-"):
       need(binding("N3_RESCATE_DRAFT_UPLOAD_APPROVED")=="1" and binding("GITHUB_REF")=="refs/heads/feature/la-norma-de-3-flow-sandbox","Draft upload not explicitly approved for the expected branch.")
     zones=api("GET","/zones?name=dantagle.cl&status=active&per_page=10")
     z=[x for x in zones if x.get("name")=="dantagle.cl" and x.get("status")=="active"]
@@ -84,12 +101,17 @@ def main():
     a=(z[0].get("account") or {}).get("id","")
     need(cf.HEX32.fullmatch(a),"Missing verified account identity.")
     pin=current(a)
-    if verb=="upload-draft":need(binding("N3_RESCATE_BASE_VERSION")==pin,"Current traffic differs from reviewed active version.")
+    if verb.startswith("upload-"):need(binding("N3_RESCATE_BASE_VERSION")==pin,"Current traffic differs from reviewed active version.")
     base=f"/accounts/{a}/workers/workers/{LIVE}/versions"
     baseline=api("GET",base+f"/{pin}?include=modules")
-    body=proposal(baseline,pin)
+    if verb=="upload-diagnostic":
+      need(pin=="d99c72ab-2a05-4e70-b8ba-8a321caafe62","Active production adapter no longer matches reviewed version.")
+      original=api("GET",base+"/c109ec5e-1cf9-4e88-adba-7c86aab25404?include=modules")
+      body=diagnostic_proposal(baseline,original,pin)
+    else:
+      body=proposal(baseline,pin)
     summary={"active_version":pin,"entry_module":body["main_module"],"module_count":len(body["modules"]),"inherited_binding_count":len(body["bindings"]),"default_source_sha256":hashlib.sha256(base64.b64decode(next(m["content_base64"] for m in baseline["modules"] if m["name"]==body["main_module"]))).hexdigest(),"mutated":False}
-    if verb=="upload-draft":
+    if verb.startswith("upload-"):
       need(current(a)==pin,"Traffic changed while preparing; no draft uploaded.")
       out=api("POST",base,body)
       draft=out.get("id","")
