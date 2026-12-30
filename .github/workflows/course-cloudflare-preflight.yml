@@ -18,7 +18,7 @@ jobs:
         shell: bash
         run: |
           python3 - <<'PY'
-          import json, os, re, urllib.request, urllib.error
+          import json, os, re, urllib.request, urllib.error, urllib.parse, hmac, hashlib, secrets
           token = os.environ.get('CF_TOKEN','')
           account = os.environ.get('CF_ACCOUNT','')
           print('Cloudflare token configurado:', bool(token))
@@ -67,4 +67,22 @@ jobs:
                           ('Rutas','/zones/'+z+'/workers/routes')]:
                           status, result = get(endpoint)
                           print('Permiso Cloudflare '+service+':', status, result is not None)
+          sandbox_key, sandbox_secret = os.environ.get('SANDBOX_KEY',''), os.environ.get('SANDBOX_SECRET','')
+          if sandbox_key and sandbox_secret:
+              # Read a synthetic nonexistent token. Never creates a payment or lists orders.
+              params = {'apiKey':sandbox_key,'token':secrets.token_hex(32)}
+              material = ''.join(k+params[k] for k in sorted(params)).encode()
+              params['s'] = hmac.new(sandbox_secret.encode(),material,hashlib.sha256).hexdigest()
+              url = 'https://sandbox.flow.cl/api/payment/getStatus?' + urllib.parse.urlencode(params)
+              try:
+                  with urllib.request.build_opener(NoRedirect()).open(url, timeout=12) as res:
+                      response_status, data = res.status, json.load(res)
+              except urllib.error.HTTPError as err:
+                  response_status = err.code
+                  try: data = json.load(err)
+                  except Exception: data = {}
+              except Exception:
+                  response_status, data = 0, {}
+              code = data.get('code') if isinstance(data,dict) else None
+              print('Flow Sandbox estado HTTP y código:', response_status, code if isinstance(code,int) else 'sin código')
           PY
