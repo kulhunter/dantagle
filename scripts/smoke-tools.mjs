@@ -47,6 +47,48 @@ try {
  await page.setInputFiles('#upload',{name:'test.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
  await page.waitForSelector('#edges',{timeout:4000});
  assert.deepEqual(await page.evaluate(()=>[2,4].map(x=>document.querySelector('#edges').getContext('2d').getImageData(x,1,1,1).data[0])),[0,255]);
+ for(const width of [320,390,1440]){
+  await page.setViewportSize({width,height:850});
+  for(const [path,canonical=path] of [['carta-de-aniversario/'],['planificador-de-reels/'],['blog/edits-o-capcut-para-reels.html'],['blog/regalos-digitales-de-aniversario.html']]){
+   assert.equal((await page.goto(origin+path)).status(),200,path);
+   assert.equal(await page.locator('h1').count(),1,path);
+   assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),'https://dantagle.cl/'+canonical,path);
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),path+' horizontal overflow '+width);
+  }
+  await page.goto(origin+'carta-de-aniversario/');
+  assert(await page.locator('#imprimir').isDisabled());
+  await page.locator('#ejemplo').click();
+  assert(await page.locator('#imprimir').isEnabled());
+  await page.locator('#para').fill('Para Camila');
+  await page.locator('#recuerdo').fill('Probando <i>texto literal</i> en la carta, con tildes.');
+  assert.equal(await page.locator('#vista-recuerdo').innerText(),'Probando <i>texto literal</i> en la carta, con tildes.');
+  assert.equal(await page.locator('#vista-recuerdo i').count(),0);
+  await page.locator('input[value=bosque]').check();
+  assert.equal(await page.locator('#carta').getAttribute('data-tono'),'bosque');
+  if(width===1440){
+   await page.emulateMedia({media:'print'});
+   assert(await page.locator('#editor').isHidden());
+   const count=(buffer)=>(buffer.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length;
+   assert.equal(count(await page.pdf({format:'Letter'})),1);
+   for(const id of ['recuerdo','gracias','plan'])await page.locator('#'+id).evaluate(el=>{el.value='Muchos recuerdos distintos, y volver a donde salimos. '.repeat(5).slice(0,240);el.dispatchEvent(new Event('input',{bubbles:true}));});
+   assert.equal(count(await page.pdf({format:'A4'})),1);
+   await page.emulateMedia({media:null});
+  }
+  page.once('dialog',d=>d.accept());
+  await page.locator('#limpiar').click();
+  assert(await page.locator('#imprimir').isDisabled());
+  await page.goto(origin+'planificador-de-reels/');
+  await page.getByRole('button',{name:'Calcular sesiones'}).click();
+  assert.equal(await page.locator('#sesiones').innerText(),'2');
+  const csvPromise=page.waitForEvent('download');
+  await page.locator('#csv').click();
+  assert.match((await csvPromise).suggestedFilename(),/\.csv$/);
+  await page.locator('#preparacion').fill('60');
+  await page.getByRole('button',{name:'Calcular sesiones'}).click();
+  assert(await page.locator('#error').isVisible());
+  assert(await page.locator('#resultado').isHidden());
+ }
+ console.log('PASS New product guides, local anniversary letter and PDF, Reels planner CSV × 3 widths');
  assert.deepEqual(errors,[]);
  console.log('PASS Profile + 16 tools × 3 widths, indicators online and offline, campaign URL, contrast map');
 }finally{await browser.close()}

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planificador de Reels: calcula tus sesiones de grabación | Dan Tagle</title>
+<meta name="description" content="Calcula cuántos Reels o TikToks caben en una sesión y cuántos bloques necesitas para tu meta mensual. Planificador gratuito con CSV y sin registro.">
+<link rel="canonical" href="https://dantagle.cl/planificador-de-reels/">
+<link rel="icon" href="/brand/mark.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Planificador de Reels · Calcula tus sesiones de grabación">
+<meta property="og:description" content="Convierte tu meta mensual en bloques reales de grabación. Gratis, sin cuenta y con exportación CSV.">
+<meta property="og:url" content="https://dantagle.cl/planificador-de-reels/">
+<style>
+:root{color-scheme:light;--paper:#f7f5ea;--ink:#1b3429;--accent:#d9eea4;--dark:#16362a;--line:#cbd4be;--light:#fefcf0;--muted:#425849}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,sans-serif;line-height:1.55}header,main,footer{max-width:1080px;margin:auto;padding:0 clamp(16px,5vw,42px)}.top{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:8px;padding-bottom:8px}a{color:inherit;text-underline-offset:4px}a:hover{text-decoration-thickness:2px}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #3d846e;outline-offset:3px}.brand{font-size:1.3rem;font-weight:850;text-decoration:none}.tag{margin:0;font-size:.78rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase}.hero{border-radius:clamp(14px,3vw,28px);padding:clamp(20px,5vw,52px);background:var(--dark);color:var(--light)}.hero .tag{color:var(--accent)}h1{max-width:18ch;font-family:Georgia,serif;font-weight:500;font-size:clamp(2.3rem,6vw,4.5rem);line-height:.99;letter-spacing:-.045em;margin:.27em 0}.hero p:not(.tag){max-width:57ch;margin:13px 0 0;font-size:clamp(1rem,2.5vw,1.18rem);color:#edf1df}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}.panel{border:1px solid var(--line);border-radius:20px;background:#fffef6;padding:clamp(15px,3vw,28px)}.panel h2,.body-copy h2,.next h2{line-height:1.16;letter-spacing:-.03em;font-size:clamp(1.36rem,3vw,1.85rem);margin:0 0 12px}.inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px;margin:18px 0}label{font-size:.91rem;font-weight:760;display:block}input{margin-top:6px;width:100%;display:block;min-height:47px;border:1px solid #a4b49f;border-radius:9px;background:#f8f7ee;color:var(--ink);font:inherit;padding:8px 9px;font-weight:700}.hint{color:var(--muted);font-size:.81rem;display:block;margin-top:5px}.actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}button,.button{border-radius:100px;border:1px solid var(--dark);min-height:44px;padding:9px 15px;display:inline-flex;align-items:center;justify-content:center;font:inherit;font-size:.92rem;font-weight:750;cursor:pointer;background:var(--dark);color:var(--light);text-decoration:none}button:hover,.button:hover{filter:brightness(1.14)}.secondary{background:transparent;color:var(--ink);border-color:#9daf98}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:16px 0}.metrics div{background:#edf1de;border-radius:12px;padding:7px 6px;text-align:center}.metrics dt{font-size:.73rem}.metrics dd{font-size:clamp(1.1rem,3.3vw,1.6rem);font-weight:850;margin:0}.batches{list-style:none;padding:0;max-height:20rem;overflow:auto}.batches li{display:flex;align-items:baseline;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:8px 0;font-size:.9rem}.body-copy,.next{margin:25px 0}.body-copy{max-width:740px}.body-copy li{padding-bottom:6px}.next{border-radius:20px;background:#e6eccd;padding:clamp(15px,4vw,35px)}footer{font-size:.85rem;padding-top:16px;padding-bottom:25px;color:var(--muted)}#error{color:#8b281e;font-weight:650;margin-top:12px}[hidden]{display:none!important}@media(max-width:740px){.grid{grid-template-columns:1fr}}@media print{header,footer,.hero,form,.actions,.body-copy,.next,#error,noscript{display:none!important}main{padding:0}.grid{display:block}.panel{border:0}.batches{max-height:none;overflow:visible}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="/">Dan Tagle.</a><a href="/productos/">Productos</a></header>
+<main>
+<section class="hero"><p class="tag">Herramienta gratis · Video corto</p><h1>Planificador de Reels y TikToks</h1><p>¿Quieres publicar 12 videos sin grabar 12 días? Calcula cuántos caben en cada sesión, reparte el trabajo y descarga un plan de rodaje.</p></section>
+<div class="grid">
+<form class="panel" id="calculadora" aria-labelledby="hdatos">
+<h2 id="hdatos">1. Define tu tiempo</h2>
+<div class="inputs">
+<label for="meta">Meta mensual<input id="meta" type="number" inputmode="numeric" min="1" max="60" value="12" step="1" required aria-describedby="hmeta"><span class="hint" id="hmeta">Videos que quieres terminar.</span></label>
+<label for="bloque">Minutos disponibles<input id="bloque" type="number" inputmode="numeric" min="10" max="480" value="60" step="1" required aria-describedby="hbloque"><span class="hint" id="hbloque">Tiempo máximo por sesión.</span></label>
+<label for="preparacion">Minutos de preparación<input id="preparacion" type="number" inputmode="numeric" min="0" max="120" value="10" step="1" required aria-describedby="hprep"><span class="hint" id="hprep">Luz, encuadre, audio y pruebas.</span></label>
+<label for="porvideo">Minutos por video<input id="porvideo" type="number" inputmode="numeric" min="1" max="120" value="7" step="1" required aria-describedby="hvideo"><span class="hint" id="hvideo">Incluye las repeticiones.</span></label>
+</div>
+<div class="actions"><button type="submit">Calcular sesiones</button><button id="ejemplo" class="secondary" type="button">Cargar ejemplo</button></div>
+<p id="error" role="alert" hidden></p>
+</form>
+<section class="panel" id="resultado" aria-labelledby="hresultado" hidden>
+<h2 id="hresultado">2. Tu plan de grabación</h2>
+<p id="mensaje" role="status"></p>
+<dl class="metrics" id="resumen">
+<div><dt>Máx. por sesión</dt><dd id="capacidad"></dd></div>
+<div><dt>Sesiones</dt><dd id="sesiones"></dd></div>
+<div><dt>Tiempo de rodaje</dt><dd id="tiempo"></dd></div>
+</dl>
+<ol class="batches" id="lotes"></ol>
+<p class="hint" id="detalle"></p>
+<div class="actions"><button id="csv" type="button">Descargar CSV</button><button id="imprimir" class="secondary" type="button">Imprimir plan</button></div>
+</section>
+</div>
+<noscript><p>Activa JavaScript para usar la calculadora. Debajo tienes la fórmula y un ejemplo que puedes aplicar a mano.</p></noscript>
+<section class="body-copy">
+<h2>Cómo calcular una tanda de grabación</h2>
+<ol>
+<li><strong>Resta la preparación.</strong> Si tienes 60 min y ocupas 10 montando el set, quedan 50 min para grabar.</li>
+<li><strong>Divide por los minutos de cada video y redondea hacia abajo.</strong> Con 7 min por video caben hasta 7 en esos 50 min. Cronometra un primer video real; no uses como referencia los segundos que dura el Reel publicado.</li>
+<li><strong>Reparte la meta.</strong> Si buscas 12 videos, puedes hacer dos tandas equilibradas de 6. Cada una ocupa 52 min (10 de preparación + 42 de grabación), y te quedan 8 min libres por bloque.</li>
+</ol>
+<p><strong>¿Qué grabar en la tanda?</strong> Alterna tres tipos de video: muestra cómo funciona tu producto, responde una duda que te hacen al comprar y enseña cómo se usa en una situación real. Si los tres ocupan el mismo montaje, graba juntos los planos que compartan.</p>
+<p>El planificador estima grabación, no asegura rendimiento. Reserva por separado espacio para editar, hacer subtítulos y publicar. La calculadora no pide datos personales ni guarda tu plan: descárgalo antes de cerrar la página.</p>
+</section>
+<section class="next" aria-labelledby="hsiguiente">
+<p class="tag">Siguiente paso · Del plan al video</p>
+<h2 id="hsiguiente">¿Ya sabes cuándo grabar, pero no qué decir?</h2>
+<p>En La Norma de 3 trabajas tres guiones para un producto y aprendes a grabarlos y editarlos para Instagram y TikTok.</p>
+<div class="actions"><a class="button" href="/la-norma-de-3/#muestra">Ver tráiler gratis</a><a href="/blog/grabar-tres-reels-en-una-sesion.html">Leer la guía de rodaje</a></div>
+</section>
+</main>
+<footer>Herramienta de Dan Tagle · Sin registro · <a href="/politica-de-privacidad.html">Privacidad</a></footer>
+<script>
+function reelPlan(goal, slot, setup, per) {
+  if (![goal, slot, setup, per].every(Number.isInteger) || goal < 1 || goal > 60 || slot < 10 || slot > 480 || setup < 0 || setup > 120 || per < 1 || per > 120) throw new Error('Revisa los valores antes de calcular.');
+  const capacity = Math.max(0, Math.floor((slot-setup)/per));
+  if (!capacity) return {capacity, needed:setup+per, batches:[]};
+  const sessions = Math.ceil(goal/capacity);
+  // Balance the batch sizes so the last session isn't needlessly isolated.
+  const batches = Array.from({length:sessions}, (_,i) => {
+    const count = Math.floor(goal/sessions) + (i < goal%sessions ? 1 : 0);
+    return {count, minutes:setup+count*per};
+  });
+  return {capacity, sessions, batches, total:batches.reduce((sum,b)=>sum+b.minutes,0)};
+}
+const app = document.querySelector('#calculadora');
+const result = document.querySelector('#resultado');
+const stats = document.querySelector('#resumen');
+const summary = document.querySelector('#mensaje');
+const output = document.querySelector('#lotes');
+const download = document.querySelector('#csv');
+const error = document.querySelector('#error');
+const print = document.querySelector('#imprimir');
+const fields = ['meta','bloque','preparacion','porvideo'];
+const note = document.querySelector('#detalle');
+let current = null;
+function calculate(){
+  const values=fields.map(id=>document.getElementById(id).valueAsNumber);
+  error.hidden=true;
+  try{
+    const p=reelPlan(...values);
+    result.hidden=false;
+    current=p.capacity ? p : null;
+    download.hidden=print.hidden=!current;
+    output.replaceChildren();
+    stats.hidden=note.hidden=!current;
+    if (!current) {
+      summary.textContent='Con ese tiempo no cabe un Reel completo.';
+      error.textContent='Necesitas al menos '+p.needed+' minutos para preparar y grabar un video. Amplía el bloque o reduce el tiempo de preparación o de grabación.';
+      error.hidden=false;
+      return;
+    }
+    summary.textContent=p.sessions===1 ? 'Tu meta cabe en una sesión.' : 'Tu meta cabe en '+p.sessions+' sesiones.';
+    document.querySelector('#capacidad').textContent=p.capacity;
+    document.querySelector('#sesiones').textContent=p.sessions;
+    document.querySelector('#tiempo').textContent=p.total+' min';
+    note.textContent=values[0]+' '+(values[0]===1?'video planificado':'videos planificados')+'. El cálculo incluye '+values[2]+' min de preparación por sesión. No incluye edición, publicación ni traslados.';
+    p.batches.forEach((b,i)=>{
+      const li=document.createElement('li');
+      const strong=document.createElement('strong');
+      strong.textContent='Sesión '+(i+1);
+      const span=document.createElement('span');
+      span.textContent=b.count+' '+(b.count===1?'video':'videos')+' · '+b.minutes+' min';
+      li.append(strong,span);output.append(li);
+    });
+  }catch(e){
+    current=null; result.hidden=true; error.textContent=e.message; error.hidden=false;
+  }
+}
+app.addEventListener('submit',e=>{e.preventDefault();calculate();});
+app.addEventListener('input',()=>{current=null;result.hidden=true;error.hidden=true;});
+document.querySelector('#ejemplo').addEventListener('click',()=>{
+  [12,60,10,7].forEach((value,i)=>{document.getElementById(fields[i]).value=value;}); calculate();
+});
+download.addEventListener('click',()=>{
+  if(!current) return;
+  const angle=['Demostración','Pregunta frecuente','En uso'];
+  const rows=['Sesión;Video;Tipo sugerido;Minutos de grabación;Minutos de preparación de la sesión'];
+  const setup=Number(document.querySelector('#preparacion').value);
+  const per=Number(document.querySelector('#porvideo').value);
+  let idx=0;
+  current.batches.forEach((b,i)=>{
+    for(let j=0;j<b.count;j++){rows.push([i+1,idx+1,angle[idx%3],per,j===0?setup:0].join(';'));idx++;}
+  });
+  const url=URL.createObjectURL(new Blob(['\uFEFF'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'}));
+  const a=document.createElement('a'); a.href=url; a.download='plan-de-grabacion-reels.csv'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+print.addEventListener('click',()=>{if(current)window.print();});
+calculate();</script>
+</body>
+</html>
