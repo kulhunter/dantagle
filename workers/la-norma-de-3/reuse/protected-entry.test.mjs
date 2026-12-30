@@ -34,27 +34,38 @@ test("protected production route uses short session and streaming asset DB over 
   if(opts.method==="POST"){
    const q=new URLSearchParams(opts.body);owner=q.get("commerceOrder");
    assert.equal(q.get("amount"),"7990");assert.equal(q.get("timeout"),"1800");assert.equal(q.get("checkout_timeout"),"1800");assert.match(owner,/^n3-/);
-   return Response.json({url:"https://api.flow.cl/pay",token:"synthetic-test-123",flowOrder:98765});
+   return Response.json({url:"https://api.flow.cl/pay",token:"synthetic-test-12"+calls,flowOrder:98764+calls});
   }
-  return Response.json({commerceOrder:owner,flowOrder:98765,currency:"CLP",amount:7990,status:confirmed?2:1});
+  return Response.json({commerceOrder:owner,flowOrder:98766,currency:"CLP",amount:7990,status:confirmed?2:1});
  });
  const req=(name,{body,headers={},method}={})=>app.fetch(new Request(origin+prefix+name,{method:method??(body?"POST":"GET"),body,headers:{"CF-Connecting-IP":"192.0.2.24",...(body?{Origin:origin,"Content-Type":"application/x-www-form-urlencoded"}:{}),...headers}}),env);
  assert.equal((await (await req("disponibilidad")).json()).available,false);
  assert.equal((await req("start",{body:"email=fixture%40example.test"})).status,503);
  assert.equal(calls,0);
- env.N3_PUBLIC_CHECKOUT="true";env.N3_FLOW_E2E_VERIFIED="true";
+ const staffToken="a".repeat(43);
+ env.N3_STAFF_INTENT_DIGEST=createHash("sha256").update(staffToken).digest("hex");
+ env.N3_STAFF_INTENT_EXPIRES=String(Math.floor(Date.now()/1000)+60);
+ assert.equal((await req("validacion",{body:"email=fixture%40example.test"})).status,404);
+ assert.equal((await (await req("disponibilidad")).json()).available,false);
+ const trial=await req("validacion",{body:"email=fixture%40example.test",headers:{Authorization:"Bearer "+staffToken}});
+ assert.equal(trial.status,200);
+ const trialCookie=trial.headers.get("Set-Cookie").split(";")[0];
+ assert.equal((await req("aula/lecciones/01.mp4",{headers:{Cookie:trialCookie}})).status,401);
+ assert.equal((await (await req("disponibilidad")).json()).available,false);
+ env.N3_PUBLIC_CHECKOUT="true";env.N3_RELEASE_GATE="unpaid-live-intent-and-mocked-delivery";
+ assert.equal((await req("validacion",{body:"email=fixture%40example.test",headers:{Authorization:"Bearer "+staffToken}})).status,404);
  assert.equal((await (await req("disponibilidad")).json()).available,true);
  const start=await req("start",{body:"email=fixture%40example.test"});assert.equal(start.status,200);
  const cookie=start.headers.get("Set-Cookie").split(";")[0];assert.match(start.headers.get("Set-Cookie"),/Max-Age=2592000; HttpOnly; Secure; SameSite=Lax/);
  assert.equal((await req("aula/lecciones/01.mp4",{headers:{Cookie:cookie}})).status,401);
  confirmed=true;
- assert.equal((await req("confirmar",{body:"token=synthetic-test-123"})).status,200);
+ assert.equal((await req("confirmar",{body:"token=synthetic-test-122"})).status,200);
  assert.equal((await req("aula/lecciones/01.mp4",{method:"HEAD"})).status,401);
  const range=await req("aula/lecciones/01.mp4",{headers:{Cookie:cookie,Range:"bytes=49151-49153"}});
  assert.equal(range.status,206);assert.deepEqual(new Uint8Array(await range.arrayBuffer()),movie.slice(49151,49154));
  const resources=await req("descarga",{headers:{Cookie:cookie}});assert.equal(resources.status,200);assert.match(resources.headers.get("Content-Disposition"),/La-Norma-de-3-Materiales.zip/);
  assert.equal((await req("aula/La-Norma-de-3-Curso.zip",{headers:{Cookie:cookie}})).status,404);
- assert.equal(calls,2);
+ assert.equal(calls,3);
  } finally {orders.raw.close();assets.raw.close();}
 });
 
