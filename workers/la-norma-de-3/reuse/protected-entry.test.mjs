@@ -33,7 +33,7 @@ test("protected production route uses short session and streaming asset DB over 
   calls++;const u=new URL(p);assert.equal(u.origin,"https://www.flow.cl");
   if(opts.method==="POST"){
    const q=new URLSearchParams(opts.body);owner=q.get("commerceOrder");
-   assert.equal(q.get("amount"),"7990");assert.match(owner,/^n3-/);
+   assert.equal(q.get("amount"),"7990");assert.equal(q.get("timeout"),"1800");assert.equal(q.get("checkout_timeout"),"1800");assert.match(owner,/^n3-/);
    return Response.json({url:"https://api.flow.cl/pay",token:"synthetic-test-123",flowOrder:98765});
   }
   return Response.json({commerceOrder:owner,flowOrder:98765,currency:"CLP",amount:7990,status:confirmed?2:1});
@@ -56,4 +56,18 @@ test("protected production route uses short session and streaming asset DB over 
  assert.equal((await req("aula/La-Norma-de-3-Curso.zip",{headers:{Cookie:cookie}})).status,404);
  assert.equal(calls,2);
  } finally {orders.raw.close();assets.raw.close();}
+});
+
+test("unrecognized Flow number types, unknown statuses, mismatched amount and off-site checkout URLs fail closed",async()=>{
+ const id="n3-023e105f-2a42-4f8b-a1c1-73f6a2a30c0f";
+ const credentials={FLOW_MODE:"production",FLOW_API_KEY:"synthetic-flow-api-key",FLOW_SECRET_KEY:"synthetic-flow-secret"};
+ const good={commerceOrder:id,flowOrder:8080,currency:"CLP",amount:7990,status:2};
+ for(const bad of [{status:"2"},{status:5},{amount:"7990"},{amount:7990.5},{flowOrder:"8080"},{flowOrder:1.5},{currency:"USD"},{commerceOrder:"other-merchant-order"}]){
+  const rpc=norma3Flow(credentials,()=>Promise.resolve(Response.json({...good,...bad})));
+  assert.deepEqual(await rpc.getStatus(id,"synthetic-test-123"),{ok:false,reason:"status-unverified"});
+ }
+ for(const bad of [null,[],{url:"https://example.test/checkout",flowOrder:8080,token:"synthetic-test-123"},{url:"https://api.flow.cl/checkout",flowOrder:"8080",token:"synthetic-test-123"}]){
+  const rpc=norma3Flow(credentials,()=>Promise.resolve(Response.json(bad)));
+  assert.deepEqual(await rpc.create(id,"fixture@example.test"),{ok:false,reason:"gateway-unavailable"});
+ }
 });

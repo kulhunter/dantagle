@@ -32,7 +32,7 @@ export function norma3Flow(env,fetcher=(url,init)=>fetch(url,init)){
    if(!validatedCredential(env))return deny();
    if(!COMMERCE.test(merchantOrder??"")||typeof email!=="string"||email.length>254||!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email))return deny("invalid-request");
    try{
-    const data=await call(env,"create",{commerceOrder:merchantOrder,subject:"La Norma de 3 · Estudio DanTagle",amount:FIXED,currency:"CLP",payment_currency:"CLP",email,urlConfirmation:PREFIX+"confirmar",urlReturn:PREFIX+"volver",checkout_timeout:1800},fetcher);
+    const data=await call(env,"create",{commerceOrder:merchantOrder,subject:"La Norma de 3 · Estudio DanTagle",amount:FIXED,currency:"CLP",payment_currency:"CLP",email,urlConfirmation:PREFIX+"confirmar",urlReturn:PREFIX+"volver",timeout:1800,checkout_timeout:1800},fetcher);
     if(!data||typeof data.url!=="string"||typeof data.token!=="string"||!TOKEN.test(data.token)||!orderNumber(data.flowOrder))return deny();
     const u=new URL(data.url);
     if(u.protocol!=="https:"||!HOSTS.has(u.hostname)||u.username||u.password||u.port||u.hash)return deny();

@@ -95,7 +95,10 @@ def main():
       draft=out.get("id","")
       need(cf.UUID.fullmatch(draft) and draft!=pin,"Draft id not verified.")
       verify=api("GET",base+"/"+draft)
-      need("Norma3Flow" in (verify.get("exports") or {}),"Draft entrypoint unverified; do not deploy.")
+      expected={b["name"]:b["type"] for b in baseline["bindings"]}
+      granted=verify.get("bindings")
+      need(isinstance(granted,list) and len(granted)==len(expected) and {b.get("name"):b.get("type") for b in granted}==expected,"Draft binding names/types differ; do not deploy.")
+      need(set(verify.get("exports") or {})=={"default","Norma3Flow"} and all(x.get("type")=="worker" for x in verify["exports"].values()),"Draft entrypoints unverified; do not deploy.")
       need(current(a)==pin,"Active traffic changed unexpectedly; review now.")
       summary.update(created_nonserving_version=draft,active_traffic_unchanged=True)
     print(json.dumps(summary))
