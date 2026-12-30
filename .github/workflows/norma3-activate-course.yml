@@ -1,0 +1,121 @@
+name: Verify an unpaid Flow intent and open course checkout
+on:
+  push:
+    branches: ['feature/la-norma-de-3-flow-sandbox']
+    paths: ['.github/workflows/norma3-activate-course.yml']
+permissions:
+  contents: read
+jobs:
+  release:
+    if: github.event.before == 'f12a0b8a4181f9371d944d6d956ed4d73b8de404'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    concurrency: norma3-protected-course-activation
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'f12a0b8a4181f9371d944d6d956ed4d73b8de404'
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify signed provider contract, course route and fulfillment with fixtures
+        working-directory: workers/la-norma-de-3
+        run: node --test reuse/protected-entry.test.mjs reuse/service-core/test.mjs private-assets.test.mjs
+      - name: Verify unpaid Flow intent then remove staff access and publish
+        working-directory: workers/la-norma-de-3
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, html.parser, http.cookiejar, json, os, re, secrets, subprocess, time, urllib.error, urllib.parse, urllib.request
+          path='reuse/course-activation.py'
+          origin='https://dantagle.cl'
+          p='/la-norma-de-3/pago/'
+          known_adapter='d99c72ab-2a05-4e70-b8ba-8a321caafe62'
+          def require(ok,message):
+              if not ok: raise RuntimeError(message)
+          def oper(mode, **extra):
+              env=os.environ | {'N3_COURSE_ACTIVATION_MODE':mode} | extra
+              r=subprocess.run(['python3',path,mode],env=env,capture_output=True,text=True)
+              require(r.returncode==0,'Control-plane step did not verify: '+mode)
+              return json.loads(r.stdout)
+          class Links(html.parser.HTMLParser):
+              def __init__(self): super().__init__(); self.links=[]
+              def handle_starttag(self,tag,attrs):
+                  if tag=='a':
+                      href=dict(attrs).get('href')
+                      if href: self.links.append(href)
+          class NoExternalRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          cookie=http.cookiejar.CookieJar()
+          browser=urllib.request.build_opener(NoExternalRedirect,urllib.request.HTTPCookieProcessor(cookie))
+          def req(path,data=None,extra=None,authorized=False):
+              headers={'User-Agent':'Mozilla/5.0 Course release verifier','Cache-Control':'no-cache'}
+              headers.update(extra or {})
+              try:
+                  url=origin+path
+                  with (browser if authorized else urllib.request.build_opener(NoExternalRedirect)).open(urllib.request.Request(url,headers=headers,data=data),timeout=18) as r:
+                      return r.status,r.read(100000),r.headers
+              except urllib.error.HTTPError as e:
+                  return e.code,e.read(100000),e.headers
+          def config(expected):
+              code,body,_=req(p+'disponibilidad')
+              return code==200 and json.loads(body)=={'available':expected,'amount':7990,'currency':'CLP'}
+          def wait_config(expected):
+              for delay in (0,2,5,8,12):
+                  time.sleep(delay)
+                  try:
+                      if config(expected): return
+                  except (OSError,ValueError):
+                      pass
+              raise RuntimeError('Course availability did not match the release gate')
+          first=oper('inspect')
+          require(first['legacy_version']==known_adapter,'Internal checkout adapter not active; no course deployment')
+          require(set(first['bindings'])=={'ORDERS','COURSE_ASSETS','COURSE_RELEASE','COURSE_MANIFEST_SHA','N3_PROTECTED_RATE_KEY','N3_ISOLATED_WORKER_LABEL'},'Original closed Worker not identified')
+          base=first['pin']
+          require(config(False),'Course was not closed at start')
+          shared={'N3_COURSE_CLOSED_BASE':base,'N3_RESCATE_ACTIVE_VERSION':known_adapter}
+          token=secrets.token_urlsafe(32)
+          staff=None
+          try:
+              staff=oper('staff',**shared,N3_COURSE_ACTIVE_VERSION=base,
+                 N3_STAFF_INTENT_DIGEST=hashlib.sha256(token.encode()).hexdigest(),
+                 N3_STAFF_INTENT_EXPIRES=str(int(time.time())+1200))['active_version']
+              wait_config(False)
+              for delay in (1,3,5):
+                  time.sleep(delay)
+                  if req(p+'estado')[0]==401: break
+              fields=urllib.parse.urlencode({'email':'norma3-checkout-qa@example.com'}).encode()
+              status,body,_=req(p+'validacion',fields,{'Authorization':'Bearer '+token,'Origin':origin,'Content-Type':'application/x-www-form-urlencoded'},authorized=True)
+              if status!=200:
+                  require(False,'Flow intent did not return an unpaid checkout; site remains closed (HTTP '+str(status)+')')
+              parser=Links(); parser.feed(body.decode())
+              choices=[]
+              for link in parser.links:
+                  u=urllib.parse.urlsplit(link)
+                  if u.scheme=='https' and u.hostname in {'flow.cl','www.flow.cl','web.flow.cl','api.flow.cl'} and urllib.parse.parse_qs(u.query).get('token'):
+                      choices.append(link)
+              require(len(choices)==1,'Expected one real hosted Flow checkout link')
+              require(any(c.name for c in cookie),'No private order session issued')
+              require(req(p+'aula/',authorized=True)[0]==401 and req(p+'aula/lecciones/01.mp4',authorized=True)[0]==401,'Unpaid order unexpectedly authorized')
+              require(req(p+'aula/')[0]==401 and config(False),'Anonymous protection not verified')
+              print('Real Flow created a CLP order with a hosted link, no payment submitted; unpaid and anonymous access denied.')
+              live=oper('open',**shared,N3_COURSE_ACTIVE_VERSION=staff,N3_COURSE_VALIDATION='unpaid-live-intent-and-mocked-delivery')['active_version']
+              wait_config(True)
+              require(req(p+'validacion')[0]==404,'Staff route still accessible')
+              require(req(p+'aula/')[0]==401 and req(p+'aula/guias/La-Norma-de-3-Materiales.zip')[0]==401,'Private assets no longer gated')
+              require(oper('inspect')['pin']==live,'Launch version not active')
+              print('Public checkout enabled at CLP 7990; aula and ZIP remain private. No charge executed.')
+          except Exception as e:
+              try:
+                  state=oper('inspect')
+                  if state['pin']!=base:
+                      oper('rollback',**shared,N3_COURSE_ACTIVE_VERSION=state['pin'])
+                      wait_config(False)
+                  print('Course remains on the original closed release.')
+              except Exception:
+                  print('Course rollback requires a separate deployment status check.')
+              print(str(e) if isinstance(e,RuntimeError) else 'Course verification failed without exposing response data.')
+              raise SystemExit(1)
+          PY
