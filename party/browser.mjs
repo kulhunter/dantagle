@@ -36,7 +36,7 @@ try{
  for(const [p,model] of Object.entries(PRODUCTS)){product=p;enabled=false;
   await page.goto(base+p+'/');await click('#create');
   for(const group of model.fields){for(const f of group){const selector='[name='+f.name+']';if(f.opts)await page.selectOption(selector,examples[p][f.name]);else await page.fill(selector,examples[p][f.name]||'')}await click('#custom .primary')}
-  await page.waitForSelector('#buy');await click('#preview');await page.waitForSelector('#buy');await layout();await click('#buy');assert.match(await content('main'),/todavía no está habilitada/);
+  await page.waitForSelector('#buy');await click('#preview');await page.waitForSelector('#buy');await layout();await click('#buy');await page.waitForSelector('#again');assert.match(await content('main'),/todavía no está habilitada/);
   await click('#again');enabled=true;await click('#buy');await page.waitForSelector('#pay');await page.fill('#email','test@example.com');await page.check('#consent');await click('#pay .primary');await page.waitForSelector('#receipt');assert.equal(order.product,p);assert.equal(order.expectedAmount,model.price);assert.deepEqual(order.gift,examples[p]);
   gift=order.gift;await page.goto(base+p+'/#regalo='+'b'.repeat(64));await page.waitForSelector('#pdf');await layout();
  }

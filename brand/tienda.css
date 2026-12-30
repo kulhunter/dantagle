@@ -49,3 +49,6 @@
 .dts-store a:focus-visible{outline:3px solid #9a5a34;outline-offset:4px}
 @media(max-width:680px){.dts-heading{padding:21px 18px 24px;margin-bottom:23px}.dts-store{padding-top:17px!important}.dts-feature{grid-template-columns:1fr;padding:15px;gap:15px}.dts-grid{grid-template-columns:1fr;gap:14px}.dts-card-body{padding:15px}.dts-group{margin-bottom:27px}}
 .dts-gift-tip.dts-resource{margin:14px 0 0}.dts-resource a,.dts-gift-tip a{color:var(--dt-green);text-underline-offset:3px}
+
+/* Catálogo de productos personalizados */
+.dts-category-intro{margin:-4px 0 16px;color:var(--dt-muted);max-width:64ch}.dts-catalog-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.dts-store .dts-compact h3{font-size:clamp(1.5rem,2.6vw,2.05rem);line-height:1.05;letter-spacing:-.05em}.dts-compact .dts-card-body{padding:20px}.dts-compact .dts-price{margin-top:auto}.dts-compact .dt-button{justify-content:space-between;width:100%}.dts-heading .dts-actions{margin-top:18px}.dts-catalog-grid .dt-kicker{font-size:.69rem;letter-spacing:.05em}.dts-store [id]{scroll-margin-top:100px}@media(max-width:920px){.dts-catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:570px){.dts-catalog-grid{grid-template-columns:1fr}.dts-compact .dts-card-body{padding:16px}}
