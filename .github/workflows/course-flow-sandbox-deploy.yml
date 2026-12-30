@@ -1,0 +1,34 @@
+name: Curso · despliegue Sandbox aislado
+on:
+  push:
+    branches: [feature/la-norma-de-3-flow-sandbox]
+    paths: ['.github/workflows/course-flow-sandbox-deploy.yml']
+permissions:
+  contents: read
+concurrency:
+  group: dantagle-norma3-sandbox-r1
+  cancel-in-progress: false
+jobs:
+  fixture-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Probar aislamiento del contenido de prueba
+        working-directory: workers/la-norma-de-3
+        run: node sandbox-test.mjs
+      - name: Desplegar prueba sin modificar producción
+        working-directory: workers/la-norma-de-3
+        env:
+          COURSE_SANDBOX_DEPLOY_APPROVED: '1'
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          FLOW_SANDBOX_API_KEY: ${{ secrets.FLOW_SANDBOX_API_KEY }}
+          FLOW_SANDBOX_SECRET_KEY: ${{ secrets.FLOW_SANDBOX_SECRET_KEY }}
+          STAFF_PASS_SHA256: '8df60c88a19ce448540cf1a51a4469176ee0d4f4e3d7f5d52ead3c72fff4c31a'
+        shell: bash
+        run: |
+          export RATE_KEY="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
+          echo "::add-mask::$RATE_KEY"
+          python3 deploy-sandbox.py
