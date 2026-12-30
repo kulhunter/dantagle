@@ -28,7 +28,7 @@ try{
     assert.equal((await page.goto(origin+'/productos/')).status(),200);
     const flagship='/productos/el-reloj-de-la-estacion/';
     assert.equal(await page.locator('h1').count(),1);
-    assert.match(await page.locator('h1').innerText(),/La tienda/);
+    assert.equal(await page.locator('h1').innerText(),'Productos digitales');
     assert.deepEqual(await page.locator('[data-offer]').evaluateAll(nodes=>nodes.map(n=>n.dataset.offer)),['norma','rompehielo','rescate']);
     assert.equal(await page.locator('main a[href="/rompehielo/#crear"]').count(),1);
     assert.equal(await page.locator('main a[href="'+flagship+'"]').count(),0);

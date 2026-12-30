@@ -103,7 +103,7 @@ try {
   }
   const noJs = await browser.newPage({javaScriptEnabled:false,viewport:{width:320,height:568}});
   await noJs.goto(new URL('/blog/',origin).href);
-  assert.equal(await noJs.locator('.dt-card a').count(),3);
+  assert.equal(await noJs.locator('.dt-card a').count(),9);
   assert.ok(await noJs.getByRole('navigation',{name:'Principal',exact:true}).isVisible());
   await noJs.close();
 } finally { await browser.close(); }

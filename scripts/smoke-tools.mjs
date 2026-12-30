@@ -86,7 +86,9 @@ try {
   await page.locator('#preparacion').fill('60');
   await page.getByRole('button',{name:'Calcular sesiones'}).click();
   assert(await page.locator('#error').isVisible());
-  assert(await page.locator('#resultado').isHidden());
+  assert(await page.locator('#resultado').isVisible());
+  assert(await page.locator('#csv').isHidden());
+  assert.equal(await page.locator('#lotes li').count(),0);
  }
  console.log('PASS New product guides, local anniversary letter and PDF, Reels planner CSV × 3 widths');
  assert.deepEqual(errors,[]);
