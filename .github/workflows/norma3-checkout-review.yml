@@ -1,0 +1,27 @@
+name: Course checkout release verification (read-only)
+on:
+  push:
+    branches: ['ops/norma3-rescate-preflight']
+    paths: ['.github/workflows/norma3-checkout-review.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 1d9d412f5c5d902f8bdd0f7d4aad9f63e2d24403
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Validate course checkout contract with synthetic Flow and separate local SQLite databases
+        working-directory: workers/la-norma-de-3
+        run: node --test reuse/protected-entry.test.mjs reuse/service-core/test.mjs
+      - name: Plan version using exact active Cloudflare code and binding metadata (no mutation)
+        working-directory: workers/la-norma-de-3
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python3 reuse/rescate-draft-only.py inspect
