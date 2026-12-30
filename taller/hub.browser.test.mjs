@@ -29,7 +29,13 @@ try{
     const flagship='/productos/el-reloj-de-la-estacion/';
     assert.equal(await page.locator('h1').count(),1);
     assert.equal(await page.locator('h1').innerText(),'Productos digitales');
-    assert.deepEqual(await page.locator('[data-offer]').evaluateAll(nodes=>nodes.map(n=>n.dataset.offer)),['norma','rompehielo','rescate']);
+    assert.deepEqual(await page.locator('[data-offer]').evaluateAll(nodes=>nodes.map(n=>n.dataset.offer)),["norma","rompehielo","rescate","escape","expediente","cuento","tablero","citas","mascotas","diario","museo","anuario","karaoke","premios","cumplequiz","bingoboda","evento","tesoro","carta","catalogo","fidelizacion","portafolio","cv","identidad","acreditacion","ruleta"]);
+    for(const [key,price] of [["escape","$14.990"],["expediente","$14.990"],["cuento","$12.990"],["tablero","$14.990"],["citas","$9.990"],["mascotas","$7.990"],["diario","$9.990"],["museo","$12.990"],["anuario","$12.990"],["karaoke","$7.990"],["premios","$9.990"],["cumplequiz","$7.990"],["bingoboda","$9.990"],["evento","$6.990"],["tesoro","$9.990"],["carta","$19.990"],["catalogo","$14.990"],["fidelizacion","$19.990"],["portafolio","$19.990"],["cv","$12.990"],["identidad","$24.990"],["acreditacion","$19.990"],["ruleta","$14.990"]]) {
+      const card=page.locator('[data-offer="'+key+'"]');
+      assert.equal(await card.locator('a[href="/'+key+'/"]').count(),1);
+      assert.equal(await card.locator('.dts-price strong').textContent(),price);
+    }
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     assert.equal(await page.locator('main a[href="/rompehielo/#crear"]').count(),1);
     assert.equal(await page.locator('main a[href="'+flagship+'"]').count(),0);
     assert.equal((await page.goto(origin+flagship)).status(),200);
