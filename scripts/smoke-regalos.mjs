@@ -9,8 +9,8 @@ try{
  const faults=[];page.on('pageerror',e=>faults.push(e.message));
  let checkoutHits=0;await page.route('**/api/regalos/v1/config',r=>{checkoutHits++;return r.fulfill({json:{checkoutEnabled:true,mode:'production'}});});
  await page.goto(root+'/regalos/');
- assert.deepEqual(await page.locator('[data-offer]').evaluateAll(cards=>cards.map(x=>x.dataset.offer)),['rompehielo','rescate']);
- for(const [href,price] of [['/rompehielo/#crear','$9.990'],['/parejas/','$9.990']]){
+ assert.deepEqual(await page.locator('[data-offer]').evaluateAll(cards=>cards.map(x=>x.dataset.offer)),["rompehielo", "rescate", "escape", "expediente", "cuento", "tablero", "citas", "mascotas", "diario", "museo", "anuario", "karaoke", "premios", "cumplequiz", "bingoboda", "evento", "tesoro"]);
+ for(const [href,price] of [['/rompehielo/#crear','$9.990'],['/parejas/','$9.990'],['/escape/','$14.990'],['/expediente/','$14.990'],['/cuento/','$12.990'],['/tablero/','$14.990'],['/citas/','$9.990']]){
    const card=page.locator('[data-offer]').filter({has:page.locator('a[href="'+href+'"]')});
    assert.equal(await card.count(),1);
    assert.equal(await card.locator('.dts-price strong').textContent(),price);
