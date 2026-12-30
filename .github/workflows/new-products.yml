@@ -1,0 +1,45 @@
+name: New commercial products
+on:
+  push:
+    paths:
+      - 'escape/**'
+      - 'expediente/**'
+      - 'party/**'
+      - 'memorias/**'
+      - 'negocios/**'
+      - 'workers/dantagle-checkout/**'
+      - '.github/workflows/new-products.yml'
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: node --test escape/model.test.mjs escape/pdf.test.mjs party/model.test.mjs memorias/model.test.mjs memorias/pdf.test.mjs negocios/model.test.mjs
+      - run: node --test --test-name-pattern='fail closed|expanded catalog|100 paid orders|case registry|standalone dashboard' workers/dantagle-checkout/test.mjs
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm install --prefix experiencias --ignore-scripts --no-audit --no-fund
+      - run: cd experiencias && npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 48937 --bind 127.0.0.1 >/tmp/new-products.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --retry 5 --retry-connrefused --retry-delay 1 http://127.0.0.1:48937/ >/dev/null
+          node party/browser.mjs
+          node negocios/smoke.mjs

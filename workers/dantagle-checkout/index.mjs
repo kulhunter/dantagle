@@ -1,3 +1,7 @@
+import { BUSINESS, businessKeys, validateBusiness } from "../../negocios/model.mjs";
+import { PRODUCTS as PARTY, keys as partyKeys, validateParty } from "../../party/model.mjs";
+import { MEMORIES, memoryKeys, validateMemory } from "../../memorias/model.mjs";
+import { PRICE as ESCAPE_PRICE, DOSSIER_PRICE, validateEscapeGift, caseSignature, dossierSignature, EXAMPLE as ESCAPE_EXAMPLE, DOSSIER_EXAMPLE } from "../../escape/model.mjs";
 import { validateCollection, keys as collectionKeys } from "../../coleccion/model.mjs";
 import {makePDF} from "./pdf.mjs";
 import {validateDeck,priceFor,COUNT,MAX_COUNT,PRICE,EXTENSION_PRICE,PRINT_PRICE} from "../../rompehielo/deck.mjs";
@@ -5,7 +9,11 @@ import {validateDeck,priceFor,COUNT,MAX_COUNT,PRICE,EXTENSION_PRICE,PRINT_PRICE}
 const APP = "https://dantagle.cl";
 const API = "/api/checkout/v1";
 const RESCUE="videojuego-personalizado-para-parejas";
+const NEW_PRODUCTS={...Object.fromEntries(Object.entries({...BUSINESS,...PARTY,...MEMORIES}).map(([k,v])=>[k,{title:v.title,amount:v.price,digital:true}])),escape:{title:"Escape room personalizado",amount:ESCAPE_PRICE,digital:true},expediente:{title:"El Expediente",amount:DOSSIER_PRICE,digital:true}};
+const mysteryKeys=["escape","expediente"],newExperienceKeys=[...businessKeys,...partyKeys,...memoryKeys,...mysteryKeys];
+const printExperienceKeys=[...collectionKeys,...newExperienceKeys];
 const PRODUCTS={
+ ...NEW_PRODUCTS,
  cuento:{title:"Mi mundo de cuento",amount:12990,digital:true},
  tablero:{title:"La ruta de nosotros",amount:14990,digital:true},
  citas:{title:"52 citas pendientes",amount:9990,digital:true},
@@ -59,6 +67,11 @@ function validateGift(v){
   if(v.photo)validatePhoto(v.photo);gift.photo=v.photo;return gift;
 }
 function experienceGift(v,p){
+ if(businessKeys.includes(p)){try{return validateBusiness(p,v)}catch(e){fail(400,e.message)}}
+ if(partyKeys.includes(p)){try{return validateParty(p,v)}catch(e){fail(400,e.message)}}
+ if(memoryKeys.includes(p)){try{return validateMemory(p,v)}catch(e){fail(400,e.message)}}
+ if(mysteryKeys.includes(p)){try{const {seed,...safe}=validateEscapeGift(v);return safe}catch(e){fail(400,e.message)}}
+
  if(collectionKeys.includes(p)){try{return validateCollection(p,v)}catch(e){fail(400,e.message)}}
  if(!v||typeof v!=="object"||v.version!==1)fail(400,"Personalización inválida.");
  const str=(x,max)=>{if(typeof x!=="string"||x.length>max||!x.trim())fail(400,"Completa todos los campos.");return clean(x)};
@@ -125,7 +138,7 @@ const headers={"Content-Type":"application/json; charset=utf-8","Cache-Control":
 const json=(v,status=200,extra={})=>new Response(JSON.stringify(v),{status,headers:{...headers,...extra}});
 const mode=env=>["sandbox","production"].includes(env.FLOW_MODE)?env.FLOW_MODE:null;
 const ready=env=>!!(env.DB&&(env.RESCUE_ONLY==='true'||(env.FILES&&env.BROWSER))&&env.WRITE_LIMIT&&env.READ_LIMIT&&env.CALLBACK_LIMIT&&env.FLOW_API_KEY&&env.FLOW_SECRET_KEY&&tokenValid(env.DATA_ENCRYPTION_KEY)&&tokenValid(env.RATE_LIMIT_KEY)&&mode(env));
-const sellable=(env,p)=>p==="rompehielo"?env.ROMPEHIELO_ENABLED==="true":p===RESCUE||collectionKeys.includes(p)||env.RESCUE_ONLY!=="true"&&mode(env)==="sandbox"&&env.TEST_LEGACY==="true";
+const sellable=(env,p)=>p==="rompehielo"?env.ROMPEHIELO_ENABLED==="true":p===RESCUE||printExperienceKeys.includes(p)||env.RESCUE_ONLY!=="true"&&mode(env)==="sandbox"&&env.TEST_LEGACY==="true";
 const printEnabled=env=>env.ROMPEHIELO_PRINT_ENABLED==="true"&&tokenValid(env.ROMPEHIELO_FULFILLMENT_KEY);
 const enabled=env=>ready(env)&&env.CHECKOUT_ENABLED==="true"&&(mode(env)==="sandbox"||env.PRODUCTION_APPROVED==="true");
 function clean(v){const t=v.normalize("NFC").trim();if(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u.test(t))fail(400,"El texto contiene caracteres no admitidos.");return t}
@@ -141,6 +154,7 @@ async function cryptKey(env){return crypto.subtle.importKey("raw",fromHex(env.DA
 async function seal(env,id,purpose,value){const iv=crypto.getRandomValues(new Uint8Array(12));const c=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:encoder.encode(id+":"+purpose)},await cryptKey(env),encoder.encode(value));return hex(iv)+"."+b64(new Uint8Array(c))}
 async function unseal(env,id,purpose,value){const [iv,c]=value.split(".");return new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:fromHex(iv),additionalData:encoder.encode(id+":"+purpose)},await cryptKey(env),Uint8Array.from(atob(c),x=>x.charCodeAt(0))))}
 const schema=[
+ "CREATE TABLE IF NOT EXISTS mystery_signatures_v1 (mode TEXT NOT NULL, product TEXT NOT NULL, signature_hash TEXT NOT NULL, order_id TEXT NOT NULL, PRIMARY KEY(mode,product,signature_hash))",
 `CREATE TABLE IF NOT EXISTS checkout_sessions_v2 (session_hash TEXT PRIMARY KEY, expires_at INTEGER NOT NULL)`,
 `CREATE TABLE IF NOT EXISTS checkout_orders_v2 (
  id TEXT PRIMARY KEY, receipt_hash TEXT NOT NULL UNIQUE, receipt_enc TEXT NOT NULL,
@@ -268,6 +282,18 @@ async function ownerOrder(row,env){
  if(row.status==="pending"&&row.flow_enc)out.checkoutUrl=JSON.parse(await unseal(env,row.id,"flow",row.flow_enc)).url;
  return out;
 }
+async function reserveMystery(env,p,d,orderId,seedSource=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,"0")).join("")){
+ const signature=p==="escape"?caseSignature:dossierSignature;
+ const demoSignature=signature(p==="escape"?ESCAPE_EXAMPLE:DOSSIER_EXAMPLE);
+ for(let attempt=0;attempt<48;attempt++){
+  const candidate={...d,seed:seedSource()};
+  const semantic=signature(candidate);
+  if(semantic===demoSignature)continue;
+  const inserted=await env.DB.prepare("INSERT OR IGNORE INTO mystery_signatures_v1(mode,product,signature_hash,order_id) VALUES(?,?,?,?)").bind(mode(env),p,await hash(semantic),orderId).run();
+  if(inserted.meta?.changes)return candidate;
+ }
+ fail(503,"No se pudo reservar un caso distinto. Intenta de nuevo.");
+}
 async function createOrder(req,env){
  if(!enabled(env))fail(503,"La activación aún no está disponible.");
  const s=await requireSession(req,env);await rate(req,env,"create",8);const v=await readJSON(req);
@@ -292,8 +318,9 @@ async function createOrder(req,env){
   gift=physical?{version:2,deck,shipping:shippingData(v.shipping,email)}:deck;
  }
  else gift=p==="mision"?validateGift(v.gift):spec.digital?experienceGift(v.gift,p):printableGift(v.gift,p);
- if(collectionKeys.includes(p)&&v.expectedAmount!==undefined&&v.expectedAmount!==amount)fail(409,"El importe cambió. Revisa el total.");
+ if(printExperienceKeys.includes(p)&&v.expectedAmount!==undefined&&v.expectedAmount!==amount)fail(409,"El importe cambió. Revisa el total.");
  const id="DAN-"+crypto.randomUUID(),g=token(),created=now();
+ if(mysteryKeys.includes(p))gift=await reserveMystery(env,p,gift,id);
  const ins=await env.DB.prepare("INSERT OR IGNORE INTO checkout_orders_v2(id,receipt_hash,receipt_enc,session_hash,gift_hash,gift_enc,payload_enc,product,mode,amount,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(id,h,await seal(env,id,"receipt",v.receipt),s,await hash(g),await seal(env,id,"gift",g),await seal(env,id,"payload",JSON.stringify(gift)),p,mode(env),amount,"creating",created,created).run();
  if(!ins.meta?.changes){const row=await byReceipt(env.DB,h)||await pending(env.DB,s,p,mode(env));if(!row||row.session_hash!==s||row.product!==p||row.mode!==mode(env))fail(404,"Pedido no encontrado.");return json(await ownerOrder(row,env))}
  try{
@@ -394,7 +421,7 @@ export default {
   try{
    const u=new URL(req.url),path=u.pathname;
    if(u.origin!==APP)fail(404,"No encontrado.");
-   if(path===API+"/config"&&req.method==="GET"){const p=productOf(u.searchParams.get("product")||"mision");if(!p)fail(400,"Producto desconocido.");return json({enabled:enabled(env)&&sellable(env,p),mode:mode(env),amount:PRODUCTS[p].amount,currency:"CLP",expiresDays,product:p,delivery:p==="rompehielo"||collectionKeys.includes(p)?"experience+pdf":PRODUCTS[p].digital?"experience":"pdf",...(p==="rompehielo"?{options:{designVersion:1,extension:{cards:COUNT,amount:EXTENSION_PRICE},physical:{enabled:printEnabled(env)&&enabled(env)&&sellable(env,p),amount:PRINT_PRICE}}}:{})})}
+   if(path===API+"/config"&&req.method==="GET"){const p=productOf(u.searchParams.get("product")||"mision");if(!p)fail(400,"Producto desconocido.");return json({enabled:enabled(env)&&sellable(env,p),mode:mode(env),amount:PRODUCTS[p].amount,currency:"CLP",expiresDays,product:p,delivery:p==="rompehielo"||printExperienceKeys.includes(p)?"experience+pdf":PRODUCTS[p].digital?"experience":"pdf",...(p==="rompehielo"?{options:{designVersion:1,extension:{cards:COUNT,amount:EXTENSION_PRICE},physical:{enabled:printEnabled(env)&&enabled(env)&&sellable(env,p),amount:PRINT_PRICE}}}:{})})}
    const routes={session:newSession,orders:createOrder,status,recover,share,gift,download,"rompehielo-fulfillment":fulfillment};
    const name=path.startsWith(API+"/")?path.slice(API.length+1):"",cb=name==="confirmation"||name==="return";
    if(!cb&&!Object.hasOwn(routes,name))fail(404,"No encontrado.");
@@ -415,3 +442,5 @@ export default {
   for(const r of results){await env.DB.prepare("DELETE FROM rompehielo_dispatch_v1 WHERE order_id=?").bind(r.id).run();if(env.FILES)await env.FILES.delete("orders/"+r.id+".pdf");await env.DB.prepare("UPDATE checkout_orders_v2 SET payload_enc=NULL,gift_hash=NULL,gift_enc=NULL,receipt_enc='',flow_enc=NULL WHERE id=?").bind(r.id).run()}
  }
 };
+
+export { reserveMystery };

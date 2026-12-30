@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {createHmac,randomBytes} from "node:crypto";
 import {DatabaseSync} from "node:sqlite";
 import {readFileSync} from "node:fs";
-import worker,{sign} from "./index.mjs";
+import worker,{sign,reserveMystery} from "./index.mjs";
 import {buildHTML} from "./pdf.mjs";
 const sql=new DatabaseSync(":memory:");
 const DB={prepare(query){const make=(args)=>({async run(){const v=sql.prepare(query).run(...args);return {meta:{changes:Number(v.changes)}}},async first(){return sql.prepare(query).get(...args)||null},async all(){return {results:sql.prepare(query).all(...args)}}});return {bind:(...args)=>make(args),...make([])}}};
@@ -24,7 +24,7 @@ globalThis.fetch=async (url,init)=>{
  const p=Object.fromEntries((init.method==="POST"?new URLSearchParams(init.body):u.searchParams).entries());
  assert.equal(p.apiKey,env.FLOW_API_KEY);
  const expected=createHmac("sha256",env.FLOW_SECRET_KEY).update(Object.keys(p).filter(x=>x!=="s").sort().map(k=>k+p[k]).join("")).digest("hex");assert.equal(p.s,expected);
- if(u.pathname.endsWith("/create")){creates++;assert.ok(["12990","19900","9900","14900","9990","14990","29990","34990"].includes(p.amount));assert.equal(p.currency,"CLP");assert.equal(p.urlConfirmation,API+"/confirmation");const flowOrder=creates,t="fake-token-"+flowOrder;payments.set(t,{commerceOrder:p.commerceOrder,flowOrder,amount:Number(p.amount),currency:"CLP",status:1});return Response.json({url:"https://sandbox.flow.cl/app/web/pay.php",token:t,flowOrder})}
+ if(u.pathname.endsWith("/create")){creates++;assert.ok(["12990","19900","9900","14900","9990","14990","29990","34990","7990","6990","19990","24990"].includes(p.amount));assert.equal(p.currency,"CLP");assert.equal(p.urlConfirmation,API+"/confirmation");const flowOrder=creates,t="fake-token-"+flowOrder;payments.set(t,{commerceOrder:p.commerceOrder,flowOrder,amount:Number(p.amount),currency:"CLP",status:1});return Response.json({url:"https://sandbox.flow.cl/app/web/pay.php",token:t,flowOrder})}
  return Response.json(payments.get(p.token));
 };
 const call=(path,body,cookie="",e=env,extra={})=>worker.fetch(new Request(API+path,{method:body===undefined?"GET":"POST",headers:{"Content-Type":"application/json",Origin:"https://dantagle.cl","CF-Connecting-IP":"192.0.2.1",Cookie:cookie,...extra},...(body===undefined?{}:{body:JSON.stringify(body)})}),e);
@@ -208,4 +208,57 @@ test("collection: verified fixed price, rejects invalid payload, paid-only deliv
   await confirmPaid(o);const paid=await status(p,c,o.orderId);assert.equal(paid.status,"paid");assert.match(paid.url,new RegExp("/"+p+"/#regalo="));const id=shareId(paid);assert.deepEqual((await (await call("/gift",{giftId:id})).json()).gift,g);
   assert.equal((await call("/share",{orderId:o.orderId,action:"revoke"},c)).status,200);assert.equal((await call("/gift",{giftId:id})).status,404);
  }
+});
+
+test("expanded catalog: exact prices, paid-only release and safe payload of every product",async()=>{
+ const {BUSINESS,businessExamples}=await import("../../negocios/model.mjs");
+ const {PRODUCTS:PARTY,examples:partyExamples}=await import("../../party/model.mjs");
+ const {MEMORIES,examples:memoryExamples}=await import("../../memorias/model.mjs");
+ const cases={...businessExamples,...partyExamples,...memoryExamples},specs={...BUSINESS,...PARTY,...MEMORIES};
+ for(const [p,g] of Object.entries(cases)){
+  sql.prepare("DELETE FROM checkout_rate_v2").run();
+  const c=await session();
+  const cfg=await (await call("/config?product="+p)).json();
+  assert.equal(cfg.amount,specs[p].price);assert.equal(cfg.delivery,"experience+pdf");assert.equal(cfg.enabled,true);
+  const wrong=await call("/orders",{product:p,receipt:code(),gift:{...g,version:999},email:"test@example.com",consent:true},c);assert.equal(wrong.status,400);
+  assert.equal((await call("/orders",{product:p,receipt:code(),gift:g,expectedAmount:1,email:"test@example.com",consent:true},c)).status,409);
+  const o=await order(p,g,code(),c);assert.equal(o.status,"pending");
+  assert.equal(sql.prepare("SELECT amount FROM checkout_orders_v2 WHERE id=?").get(o.orderId).amount,specs[p].price);
+  assert.equal((await call("/gift",{giftId:code()})).status,404);
+  await confirmPaid(o);const paid=await status(p,c,o.orderId);assert.equal(paid.status,"paid");
+  const actual=await (await call("/gift",{giftId:shareId(paid)})).json();assert.equal(actual.product,p);assert.equal(actual.gift.version,1);
+  assert.equal((await call("/share",{orderId:o.orderId,action:"revoke"},c)).status,200);
+  assert.equal((await call("/gift",{giftId:shareId(paid)})).status,404);
+ }
+});
+test("100 paid orders for one team: no duplicate escape cases; dossier also unique and server ignores seed",async()=>{
+ const E=await import("../../escape/model.mjs");const gift={...E.EXAMPLE,team:"Equipo de prueba"};const c=await session(),signatures=new Set(),seeds=new Set();
+ for(let i=0;i<100;i++){
+  sql.prepare("DELETE FROM checkout_rate_v2").run();
+  const o=await order("escape",gift,code(),c);assert.equal(o.status,"pending");
+  await confirmPaid(o);const paid=await status("escape",c,o.orderId);
+  const g=(await (await call("/gift",{giftId:shareId(paid)})).json()).gift;
+  assert.notEqual(g.seed,E.EXAMPLE.seed);assert(!seeds.has(g.seed));seeds.add(g.seed);
+  const sig=E.caseSignature(g);assert(!signatures.has(sig));signatures.add(sig);
+ }
+ assert.equal(signatures.size,100);
+ assert.equal(sql.prepare("SELECT count(*) AS n FROM mystery_signatures_v1 WHERE product='escape'").get().n,100);
+ sql.prepare("DELETE FROM checkout_rate_v2").run();
+ const o=await order("expediente",{...E.DOSSIER_EXAMPLE,team:"Equipo de prueba"},code(),c);await confirmPaid(o);
+ const g=(await (await call("/gift",{giftId:shareId(await status("expediente",c,o.orderId))})).json()).gift;
+ assert.notEqual(g.seed,E.DOSSIER_EXAMPLE.seed);assert.notEqual(E.dossierSignature(g),E.dossierSignature(E.DOSSIER_EXAMPLE));
+});
+test("case registry collision handling fails closed without reusing a signature",async()=>{
+ const {EXAMPLE,caseSignature}=await import("../../escape/model.mjs");
+ const d={...EXAMPLE};delete d.seed;
+ const seedA="1".repeat(32),seedB="2".repeat(32);
+ const a=await reserveMystery(env,"escape",d,"test-res-A",()=>seedA);
+ let i=0;const b=await reserveMystery(env,"escape",{...d,team:"other"},"test-res-B",()=>++i===1?seedA:seedB);
+ assert.equal(a.seed,seedA);assert.equal(b.seed,seedB);assert.notEqual(caseSignature(a),caseSignature(b));
+ await assert.rejects(()=>reserveMystery(env,"escape",d,"test-res-C",()=>seedA),/distinto/);
+});
+test("standalone dashboard config parity for the expanded catalog",async()=>{
+ const dashboard=(await import("./worker-dashboard.mjs")).default;
+ const ps=["escape","expediente",...Object.keys((await import("../../negocios/model.mjs")).BUSINESS),...Object.keys((await import("../../party/model.mjs")).PRODUCTS),...Object.keys((await import("../../memorias/model.mjs")).MEMORIES)];
+ for(const p of ps){const a=await call("/config?product="+p);const b=await dashboard.fetch(new Request(API+"/config?product="+p),env);assert.deepEqual(await b.json(),await a.json());}
 });

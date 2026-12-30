@@ -452,8 +452,518 @@ function validateCollection(product,v){
 }
 function collectionPlayers(d){return d.players.split(',').map(x=>x.trim()).filter(Boolean)}
 
+
+// negocios/model.mjs (contained module)
+const businessModel=(()=>{
+// Original data models for eight independently purchasable business tools.
+const t=(name,label,placeholder,max=90)=>({name,label,placeholder,max});
+const l=(name,label,placeholder,max=450)=>({...t(name,label,placeholder,max),long:true});
+const o=(name,label,options)=>({name,label,options});
+const r=(name,label,columns,min=2,max=18)=>({name,label,columns,min,max});
+const styles=['Botánico','Editorial','Noche','Terracota','Minimalista'];
+const identity=[t('name','Nombre del negocio o profesional','Taller del Sur',65),t('tagline','Una frase que te describe','Hecho con cariño',100),o('style','Estilo visual',styles)];
+const contact=[t('contact','Contacto público (WhatsApp, correo o web)','+56 9 1234 5678',90),t('location','Ciudad o dato público','Santiago, Chile',80)];
+const BUSINESS={
+ carta:{title:'Carta digital',price:19990,tag:'Gastronomía',headline:'Tu menú, en el bolsillo de tus clientes.',desc:'Una carta digital ordenada por categorías, lista para compartir por QR. Incluye menú imprimible y enlace online.',steps:[['Tu local',...identity],['Tu carta',r('items','Platos y bebidas',[t('category','Categoría','Cafés',45),t('title','Nombre','Capuccino',70),t('price','Precio CLP','2900',10),t('desc','Descripción','Con leche espumada',145)],2,30)],['Contacto',...contact,l('note','Información importante','Consulta por alérgenos',180)]],features:['Menú por categorías','QR del menú publicado','PDF para mesas']},
+ catalogo:{title:'Catálogo digital',price:14990,tag:'Venta por WhatsApp',headline:'Que comprar no sea una conversación eterna.',desc:'Crea una vitrina para tus productos, con precios, categorías y mensajes de pedido por WhatsApp.',steps:[['Tu marca',...identity],['Tus productos',r('items','Productos',[t('category','Categoría','Bolsos',45),t('title','Producto','Bolso de lino',70),t('price','Precio CLP','12990',10),t('desc','Detalles','Lino natural, entrega inmediata',160)],2,30)],['Cómo pedir',...contact,l('note','Entrega, pagos o condiciones','Retiro coordinado',180)]],features:['Vitrina compartible','Consulta por producto','PDF con precios']},
+ fidelizacion:{title:'Tarjeta de fidelización',price:19990,tag:'Clientes frecuentes',headline:'Que una buena compra se convierta en una costumbre.',desc:'Diseña tu tarjeta de sellos y lleva un registro de clientes y canjes desde un dispositivo. Exporta tus datos cuando quieras.',steps:[['Tu marca',...identity],['La recompensa',t('reward','Premio al completar','Un café de regalo',90),o('goal','Sellos para canjear',['5','6','8','10','12']),l('rules','Reglas de participación','Un sello por compra. No acumulable con otras promociones.',250)],['Contacto',...contact]],features:['Tarjetas con identificador','Sellos y canjes locales','Exportación CSV']},
+ portafolio:{title:'Portafolio profesional',price:19990,tag:'Profesionales independientes',headline:'Muestra lo que sabes hacer.',desc:'Un portafolio editorial con tus proyectos, servicios y trayectoria, listo para compartir y descargar.',steps:[['Tu presentación',...identity,t('role','Especialidad','Diseñador independiente',70),l('bio','Acerca de ti','Ayudo a marcas a encontrar su identidad.',500)],['Proyectos',r('items','Proyectos',[t('title','Proyecto','Identidad visual',70),t('category','Especialidad','Branding',50),t('desc','Qué hiciste y resultado','Diseño y entrega a medida.',250)],2,10)],['Contacto',...contact,t('services','Servicios principales','Diseño, dirección de arte',180)]],features:['Casos y servicios','Enlace de presentación','PDF editorial']},
+ cv:{title:'Currículum digital',price:12990,tag:'Carrera profesional',headline:'Tu próxima oportunidad empieza aquí.',desc:'Currículum web y PDF con información clara, experiencia, educación y habilidades; sin diseños que dificulten su lectura.',steps:[['Tus datos',t('name','Nombre','Camila Soto',65),t('tagline','Cargo o profesión','Analista de marketing',90),o('style','Estilo visual',styles),...contact,l('summary','Resumen profesional','Experiencia en campañas y análisis.',460)],['Experiencia',r('items','Experiencia',[t('title','Cargo','Analista',70),t('category','Organización y período','Empresa · 2023–2026',100),t('desc','Responsabilidades y logros','Lideré informes y proyectos.',300)],1,10)],['Formación',t('education','Formación','Publicidad · 2021',160),t('skills','Habilidades separadas por comas','Excel, SEO, GA4',220),t('languages','Idiomas','Español, inglés intermedio',130)]],features:['CV legible y seleccionable','Versión web','PDF sin columnas confusas']},
+ identidad:{title:'Kit de identidad visual',price:24990,tag:'Marca emprendedora',headline:'Dale una cara coherente a tu negocio.',desc:'Crea una identidad tipográfica original con paleta, estilos de uso y piezas listas para redes. No incluye registro de marca.',steps:[['Tu marca',...identity,t('audience','¿Para quién es?','Personas que aman lo hecho a mano',100)],['Dirección creativa',o('font','Carácter tipográfico',['Serif editorial','Sans moderno','Monoespaciado']),o('palette','Paleta',['Verde bosque','Azul profundo','Coral cálido','Carbón y crema','Violeta']),l('voice','Tono de marca','Honesto, cercano y sencillo',200)],['Contacto',...contact]],features:['Logo tipográfico PNG','Paleta y guía PDF','Post y story descargables']},
+ acreditacion:{title:'Invitaciones y acreditación QR',price:19990,tag:'Organización de eventos',headline:'Recibe a tus invitados sin planillas eternas.',desc:'Una invitación digital con agenda y lugar, más un gestor local que emite entradas QR y registra ingresos en el dispositivo del organizador.',steps:[['Tu evento',...identity,t('date','Fecha y hora','15 de enero · 19:00',65),t('venue','Lugar público','Salón principal',90)],['Detalles',r('items','Programa',[t('title','Actividad','Bienvenida',90),t('category','Hora','19:00',20),t('desc','Descripción','Recepción y credenciales',150)],1,12)],['Invitados',...contact,l('note','Información para asistentes','Trae tu código QR.',200)]],features:['Invitación y programa','Entradas QR locales','Registro de ingresos CSV']},
+ ruleta:{title:'Ruleta de premios',price:14990,tag:'Activaciones de marca',headline:'Que tu próxima actividad tenga un giro.',desc:'Diseña una ruleta interactiva para una feria, celebración o activación. Define premios, probabilidades y reglas transparentes.',steps:[['Tu marca',...identity],['Premios',r('items','Premios y peso de selección (1–100)',[t('title','Premio','Una sorpresa',65),t('weight','Peso','10',3)],2,12)],['Reglas',l('rules','Reglas de participación','Una tirada por persona; premios sujetos a disponibilidad.',300),...contact]],features:['Ruleta animada','Probabilidades configurables','Registro local de resultados']}
+};
+const businessKeys=Object.keys(BUSINESS);
+const control=/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u;
+function value(f,x){if(typeof x!=='string'||!x.trim()||x.length>(f.max||100)||control.test(x))throw Error('Completa '+f.label+'.');const y=x.normalize('NFC').trim();if(f.options&&!f.options.includes(y))throw Error('Opción inválida.');if(f.name==='price'&&(!/^\d{1,9}$/.test(y)||Number(y)>999999999))throw Error('Precio CLP inválido.');if(f.name==='weight'&&(!/^\d{1,3}$/.test(y)||Number(y)<1||Number(y)>100))throw Error('Peso entre 1 y 100.');return y}
+function validateBusiness(p,v){const s=BUSINESS[p];if(!s||!v||typeof v!=='object'||v.version!==1)throw Error('Personalización inválida.');const d={version:1};for(const f of s.steps.flatMap(s=>s.slice(1))){if(f.columns){if(!Array.isArray(v[f.name])||v[f.name].length<f.min||v[f.name].length>f.max)throw Error('Añade entre '+f.min+' y '+f.max+' registros.');d[f.name]=v[f.name].map(x=>{if(!x||typeof x!=='object')throw Error('Registro inválido.');return Object.fromEntries(f.columns.map(c=>[c.name,value(c,x[c.name])]))});if(new Set(d[f.name].map(x=>x.title.toLowerCase()+'|'+(x.category||''))).size!==d[f.name].length)throw Error('Evita nombres duplicados.')}else d[f.name]=value(f,v[f.name])}return d}
+const base={version:1,name:'Casa Magnolia',tagline:'Pequeños momentos, grandes recuerdos.',style:'Botánico',contact:'+56 9 1234 5678',location:'Santiago, Chile'};
+const item=(category,title,price,desc)=>({category,title,price,desc});
+const businessExamples={
+ carta:{...base,note:'Consulta ingredientes y alérgenos con el equipo.',items:[item('Café de especialidad','Flat white','3400','Doble espresso y leche sedosa.'),item('Café de especialidad','Espresso','2200','Tueste medio.'),item('Desayunos','Tostada de palta','6900','Pan de masa madre, palta y semillas.'),item('Panadería','Croissant','2800','Mantequilla y masa laminada.'),item('Bebidas','Limonada de la casa','3800','Limón y menta fresca.')]},
+ catalogo:{...base,name:'Estudio Arcilla',tagline:'Piezas para usar todos los días.',style:'Terracota',note:'Retiro coordinado en Santiago.',items:[item('Tazas','Taza Amanecer','13900','Cerámica esmaltada, 350 ml.'),item('Tazas','Taza Niebla','13900','Acabado satinado.'),item('Mesa','Plato Tierra','17900','Diámetro 23 cm.'),item('Mesa','Bowl Bosque','19900','Pieza de gres artesanal.')]},
+ fidelizacion:{...base,reward:'Un café de especialidad de regalo',goal:'8',rules:'Un sello por compra. Los sellos se registran al momento de pagar.'},
+ portafolio:{...base,name:'Camila Soto',tagline:'Estrategia y diseño editorial',role:'Diseñadora independiente',style:'Editorial',bio:'Trabajo con equipos pequeños para crear identidades y experiencias claras, humanas y útiles.',services:'Branding, diseño web, dirección de arte',items:[{title:'Casa Magnolia',category:'Identidad',desc:'Creación de un sistema visual para una cafetería de barrio.'},{title:'Estudio Arcilla',category:'Editorial',desc:'Diseño de catálogo digital para piezas artesanales.'},{title:'Habitar',category:'Digital',desc:'Prototipo web y contenidos para un estudio de arquitectura.'}]},
+ cv:{...base,name:'Camila Soto',tagline:'Analista de marketing',style:'Minimalista',summary:'Profesional de marketing con experiencia en gestión de campañas, investigación y análisis de resultados.',items:[{title:'Analista de cuentas',category:'Agencia Ejemplo · 2023–2026',desc:'Coordiné campañas y construí informes mensuales de desempeño.'},{title:'Asistente de marketing',category:'Empresa Ejemplo · 2021–2023',desc:'Gestioné calendarios de contenido y seguimiento de proyectos.'}],education:'Publicidad · 2021',skills:'GA4, Excel, SEO, campañas digitales',languages:'Español nativo · inglés intermedio'},
+ identidad:{...base,name:'Estudio Arcilla',style:'Terracota',audience:'Personas que valoran el diseño local',font:'Serif editorial',palette:'Coral cálido',voice:'Cálido, honesto, artesanal. Hablamos de lo simple y lo bien hecho.'},
+ acreditacion:{...base,name:'Encuentro Magnolia',tagline:'Una noche de ideas y conexiones',style:'Noche',date:'15 de enero · 19:00',venue:'Salón Magnolia · Santiago',note:'Trae tu entrada QR. La invitación no acredita acceso por sí sola.',items:[{title:'Recepción',category:'19:00',desc:'Entrega de credenciales.'},{title:'Bienvenida',category:'19:30',desc:'Presentación de la jornada.'},{title:'Networking',category:'20:15',desc:'Conversación y encuentro.'}]},
+ ruleta:{...base,rules:'Una tirada por participante. Retiro de premio en el evento.',items:[{title:'Café gratis',weight:'20'},{title:'Descuento 10%',weight:'35'},{title:'Sticker',weight:'30'},{title:'Inténtalo otra vez',weight:'15'}]}
+};
+const money=n=>'$'+Number(n).toLocaleString('es-CL');
+const palettes={ 'Verde bosque':['#244739','#d4e1ca','#f4f4e7','#a66b40'],'Azul profundo':['#163a58','#9bbcca','#f5f0e5','#ba9361'],'Coral cálido':['#a74734','#eec6b6','#fbf1e4','#3b4c43'],'Carbón y crema':['#26282b','#bab8ae','#f3eee2','#866b4e'],'Violeta':['#593b79','#d4c1df','#f4edf4','#7e8b67']};
+function pickPrize(d,rng=Math.random){const total=d.items.reduce((s,x)=>s+Number(x.weight),0);let n=Math.min(0.999999,Math.max(0,rng()))*total;for(let i=0;i<d.items.length;i++){n-=Number(d.items[i].weight);if(n<0)return i}return d.items.length-1}
+function makeCode(randomBytes){return [...randomBytes].map(n=>n.toString(16).padStart(2,'0')).join('').toUpperCase()}
+function registerTicket(rows,id){id=String(id).trim().toUpperCase();const item=rows.find(x=>x.id===id);if(!item)return {ok:false,message:'Código desconocido.'};if(item.used)return {ok:false,message:'Entrada ya registrada.'};item.used=true;return {ok:true,message:'Ingreso registrado: '+item.name}}
+function stamp(rows,id,goal,action){const item=rows.find(x=>x.id===id);if(!item)return false;if(action==='stamp'&&item.stamps<goal){item.stamps++;return true}if(action==='redeem'&&item.stamps>=goal){item.stamps-=goal;item.redeemed++;return true}return false}
+
+return {BUSINESS,businessKeys,validateBusiness};
+})();
+const {BUSINESS,businessKeys,validateBusiness}=businessModel;
+// party/model.mjs (contained module)
+const partyModel=(()=>{
+/* Original party experiences. Pure model; usable from the checkout Worker. */
+const f=(name,label,max,hint,more={})=>({name,label,max,hint,...more});
+const option=(name,label,opts)=>({name,label,opts});
+const PRODUCTS={
+ cumplequiz:{title:'¿Quién conoce mejor al cumpleañero?',price:7990,tag:'Un cumpleaños con historia',headline:'¿Quién lo conoce de verdad?',intro:'Transforma sus gustos, recuerdos y mañas simpáticas en un concurso de 10 preguntas. Que empiece la celebración: jueguen juntos y descubran quién sabe más.',action:'Crear el concurso',benefits:['10 preguntas a medida','Ranking por turnos','Juego online + PDF'],steps:['El protagonista','Sus favoritos','Su mundo','Las últimas pistas'],fields:[
+ [f('name','Nombre del cumpleañero o cumpleañera',38,'Vale'),f('from','De parte de',45,'La banda del colegio'),f('note','Un mensaje para celebrar',180,'¡Gracias por otra vuelta al sol!',{long:true})],
+ [f('food','Su comida favorita',50,'Empanadas de pino'),f('drink','Su bebida favorita',45,'Té con limón'),f('song','Artista o banda que más escucha',55,'Los Prisioneros'),f('movie','Película o serie favorita',55,'El gran pez')],
+ [f('place','Su lugar favorito para descansar',55,'Pucón'),f('hobby','Su pasatiempo favorito',50,'Hacer cerámica'),f('snack','Dulce o snack favorito',45,'Chocolate amargo')],
+ [f('animal','Su animal favorito',45,'Zorro'),f('color','Su color favorito',35,'Lavanda'),f('dream','Una actividad que sueña probar',55,'Volar en globo'),option('style','El estilo del concurso',['Fiesta','Pastel','Noche'])]
+ ]},
+ bingoboda:{title:'Bingo de matrimonio',price:9990,tag:'Para una celebración que se recuerde',headline:'Que las mesas no se queden en silencio.',intro:'Crea el bingo de la celebración con pistas de la pareja, momentos de la fiesta y cartones distintos para tus invitados. Jueguen con el anunciador online o con las tarjetas impresas.',action:'Crear mi bingo',benefits:['Hasta 60 cartones únicos','Anunciador de pistas','Pack imprimible'],steps:['La pareja','Su historia','La celebración'],fields:[
+ [f('a','Nombre de una persona',30,'Cata'),f('b','Nombre de la otra persona',30,'Nico'),f('date','Fecha de la celebración',10,'2027-02-13',{type:'date'})],
+ [f('meet','Dónde se conocieron',35,'Una biblioteca'),f('place','Lugar que aman',35,'Valdivia'),f('food','Comida que comparten',35,'Pizza margarita'),f('song','Su canción o artista',35,'Violeta Parra')],
+ [f('joke','Una frase de la pareja',35,'Una y nos vamos'),f('count','Cantidad de cartones (2 a 60)',2,'30',{type:'number',min:2,limit:60}),f('prize','Premio del bingo',60,'Un brindis dedicado a los novios'),option('style','Estilo de cartones',['Botánico','Terracota','Nocturno'])]
+ ]},
+ evento:{title:'Invitación interactiva',price:6990,tag:'Una invitación que se vive',headline:'Tu próxima fiesta empieza con un enlace.',intro:'Diseña una invitación con cuenta regresiva, saludo, ubicación, agenda y opción de confirmar asistencia directamente con el organizador. También podrás imprimirla.',action:'Crear mi invitación',benefits:['Enlace personalizado','Confirmación por WhatsApp','Invitación + calendario'],steps:['Tu evento','Cuándo y dónde','Tu invitación'],fields:[
+ [option('kind','Tipo de celebración',['Matrimonio','Cumpleaños','Aniversario','Bautizo','Junta','Otra celebración']),f('title','Título o nombres de protagonistas',60,'Fran cumple 30'),f('host','De parte de',50,'Fran y familia')],
+ [f('date','Fecha del evento',10,'2027-02-13',{type:'date'}),f('time','Hora local de Chile continental',5,'19:30',{type:'time'}),f('place','Lugar del evento (visible a tus invitados)',90,'Terraza de Los Olivos, Ñuñoa'),f('dress','Vestuario o dato importante',70,'Trae una prenda de color')],
+ [f('message','Mensaje de bienvenida',220,'¡Celebremos esta vuelta al sol juntos!',{long:true}),f('phone','WhatsApp del anfitrión (opcional; visible en el enlace)',15,'+56912345678',{optional:true,type:'tel'}),option('style','Estilo de invitación',['Botánico','Terracota','Nocturno'])]
+ ]},
+ tesoro:{title:'Búsqueda del tesoro',price:9990,tag:'Una aventura en casa',headline:'Convierte tu casa en territorio de aventura.',intro:'Diseña una misión original con seis escondites seguros, acertijos y códigos secretos. Elige entre una aventura en pantalla o una búsqueda real con tarjetas para esconder.',action:'Crear nuestra aventura',benefits:['6 pistas personalizadas','Ayudas y códigos','Modo digital y físico'],steps:['El equipo','Los seis escondites','El gran final'],fields:[
+ [f('team','Nombre del equipo',42,'Exploradores de la casa'),option('age','Edad de los participantes',['4–6 años','7–10 años','11+ años']),option('theme','Mundo de aventura',['Isla pirata','Estación espacial','Bosque encantado'])],
+ [...Array.from({length:6},(_,i)=>option('loc'+(i+1),'Escondite '+(i+1),['Sofá','Mesa','Almohada','Mochila','Estantería baja','Escritorio','Silla','Foto familiar','Caja vacía','Cajón seguro','Zapatero','Cama']))],
+ [f('prize','Tesoro especial del final',120,'Una tarde de juegos con toda la familia'),f('from','Quién preparó la misión',45,'Mamá y papá'),f('note','Mensaje al descubrir el tesoro',180,'¡Lo lograron en equipo! La aventura recién comienza.',{long:true})]
+ ]}
+};
+const examples={
+ cumplequiz:{version:1,name:'Vale',from:'La banda de siempre',note:'¡Qué alegría celebrar otro año de historias juntos!',food:'Empanadas de pino',drink:'Limonada con menta',song:'Los Bunkers',movie:'El gran pez',place:'Valdivia',hobby:'Fotografía',snack:'Chocolate amargo',animal:'Zorro',color:'Lavanda',dream:'Volar en globo',style:'Fiesta'},
+ bingoboda:{version:1,a:'Cata',b:'Nico',date:'2027-02-13',meet:'Una biblioteca',place:'Valdivia',food:'Pizza margarita',song:'Violeta Parra',joke:'Una y nos vamos',count:'30',prize:'Un brindis por los novios',style:'Botánico'},
+ evento:{version:1,kind:'Cumpleaños',title:'Fran cumple 30',host:'Fran y familia',date:'2027-02-13',time:'19:30',place:'Terraza de Los Olivos · Santiago',dress:'Trae una prenda de color',message:'¡Celebremos esta vuelta al sol juntos! Una tarde de risas, comida rica y nuestros recuerdos favoritos.',phone:'',style:'Terracota'},
+ tesoro:{version:1,team:'Exploradores de la casa',age:'7–10 años',theme:'Isla pirata',loc1:'Sofá',loc2:'Mesa',loc3:'Almohada',loc4:'Mochila',loc5:'Estantería baja',loc6:'Caja vacía',prize:'Una tarde de juegos y un picnic en casa',from:'Mamá y papá',note:'¡Lo lograron en equipo! La aventura recién comienza.'}
+};
+const keys=Object.keys(PRODUCTS);
+function validateParty(product,v){
+ const p=PRODUCTS[product];if(!p||!v||typeof v!=='object'||v.version!==1)throw Error('Personalización inválida.');
+ const d={version:1}; for(const x of p.fields.flat()){
+  let raw=v[x.name];if(x.optional&&(raw===undefined||raw==='')){d[x.name]='';continue}
+  if(typeof raw!=='string'||raw.length>(x.max||50)||!raw.trim()||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u.test(raw))throw Error('Revisa: '+x.label+'.');
+  let value=raw.normalize('NFC').trim().replace(/\s+/g,' ');
+  if(x.opts&&!x.opts.includes(value))throw Error('Opción inválida: '+x.label+'.');
+  if(x.type==='date'&&(!/^20\d{2}-\d{2}-\d{2}$/.test(value)||isNaN(Date.parse(value+'T00:00:00Z'))||new Date(value+'T00:00:00Z').toISOString().slice(0,10)!==value))throw Error('Fecha inválida.');
+  if(x.type==='time'&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(value))throw Error('Hora inválida.');
+  if(x.type==='number'&&(!/^\d+$/.test(value)||Number(value)<x.min||Number(value)>x.limit))throw Error('Cantidad de cartones inválida.');
+  if(x.type==='tel'){value=value.replace(/[ -]/g,'');if(!/^\+?569\d{8}$/.test(value))throw Error('Usa el formato +56912345678.');if(!value.startsWith('+'))value='+'+value}
+  d[x.name]=value;
+ }
+ if(product==='tesoro'&&new Set(locations(d)).size!==6)throw Error('Elige seis escondites distintos.');
+ return d;
+}
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){let x=seed>>>0;return()=>{x+=0x6D2B79F5;let t=x;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296}}
+function shuffle(a,seed){a=[...a];const next=rng(seed);for(let i=a.length-1;i>0;i--){let j=Math.floor(next()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const seed=d=>hash(JSON.stringify(d));
+const norm=v=>String(v??'').trim().toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const quizBank=[
+ ['food','¿Qué plato pediría sin pensarlo dos veces?',['Sushi','Pasta fresca','Tacos','Cazuela','Pizza','Humitas']],
+ ['drink','¿Con qué bebida se queda?',['Café helado','Té verde','Jugo de frutilla','Agua con gas','Chocolate caliente','Té chai']],
+ ['song','¿A quién pondría en su lista de reproducción?',['Mon Laferte','Jorge Drexler','Shakira','Los Jaivas','Bad Bunny','Queen']],
+ ['movie','¿Qué elegiría para una noche de pantalla?',['Amélie','Coco','El viaje de Chihiro','Interestelar','La vida es bella','Los otros']],
+ ['place','¿A qué lugar se arranca para desconectarse?',['Cajón del Maipo','Chiloé','Pichilemu','La Serena','Puerto Varas','San Pedro de Atacama']],
+ ['hobby','¿Qué hobby elegiría para perder la noción del tiempo?',['Jardinería','Cocinar','Bailar','Leer','Pintar','Senderismo']],
+ ['snack','¿Qué picoteo no dejaría pasar?',['Palomitas','Galletas','Frutos secos','Gomitas','Papas fritas','Cuchuflí']],
+ ['animal','¿Qué animal le encanta?',['Gato','Perro','Lobo','Delfín','Capibara','Pingüino']],
+ ['color','¿Cuál es su color favorito?',['Azul marino','Verde menta','Rojo','Negro','Amarillo','Coral']],
+ ['dream','¿Qué experiencia sueña probar?',['Aprender a surfear','Viajar en tren','Hacer un curso de cocina','Conocer un glaciar','Tomar una clase de baile','Dormir bajo las estrellas']]
+];
+function quiz(d){return quizBank.map(([field,question,alts],i)=>{let correct=d[field],wrong=shuffle(alts.filter(a=>norm(a)!==norm(correct)),seed(d)+i).slice(0,3),choices=shuffle([correct,...wrong],seed(d)+31*i);return {id:i+1,question,choices,answer:choices.indexOf(correct)}})}
+function gradeQuiz(d,answers){const q=quiz(d);return q.reduce((n,x,i)=>n+(Number.isInteger(answers[i])&&answers[i]===x.answer?1:0),0)}
+const bingoBase=['Primer brindis','Una mesa aplaude','Alguien canta','Foto grupal','Un abrazo','Anécdota de infancia','Un discurso','Un arreglo floral','Un baile espontáneo','Una sonrisa nerviosa','Saludo a distancia','Un pequeño regalo','Alguien dice ¡salud!','Alguien usa zapatillas','Una corbata original','Una foto borrosa','Amigos que se reencuentran','Una risa contagiosa','Un recuerdo de viaje','Una entrada triunfal','Un ramo','Anillos','Votos','Un beso','Música en vivo o grabada','Una historia divertida','Un baile de la pareja','Una servilleta doblada','Un detalle hecho a mano','Una conversación larga','Un brindis familiar','Un recuerdo del colegio','Una foto antigua','Un consejo para la pareja','Una canción para bailar'];
+function bingoPool(d){return [...bingoBase.map((text,i)=>({id:i+1,text})),{id:36,text:'Se conocieron: '+d.meet},{id:37,text:'Lugar favorito: '+d.place},{id:38,text:'Comida favorita: '+d.food},{id:39,text:'Su música: '+d.song},{id:40,text:'Su frase: '+d.joke}]}
+function bingoBoards(d){const base=bingoPool(d).map(x=>x.id),seen=new Set(),out=[];for(let i=0;i<Number(d.count);i++){for(let attempt=0;;attempt++){const cells=shuffle(base,hash(seed(d)+':'+i+':'+attempt)).slice(0,24);cells.splice(12,0,0);const k=cells.join(',');if(!seen.has(k)){seen.add(k);out.push(cells);break}}}return out}
+function bingoCalls(d){return shuffle(bingoPool(d),seed(d)^0x4329)}
+const winLines=[...Array.from({length:5},(_,i)=>Array.from({length:5},(_,j)=>i*5+j)),...Array.from({length:5},(_,i)=>Array.from({length:5},(_,j)=>j*5+i)),[0,6,12,18,24],[4,8,12,16,20]];
+function bingoWon(board,marked){return winLines.some(line=>line.every(i=>board[i]===0||marked.includes(board[i])))}
+const locations=d=>Array.from({length:6},(_,i)=>d['loc'+(i+1)]);
+const locationInfo={
+ 'Sofá':['Tengo cojines y a veces una manta. Cuando es hora de descansar, suelo ser el favorito.','Donde nos sentamos a conversar o ver una película.'],
+ 'Mesa':['Tengo patas, pero no salgo a pasear. Aquí se juntan los platos y las historias.','Superficie donde pueden comer o dibujar.'],
+ 'Almohada':['Soy suave y espero cada noche. En mí descansan los sueños.','Está debajo de tu cabeza cuando duermes.'],
+ 'Mochila':['Tengo bolsillos y llevo tus cosas; salgo de paseo sobre dos hombros.','Busca donde guardas materiales para salir.'],
+ 'Estantería baja':['Soy casa de cuentos y pequeñas cosas. Busca en un nivel al que llegues sin subir.','Está a tu altura; no escales ni muevas objetos pesados.'],
+ 'Escritorio':['Aquí nacen los dibujos, las tareas y grandes ideas. Tengo una superficie de trabajo.','El lugar donde se escribe o estudia.'],
+ 'Silla':['Cuatro patas me sostienen y te invito a descansar cuando estás de pie.','Busca un asiento individual seguro.'],
+ 'Foto familiar':['Guardo sonrisas de un instante; el tiempo pasa pero mi escena nunca cambia.','Busca una foto a tu altura, sin desmontar el marco.'],
+ 'Caja vacía':['Puedo guardar un tesoro, regalos o cartas. Hoy no tengo nada dentro, excepto la sorpresa.','Una caja preparada por el anfitrión.'],
+ 'Cajón seguro':['Me abres y me cierras para guardar cosas. Hoy solo tengo materiales livianos.','Busca en el cajón seguro preparado por el anfitrión.'],
+ 'Zapatero':['Soy el descanso de quienes caminan todo el día. Esperan en pares para salir.','Lugar donde guardamos los zapatos, sin mover muebles.'],
+ 'Cama':['Espero cada noche y cada mañana me despides; tengo sábanas y un sitio para tus sueños.','Lugar donde te acuestas a dormir.']
+};
+const themes={'Isla pirata':{title:'El mapa de la isla perdida',intro:'El mapa de una isla increíble quedó dividido en seis señales. El equipo debe reunirlas antes de que la marea esconda el tesoro.',chapters:['La bahía tranquila','La brújula dorada','El mensaje del capitán','La cueva de los mapas','El faro secreto','El cofre final']},'Estación espacial':{title:'Rescate de la cápsula estelar',intro:'Una estación espacial perdió seis fragmentos de su mensaje. Reúne las señales y completa la misión antes de volver a la Tierra.',chapters:['Módulo de descanso','Panel de señales','Cámara de sueños','Hangar de equipaje','Archivo galáctico','Cápsula final']},'Bosque encantado':{title:'El secreto del árbol luminoso',intro:'Un árbol de luz escondió seis mensajes para el equipo que se atreva a resolver sus misterios. Encuéntralos y descubrirán su tesoro.',chapters:['El sendero de musgo','La piedra de los cuentos','La luna dormida','El saco mágico','La biblioteca de las hadas','El refugio final']}};
+function hunt(d){const t=themes[d.theme],locs=locations(d),used=new Set(),next=rng(seed(d));const clues=locs.map((place,i)=>{let code;do{code=String(1000+Math.floor(next()*9000))}while(used.has(code));used.add(code);const [riddle,hint]=locationInfo[place],alternatives=shuffle([...Object.keys(locationInfo)].filter(k=>k!==place),seed(d)+i).slice(0,2);let question=d.age==='4–6 años'?hint:riddle;if(d.age==='11+ años'&&i%2===1)question+=' Pista cifrada: '+place.split(' ').map(x=>Array.from(x).reverse().join('')).join(' ')+'.';return {id:i+1,title:t.chapters[i],text:question,hint,place,code,choices:shuffle([place,...alternatives],seed(d)+i+67)}});return {title:t.title,intro:t.intro,clues}}
+function checkClue(d,i,answer,mode){const c=hunt(d).clues[i];return !!c&&(mode==='physical'?String(answer).trim()===c.code:norm(answer)===norm(c.place))}
+function titleFor(product,d){return product==='cumplequiz'?d.name:product==='bingoboda'?d.a+' & '+d.b:product==='evento'?d.title:d.team}
+function rsvpMessage(d,name,reply){return 'Hola '+d.host+'! Soy '+name+'. '+(reply==='yes'?'Confirmo que asistiré a':'No podré asistir a')+' '+d.title+'. ¡Gracias por invitarme!'}
+function whatsapp(d,message){return d.phone?'https://wa.me/'+d.phone.replace(/^\+/,'')+'?text='+encodeURIComponent(message):null}
+function calendarText(d){const q=v=>String(v).replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;');return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Dan Tagle//Invitaciones//ES','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:'+seed(d)+'@dantagle.cl','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z','DTSTART;TZID=America/Santiago:'+d.date.replace(/-/g,'')+'T'+d.time.replace(':','')+'00','SUMMARY:'+q(d.title),'LOCATION:'+q(d.place),'DESCRIPTION:'+q(d.message),'END:VEVENT','END:VCALENDAR',''].join('\r\n')}
+
+return {PRODUCTS,keys,validateParty};
+})();
+const {PRODUCTS: PARTY,keys: partyKeys,validateParty}=partyModel;
+// memorias/model.mjs (contained module)
+const memoryModel=(()=>{
+// Original user-personalized editorial, gallery, anthology, ceremony, lyrics and cards.
+const f=(name,label,max,hint='',extra={})=>({name,label,max,hint,...extra});
+const opt=(name,label,opts)=>({name,label,opts});
+const long=(name,label,max,hint)=>f(name,label,max,hint,{long:true});
+const photo=(name,label)=>({name,label,photo:true,optional:true,max:120000});
+const date=(name,label)=>({name,label,type:'date',max:10});
+const colors=['Clásico','Terracota','Nocturno','Bosque'];
+const moment=(n)=>[date('date'+n,'Fecha del recuerdo'),f('title'+n,'Titular de la noticia',55,'El día en que todo empezó'),long('story'+n,'¿Qué ocurrió?',320,'Cuéntalo como si fuera una pequeña noticia.')];
+const exhibit=(n)=>[f('title'+n,'Nombre de la pieza',60,'Ese pequeño gran momento'),long('story'+n,'Historia detrás de esta pieza',270,'¿Por qué merece un espacio en este museo?'),photo('photo'+n,'Foto de la pieza (opcional)')];
+const MEMORIES={
+ diario:{title:'La edición de nuestras vidas',price:9990,tag:'El diario de nuestra historia',headline:'Sus recuerdos merecen una portada.',intro:'Conviértanlos en una edición de periódico que solo podría existir una vez. Cuatro noticias reales, vuestra cronología y una carta al futuro.',benefits:['Diario digital interactivo','4 noticias en orden cronológico','PDF periódico imprimible'],action:'Crear nuestra edición',symbol:'◈',color:'#73442e',paper:'#fbf4e7',steps:[
+  {title:'Dale nombre a la edición',fields:[f('heading','Nombre del diario',42,'El Diario de los Dos'),f('people','Protagonistas',55,'Dani & Alex'),f('city','Ciudad o lugar que los identifica',40,'Santiago de Chile')]},
+  {title:'La primera gran noticia',fields:moment(1)},{title:'Un día que cambió todo',fields:moment(2)},{title:'Otra portada inolvidable',fields:moment(3)},{title:'El capítulo más reciente',fields:moment(4)},
+  {title:'La carta que queda para el futuro',fields:[long('note','Editorial o dedicatoria',380,'Que siempre haya otra noticia por escribir.'),opt('style','Estética',colors)]}]},
+ museo:{title:'Museo de mi vida',price:12990,tag:'Una exposición personal',headline:'La vida también merece un museo.',intro:'Cuatro piezas, cuatro momentos que cuentan una vida. Construye una galería privada, recórrela como una exposición y conserva su catálogo en papel.',benefits:['Recorrido guiado interactivo','4 salas con fotos opcionales','Catálogo PDF imprimible'],action:'Curar mi exposición',symbol:'◉',color:'#63546b',paper:'#f3eeed',steps:[
+  {title:'La exposición',fields:[f('heading','Título de la exposición',55,'La vida en pequeños instantes'),f('person','Protagonista',45,'Teresa'),long('intro','Texto de bienvenida del curador',240,'La vida no cabe en un museo, pero sí en estos recuerdos.')]},
+  ...[1,2,3,4].map(n=>({title:'Pieza '+n+' de la exposición',fields:exhibit(n)})),
+  {title:'Las últimas palabras',fields:[long('note','Dedicatoria final',320,'Gracias por llenar el mundo de estos pequeños instantes.'),opt('style','Ambiente de la galería',colors)]}]},
+ anuario:{title:'Anuario de los nuestros',price:12990,tag:'Anuario de amigos personalizado',headline:'Hay amistades que no caben en un grupo de WhatsApp.',intro:'Una edición con las personas, las tallas internas, perfiles y recuerdos que hacen único a su grupo. Un anuario de verdad, no otra foto olvidada.',benefits:['Perfiles de 2 a 10 amigos','Premios y recuerdos','Anuario PDF imprimible'],action:'Crear nuestro anuario',symbol:'✶',color:'#276255',paper:'#f2f5eb',steps:[
+  {title:'Identidad del grupo',fields:[f('heading','Nombre del grupo',50,'Los de siempre'),f('year','Año o época de la edición',25,'2026'),f('place','Lugar que los reúne',55,'La terraza de la casa')]},
+  {title:'La lista de los que importan',fields:[long('members','Un amigo por línea: nombre | apodo o premio | detalle que lo define',1900,'Dani | El que organiza | Siempre tiene un plan\nAlex | El optimista | Se ríe hasta de sus tallas')]},
+  {title:'Los mejores momentos',fields:[long('memory1','Recuerdo imprescindible',300,'La noche en que se cortó la luz y seguimos cantando.'),long('memory2','La anécdota que siempre se repite',300,'El viaje en que nos perdimos antes de salir de la ciudad.'),long('memory3','Una tradición del grupo',300,'El desayuno de los domingos.')]},
+  {title:'Firma el anuario',fields:[long('note','Mensaje para todos',340,'Por otras mil historias juntos.'),opt('style','Estética',colors)]}]},
+ premios:{title:'Premios de la familia',price:9990,tag:'Ceremonia personalizada',headline:'Este año todos merecen su minuto de gloria.',intro:'Inventa premios entrañables, dedica palabras honestas y organiza una ceremonia que se puede jugar en pantalla o imprimir como diplomas.',benefits:['2 a 12 premios','Ceremonia interactiva','Diplomas PDF individuales'],action:'Preparar la ceremonia',symbol:'★',color:'#905b20',paper:'#fbf3df',steps:[
+  {title:'La gala familiar',fields:[f('heading','Nombre de la ceremonia',50,'Premios Familia Pérez'),f('year','Año o edición',25,'2026'),f('host','Anfitrión o responsable',45,'La abuela Teresa')]},
+  {title:'Premios y personas',fields:[long('members','Un premio por línea: ganador | premio | motivo',2200,'Teresa | Reina de la sobremesa | Nadie se va de su casa sin conversar\nPablo | Chef del año | Sus empanadas reúnen a todos')]},
+  {title:'Un gran cierre',fields:[long('note','Mensaje de bienvenida o cierre',320,'Celebramos lo que hace especial a cada uno.'),opt('style','Estilo de la gala',colors)]}]},
+ karaoke:{title:'Karaoke de recuerdos',price:7990,tag:'Una letra para cantar o leer juntos',headline:'Si su historia fuera una canción, ¿cómo sonaría su letra?',intro:'Escribe una letra propia desde recuerdos compartidos y presenta una sesión de lectura rítmica con palabras en pantalla. Sin pista musical incluida.',benefits:['Letra original personalizada','Teleprompter con ritmo ajustable','Letra PDF imprimible'],action:'Crear nuestra letra',symbol:'♫',color:'#593c91',paper:'#f1eefb',steps:[
+  {title:'El grupo y la canción',fields:[f('heading','Título de la letra',55,'Nunca nos faltó una historia'),f('people','A quién va dedicada',60,'Los de siempre'),opt('tone','Estilo de letra',['Emotivo','Alegre','Nostálgico'])]},
+  {title:'Los recuerdos de los versos',fields:[long('memory1','Un recuerdo que los representa',150,'Nos quedamos conversando hasta el amanecer.'),long('memory2','Una historia que no olvidan',150,'Cuando perseguimos el sol en la playa.'),f('phrase','Frase corta de ustedes (el estribillo)',90,'Siempre quedará otra noche')]},
+  {title:'El remate',fields:[long('note','Mensaje final',180,'Y que nunca dejemos de celebrar lo simple.'),opt('style','Ambiente',colors)]}]},
+ mascotas:{title:'Mascotas legendarias',price:7990,tag:'Edición de cartas coleccionables',headline:'Tu compañero no es cualquier mascota. Es una leyenda.',intro:'Conviértelo en protagonista de un mazo de 12 cartas originales, con poderes, atributos, habilidades y anécdotas. Colección digital y lista para recortar.',benefits:['12 cartas coleccionables','Desafío de entrenamiento','PDF de cartas recortables'],action:'Crear sus cartas',symbol:'✦',color:'#2a666d',paper:'#ecf5f2',steps:[
+  {title:'Tu héroe',fields:[f('name','Nombre de la mascota',32,'Miau'),opt('species','Tipo de mascota',['Gato','Perro','Conejo','Ave','Otra']),f('appearance','Rasgo o apariencia',75,'Pelaje negro y ojos verdes'),photo('photo','Foto de la mascota (opcional)')]},
+  {title:'Poderes verdaderos',fields:[f('ability','Su mayor talento',80,'Dormir donde nadie imagina'),f('favorite','Lo que más adora',75,'Las cajas de cartón'),f('quirk','Su manía más divertida',90,'Mira fijamente cuando quiere atención'),long('memory','La historia que lo convirtió en leyenda',190,'Nos acompañó cuando cambiamos de casa.')]},
+  {title:'Edición de coleccionista',fields:[opt('power','Su elemento legendario',['Sol','Luna','Bosque','Océano']),long('note','Dedicatoria de su persona',210,'Para Miau, el guardián de mi hogar.'),opt('style','Estética',colors)]}]}
+};
+const memoryKeys=Object.keys(MEMORIES);
+function cleanText(v,max,optional=false){if(typeof v!=='string')throw Error('Completa todos los campos.');const s=v.normalize('NFC').trim();if((!s&&!optional)||s.length>max||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u.test(s))throw Error('Un campo contiene caracteres no permitidos o supera su longitud.');return s;}
+function memberRows(s,min,max){const rows=s.split(/\r?\n/).filter(x=>x.trim()).map(x=>x.split('|').map(y=>y.trim()));if(rows.length<min||rows.length>max||rows.some(x=>x.length!==3||!x[0]||!x[1]||!x[2]||x[0].length>35||x[1].length>65||x[2].length>160))throw Error('Escribe entre '+min+' y '+max+' líneas, cada una con nombre | título | detalle. Máximos: 35, 65 y 160 caracteres.');return rows.map(([name,title,detail])=>({name,title,detail}));}
+function validateMemory(p,v){
+ const spec=MEMORIES[p];if(!spec||!v||typeof v!=='object'||Array.isArray(v)||v.version!==1)throw Error('Personalización inválida.');
+ const out={version:1};
+ for(const q of spec.steps.flatMap(s=>s.fields)){if(q.photo){const value=v[q.name]??'';if(typeof value!=='string'||value.length>q.max||(value&&!/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(value)))throw Error('Foto JPG inválida o demasiado grande.');out[q.name]=value;continue;}
+  const s=cleanText(v[q.name],q.max||100,!!q.optional);if(q.opts&&!q.opts.includes(s))throw Error('Opción inválida.');if(q.type==='date'&&(!/^\d{4}-\d{2}-\d{2}$/.test(s)||Number.isNaN(Date.parse(s+'T00:00:00Z'))||new Date(s+'T00:00:00Z').toISOString().slice(0,10)!==s))throw Error('Fecha inválida.');out[q.name]=s;
+ }
+ if(p==='diario'&&[2,3,4].some(n=>out['date'+n]<out['date'+(n-1)]))throw Error('Los recuerdos deben estar ordenados del más antiguo al más reciente.');
+ if(p==='anuario'){const rows=memberRows(out.members,2,10);if(new Set(rows.map(r=>r.name.toLocaleLowerCase('es'))).size!==rows.length)throw Error('Los nombres de amigos deben ser distintos.');}
+ if(p==='premios')memberRows(out.members,2,12);
+ return out;
+}
+const examples={
+ diario:{version:1,heading:'El Diario de los Dos',people:'Dani & Alex',city:'Santiago de Chile',date1:'2022-02-14',title1:'Una cita que cambió nuestros planes',story1:'Nos quedamos conversando hasta que cerraron el café. Sin planearlo, comenzó nuestra historia.',date2:'2023-01-21',title2:'La playa nos vio reír',story2:'Perdimos las llaves del auto y encontramos la mejor excusa para ver el atardecer.',date3:'2024-07-08',title3:'El refugio de los días grises',story3:'Aprendimos a hacer pan en una tarde de lluvia. A partir de entonces, cada invierno tuvo olor a hogar.',date4:'2026-12-22',title4:'Seguimos escribiendo nuevas páginas',story4:'Volvimos al café donde nos conocimos y recordamos todas las aventuras que todavía nos esperan.',note:'Que siempre haya una nueva noticia por escribir. Por cada café, cada abrazo y cada aventura.',style:'Clásico'},
+ museo:{version:1,heading:'La vida en pequeños instantes',person:'Teresa',intro:'Bienvenidos a una exposición de los objetos y momentos que no caben en ninguna vitrina.',title1:'La primera bicicleta',story1:'El recuerdo de la libertad de recorrer el barrio por primera vez.',photo1:'',title2:'La receta que nunca falla',story2:'Un cuaderno de cocina gastado, que guarda el secreto de nuestras reuniones familiares.',photo2:'',title3:'El viaje al sur',story3:'El momento en que comprendimos que lo importante era viajar juntos.',photo3:'',title4:'Una mesa siempre abierta',story4:'Una silla extra, una taza más, la certeza de que siempre hay espacio para alguien nuevo.',photo4:'',note:'Gracias por llenar el mundo de pequeños grandes instantes.',style:'Clásico'},
+ anuario:{version:1,heading:'Los de siempre',year:'Edición 2026',place:'La terraza de la casa',members:'Dani | La mente maestra | Siempre encuentra una idea para la próxima junta.\nAlex | El optimista | Se ríe antes de terminar de contar la talla.\nFran | La cronista | Tiene fotos de todos los momentos importantes.\nNico | El que salva todo | Nunca se olvida de llevar lo que necesitamos.',memory1:'La noche en que se cortó la luz y seguimos cantando.',memory2:'El viaje en que nos perdimos antes de salir de la ciudad.',memory3:'El desayuno de los domingos que termina a la hora de almuerzo.',note:'Por otras mil historias juntos. Nunca perdamos esta forma de celebrar.',style:'Clásico'},
+ premios:{version:1,heading:'Premios Familia Pérez',year:'Gala 2026',host:'La abuela Teresa',members:'Teresa | Reina de la sobremesa | Nadie se va de su casa sin una buena conversación.\nPablo | Chef del año | Sus empanadas reúnen a todos.\nSofía | Guardiana de las fotos | Gracias a ella nunca falta un recuerdo.\nBenja | Embajador de las risas | Le pone alegría hasta a las reuniones más largas.',note:'Hoy celebramos lo que hace especial a cada uno. ¡Que comience la ceremonia!',style:'Clásico'},
+ karaoke:{version:1,heading:'Nunca nos faltó una historia',people:'Los de siempre',tone:'Alegre',memory1:'Nos quedamos conversando hasta el amanecer.',memory2:'Perdimos el camino y nos quedamos mirando el mar.',phrase:'Siempre quedará otra noche',note:'Y que nunca dejemos de celebrar lo simple.',style:'Nocturno'},
+ mascotas:{version:1,name:'Miau',species:'Gato',appearance:'Pelaje oscuro y ojos dorados',photo:'',ability:'Encontrar el rincón más calentito',favorite:'Las cajas de cartón',quirk:'Mira fijamente cuando quiere atención',memory:'Nos acompañó durante una mudanza y convirtió un lugar nuevo en hogar.',power:'Luna',note:'Para Miau, guardián de cada pequeño momento.',style:'Clásico'}
+};
+const fmtDate=s=>s.split('-').reverse().join('/');
+function diaryNews(d){return Array.from({length:4},(_,i)=>({title:d['title'+(i+1)],story:d['story'+(i+1)],date:fmtDate(d['date'+(i+1)]),n:i+1}));}
+function museumExhibits(d){return Array.from({length:4},(_,i)=>({title:d['title'+(i+1)],story:d['story'+(i+1)],photo:d['photo'+(i+1)]||'',n:i+1}));}
+const names=d=>memberRows(d.members,2,12);
+function lyricSections(d){
+ const lead=d.tone==='Emotivo'?['En cada abrazo se guarda una parte de lo vivido.','Lo que vale de verdad está en estar aquí.']:d.tone==='Nostálgico'?['El tiempo pasó y dejó señales en el camino.','Algo de aquel día sigue brillando aquí.']:['Hoy levantamos la voz por todo lo compartido.','La alegría encontró un lugar para quedarse aquí.'];
+ return [{kind:'VERSO 1',lines:[lead[0],d.memory1]},{kind:'ESTRIBILLO',lines:[d.phrase,'Que nos queden historias para repetir.']},{kind:'VERSO 2',lines:[d.memory2,lead[1]]},{kind:'ESTRIBILLO',lines:[d.phrase,'Que nos queden historias para repetir.']},{kind:'PUENTE',lines:[d.note,'Una historia que aún no llega a su fin.']},{kind:'FINAL',lines:[d.phrase,d.people+' · Gracias por cantar la vida.']}];
+}
+function petCards(d){const strengths=[
+ ['El origen de la leyenda','Historia',d.memory,82,60],['Talento supremo','Habilidad',d.ability,95,45],['El tesoro favorito','Reliquia',d.favorite,62,66],['Manía misteriosa','Truco',d.quirk,77,65],['El sello distintivo','Identidad',d.appearance,63,81],['Guardian del hogar','Protección','Su presencia convierte cualquier lugar en refugio.',52,97],['Aura de '+d.power,'Elemento','El elemento '+d.power+' potencia su intuición.',87,70],['Alianza eterna','Vínculo','Recupera energía cuando comparte tiempo con quien lo cuida.',71,91],['Descanso magistral','Recarga','Una pausa bien merecida devuelve toda la energía.',48,100],['Movimiento impredecible','Agilidad','Encuentra una manera inesperada de hacerse notar.',90,57],['Vínculo inquebrantable','Legendaria',d.note,100,95],['La aventura continúa','Historia','Cada día juntos abre una nueva misión.',84,82]];
+ return strengths.map(([title,kind,text,attack,defense],i)=>({id:i+1,title,kind,text,attack,defense,rarity:i===10?'Legendaria':i===0||i===6||i===11?'Especial':'Colección'}));}
+function petChallenge(card,other){return {win:card.attack>=other.defense,score:card.attack>=other.defense?2:1};}
+
+return {MEMORIES,memoryKeys,validateMemory};
+})();
+const {MEMORIES,memoryKeys,validateMemory}=memoryModel;
+// escape/model.mjs (contained module)
+const escapeModel=(()=>{
+// Original procedural mystery/escape engine. No network, LLM or external assets.
+// Seed and settings are the complete immutable edition; server must reserve a
+// unique semantic signature before publishing a paid edition.
+const PRICE=14990, PRODUCT='escape', VERSION=1;
+const THEMES=['Sorpréndeme','Museo después del cierre','Estación polar','Gran Hotel','Tren nocturno','Teatro de medianoche','Observatorio'];
+const LEVELS=['Iniciación','Investigación','Experto'];
+const THEMATIC={
+ 'Museo después del cierre': {
+  short:'MUSEO',setting:'el museo, minutos después del cierre',deadline:'la inspección nocturna',
+  artifacts:['la brújula de cobre','el reloj de arena azul','la miniatura de marfil sintético','el astrolabio de plata'],
+  rooms:['Archivo','Restauración','Galería','Depósito','Taller','Biblioteca'],
+  agents:[['Elena Vidal','Curaduría'],['Mauro Funes','Restauración'],['Rita Sáez','Vigilancia'],['Bruno Ríos','Archivo'],['Inés Lara','Montaje']],
+  endings:['La exposición abre intacta.','El inventario coincide con todas las piezas.','La colección vuelve a su lugar antes de tiempo.']
+ },
+ 'Estación polar': {
+  short:'POLAR',setting:'una estación científica aislada por la nieve',deadline:'el siguiente enlace con el continente',
+  artifacts:['el módulo de navegación','la bobina de datos','el mapa de ruta cifrado','la cápsula de calibración'],
+  rooms:['Comunicaciones','Taller','Laboratorio','Antena','Enfermería','Hangar'],
+  agents:[['Vera Costa','Meteorología'],['Nicolás Lago','Mantenimiento'],['Paula Cruz','Comunicaciones'],['Darío Soto','Logística'],['Irene Mar','Laboratorio']],
+  endings:['La estación recupera sus comunicaciones.','El equipo transmite el informe completo.','La siguiente misión puede comenzar.']
+ },
+ 'Gran Hotel': {
+  short:'HOTEL',setting:'un hotel antiguo, durante una noche de gala',deadline:'la apertura del salón principal',
+  artifacts:['el libro de huéspedes históricos','el medallón conmemorativo','la llave ceremonial','la caja musical de la suite'],
+  rooms:['Recepción','Lavandería','Salón','Bodega','Oficina','Biblioteca'],
+  agents:[['Silvia Mena','Recepción'],['Joel Palma','Eventos'],['Amalia Vera','Administración'],['Samuel Paz','Mantenimiento'],['Omar León','Conserjería']],
+  endings:['El hotel abre sus puertas a la gala.','Los huéspedes recuperan su legado.','La celebración continúa a tiempo.']
+ },
+ 'Tren nocturno': {
+  short:'TREN',setting:'un tren de lujo en una parada no programada',deadline:'la llegada a la terminal',
+  artifacts:['el cuaderno de rutas','la caja del vagón de gala','el mapa original del recorrido','la medalla de la compañía'],
+  rooms:['Coche comedor','Equipajes','Coche correo','Cabina auxiliar','Sala de reserva','Salón'],
+  agents:[['Teresa Ibarra','Tripulación'],['Hugo Mora','Equipajes'],['Alicia Fuentes','Cocina'],['Rafael Nieves','Administración'],['Noelia Sol','Servicio']],
+  endings:['El viaje concluye sin perder su pieza histórica.','El equipo entrega el objeto recuperado.','El tren completa la ruta con su inventario verificado.']
+ },
+ 'Teatro de medianoche': {
+  short:'TEATRO',setting:'un teatro vacío, horas antes del estreno',deadline:'el tercer llamado al público',
+  artifacts:['la partitura original','el cuaderno de dirección','el broche del vestuario principal','la caja con cartas del dramaturgo'],
+  rooms:['Camerino','Utilería','Foso','Vestuario','Archivo','Cabina'],
+  agents:[['Luz Vega','Escenografía'],['Javier Ruiz','Sonido'],['Mila Prado','Vestuario'],['Felipe León','Producción'],['Sonia Rivas','Archivo']],
+  endings:['Se levanta el telón a la hora prevista.','El estreno recupera su pieza emblemática.','El equipo celebra el estreno sin misterios pendientes.']
+ },
+ 'Observatorio': {
+  short:'ASTRO',setting:'un observatorio de montaña, bajo un cielo despejado',deadline:'la ventana de observación',
+  artifacts:['la lente de calibración','el catálogo de estrellas','la brújula de alineación','el disco de observaciones'],
+  rooms:['Cúpula','Taller','Sala de cálculo','Archivo','Sala técnica','Biblioteca'],
+  agents:[['Ana Soler','Investigación'],['Marco Luna','Instrumentación'],['Clara Días','Archivo'],['Benjamín Cid','Operaciones'],['Noemí Vega','Fotografía']],
+  endings:['La observación comienza con todos los instrumentos.','La noche termina con el descubrimiento registrado.','El equipo recupera su oportunidad de observar el cielo.']
+ }
+};
+const MOTIVES=[
+ {key:'RETO',text:'poner a prueba el nuevo protocolo de custodia y demostrar sus fallas'},
+ {key:'PRUEBA',text:'ocultar temporalmente una prueba de inventario hecha sin autorización'},
+ {key:'CREDITO',text:'obligar al equipo a reconocer su trabajo en la recuperación de la pieza'},
+ {key:'CAMBIO',text:'forzar un cambio de turno después de un desacuerdo con la coordinación'},
+ {key:'ENSAYO',text:'ensayar, sin avisar a nadie, una simulación de emergencia'},
+ {key:'ERROR',text:'ganar tiempo para admitir un error durante una revisión de inventario'}
+];
+const INCIDENTS=[
+ {key:'etiqueta',intro:'Apareció una etiqueta duplicada donde debía estar la pieza.',detail:'Dejó pistas para identificar la etiqueta auténtica.'},
+ {key:'registro',intro:'El registro de custodia muestra una corrección no autorizada.',detail:'Alteró una anotación del registro, pero no el testigo independiente.'},
+ {key:'cambio',intro:'Una caja de traslado vacía volvió con una marca que no le corresponde.',detail:'Preparó una caja de traslado distinta para distraer al equipo.'},
+ {key:'aviso',intro:'Un aviso de revisión extraordinaria llegó desde un puesto que no lo solicitó.',detail:'Dejó un aviso ambiguo para que el equipo investigara.'},
+ {key:'sobre',intro:'Un sobre con instrucciones apareció en el casillero equivocado.',detail:'Organizó los documentos como un desafío no autorizado.'}
+];
+const METHODS=['esconderla en un compartimento de archivo','guardarla dentro de una caja de revisión','dejarla detrás de un panel de custodia','trasladarla a un gabinete temporal'];
+const NAMES=Object.keys(THEMATIC);
+const DURATION={'Iniciación':25,'Investigación':40,'Experto':55};
+const STAGE_COUNT={'Iniciación':4,'Investigación':5,'Experto':6}; // + final
+const CODE_WORDS=['NORTE','FARO','LUNAR','SELLO','CAUCE','CENIT','ARENA','NEXO','BRISA','RUMBO','PISTA','VIGIA','PUENTE','TRAZA','CIFRA','RAMAL','ALERO','CEDRO'];
+const SYMBOLS=['SOL','MAR','LUNA','AVE','HOJA','OJO','NUBE','PICO','ROSA','RAYO','RIO','FLOR'];
+const TAGS=['A','B','C','D','E','F','G','H','J','K','L','M','N','P','R','S','T','V','X','Z'];
+const pick=(rng,a)=>a[Math.floor(rng()*a.length)];
+const int=(rng,lo,hi)=>lo+Math.floor(rng()*(hi-lo+1));
+function shuffled(rng,input){let a=[...input];for(let i=a.length-1;i>0;i--){let j=int(rng,0,i);[a[i],a[j]]=[a[j],a[i]]}return a}
+function rngOf(s){
+ let a=2166136261,b=0x9e3779b9,c=0x85ebca6b,d=0xc2b2ae35;
+ for(const ch of s){const n=ch.charCodeAt(0);a=Math.imul(a^n,16777619);b=Math.imul(b^n,2246822519);c=Math.imul(c^n,3266489917);d=Math.imul(d^n,1597334677);}
+ const next=()=>{a|=0;b|=0;c|=0;d|=0;const t=((a+b|0)+d|0);d=d+1|0;a=b^b>>>9;b=c+(c<<3)|0;c=c<<21|c>>>11;c=c+t|0;return(t>>>0)/4294967296;};
+ for(let i=0;i<15;i++)next();return next;
+}
+const validSeed=s=>typeof s==='string'&&/^[a-f0-9]{32}$/.test(s);
+function validateEscapeGift(v,{requireSeed=false}={}){
+ if(!v||typeof v!=='object'||Array.isArray(v)||v.version!==VERSION)throw Error('Personalización inválida.');
+ const team=typeof v.team==='string'?v.team.normalize('NFC').trim():'';
+ if(!team||team.length>42||/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u.test(team))throw Error('Escribe un nombre de equipo de hasta 42 caracteres.');
+ if(!THEMES.includes(v.theme)||!LEVELS.includes(v.difficulty))throw Error('Elige un escenario y una dificultad válidos.');
+ if(requireSeed&&!validSeed(v.seed))throw Error('Código de caso inválido.');
+ return {version:VERSION,team,theme:v.theme,difficulty:v.difficulty,...(validSeed(v.seed)?{seed:v.seed}:{})};
+}
+function normalizeAnswer(s){return String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
+function checkAnswer(stage,input){if(typeof input!=='string'||input.length>120)return false;return [stage.answer,...(stage.accept||[])].some(a=>normalizeAnswer(a)===normalizeAnswer(input))}
+const EXAMPLE={version:1,team:'Agencia Medianoche',theme:'Museo después del cierre',difficulty:'Investigación',seed:'1f68b89e1464a68f62ac4ff4c6b2fb5a'};
+const escapeCase=d=>validateEscapeGift(d,{requireSeed:true});
+const textDoc=(kind,title,paragraphs)=>({kind,title,paragraphs});
+const tableDoc=(title,headers,rows,paragraphs=[])=>({kind:'table',title,headers,rows,paragraphs});
+function fragment(rng,used){const tag=pick(rng,TAGS.filter(x=>!used.includes(x)));used.push(tag);return {tag,digit:int(rng,0,9)}}
+const stamp=(rng)=>String(int(rng,10,99))+'-'+String(int(rng,100,999));
+const wordCode=(rng)=>pick(rng,CODE_WORDS);
+function accessPuzzle(rng,c,level){
+ const names=c.rooms.slice(),target=c.room;let codes=shuffled(rng,TAGS).slice(0,names.length).map(x=>x+int(rng,10,99));
+ const routeCode=String(pick(rng,['M','N','T']))+'-'+int(rng,10,99);
+ const rows=names.map((r,i)=>[r,codes[i],r===target?'Válido':'Observado',r===target?routeCode:(level==='Iniciación'?'X-'+int(rng,10,99):routeCode)]);
+ return {key:'acceso',chapter:'La custodia',title:'Registro de tránsito',intro:'La oficina de custodia guardó una copia de las entradas. Solo un registro cumple las dos condiciones del mensaje de recuperación.',artifact:tableDoc('Registro independiente de custodia',['Sala','Etiqueta','Estado','Ruta'],shuffled(rng,rows),['Mensaje: seguir la entrada con estado VÁLIDO y ruta '+routeCode+'.']),prompt:'¿Cuál es la etiqueta del registro que conduce a la pieza?',answer:codes[names.indexOf(target)],hint:['Busca la columna Estado. Solo una fila está marcada como Válido.','Cruza esa fila con la ruta '+routeCode+'. Copia la etiqueta.'],solution:'La fila de '+target+' coincide con Válido y '+routeCode+'. Su etiqueta es '+codes[names.indexOf(target)]+'.',reward:'Ruta de recuperación confirmada: '+target+'.'};
+}
+function alibiPuzzle(rng,c,level){
+ const agents=c.agents,target=c.culprit;
+ const rows=agents.map((a,i)=>{let place=a===target?c.room:pick(rng,c.rooms.filter(x=>x!==c.room));let said=a===target?pick(rng,c.rooms.filter(x=>x!==place)):place;return [a[0],a[1],said,place]});
+ return {key:'coartada',chapter:'Las declaraciones',title:'Dos versiones de la historia',intro:'Los cuatro testimonios se tomaron por separado. El registro de presencia es independiente e inalterado. Solo una persona declaró un lugar distinto al que figura en su credencial.',artifact:tableDoc('Entrevistas y control de presencia',['Persona','Función','Declaró estar en','Registro de presencia'],shuffled(rng,rows)),prompt:'Escribe nombre y apellido de la persona que declaró una sala distinta.',answer:target[0],hint:['Compara las últimas dos columnas de cada fila.','Solo hay una discrepancia. El apellido pertenece a '+target[1]+'.'],solution:target[0]+' declaró una sala distinta al registro. Su presencia real coincide con '+c.room+'.',reward:'Responsable identificado: '+target[0]+'. La causa todavía está por comprobarse.'};
+}
+function cipherPuzzle(rng,c,level){
+ const alpha='ABCDEFGHIJKLMNOPQRSTUVWXYZ',n=int(rng,level==='Iniciación'?1:3,level==='Experto'?12:7);
+ const key=c.motive.key,cipher=[...key].map(x=>alpha[(alpha.indexOf(x)+n)%26]).join('');
+ const shifted=[...alpha].map((_,i)=>alpha[(i+n)%26]).join('');
+ return {key:'cifrado',chapter:'La nota cifrada',title:'Una palabra escondida',intro:'En una nota quedó una palabra clave sobre el motivo de la desaparición. La persona autora empleó un desplazamiento de letras.',artifact:textDoc('cipher','Nota de clasificación',[
+ 'MENSAJE: '+cipher, 'ALFABETO REAL: '+alpha,'ALFABETO CIFRADO: '+shifted,'Busca cada letra del mensaje en el alfabeto cifrado y toma la letra que está encima en el alfabeto real. Lee de izquierda a derecha.'
+ ]),prompt:'¿Cuál es la palabra original?',answer:key,hint:['El mensaje no se lee directamente. Hay que reemplazar cada letra con la fila del alfabeto real.','La primera letra '+cipher[0]+' se traduce a '+key[0]+'. Sigue la misma regla.'],solution:'Aplicando el alfabeto de sustitución a '+cipher+' se obtiene '+key+'.',reward:'Motivo registrado: '+c.motive.text+'.'};
+}
+function ledgerPuzzle(rng,c,level){
+ const a=int(rng,12,69),b=int(rng,11,48),d=int(rng,3,10),e=int(rng,1,9);
+ const value=level==='Iniciación'?a*b+d:level==='Investigación'?(a+b)*d+e:(a-b)*d+e+700;
+ const safeValue=Math.max(0,value),code=String(safeValue).padStart(4,'0');
+ const rule=level==='Iniciación'?'Multiplica CAJAS × CONTENIDO y suma DEVOLUCIONES.':level==='Investigación'?'Suma CAJAS y CONTENIDO, multiplica por DEVOLUCIONES y suma SELLOS.':'Resta CONTENIDO a CAJAS, multiplica por DEVOLUCIONES, agrega SELLOS y luego 700, según el protocolo especial.';
+ return {key:'inventario',chapter:'El cierre de la caja',title:'Balance de inventario',intro:'La combinación temporal se generó desde las cuatro cifras del inventario. El protocolo explica exactamente cómo calcularla.',artifact:tableDoc('Acta de inventario',['Concepto','Cantidad'],[['CAJAS',a],['CONTENIDO',b],['DEVOLUCIONES',d],['SELLOS',e]],[rule,'Usa 4 cifras. Si el resultado tiene menos de cuatro, añade ceros a la izquierda.']),prompt:'Introduce los cuatro dígitos de la caja.',answer:code,hint:['La regla está escrita bajo la tabla. Respeta el orden indicado.','El cálculo completo da '+safeValue+'. Escribe cuatro dígitos.'],solution:rule+' Resultado: '+safeValue+'. Código: '+code+'.',reward:'Cálculo de custodia validado. El acta autoriza la siguiente apertura.'};
+}
+function orderPuzzle(rng,c,level){
+ let count=level==='Experto'?5:4;
+ let items=shuffled(rng,SYMBOLS).slice(0,count);
+ let letters=shuffled(rng,TAGS).slice(0,count);
+ let pairs=items.map((x,i)=>[x,letters[i]]);
+ const clues=['El símbolo '+items[0]+' va primero.',...items.slice(1).map((x,i)=>x+' va inmediatamente después de '+items[i]+'.')];
+ return {key:'orden',chapter:'El panel de prioridad',title:'Una fila de símbolos',intro:'Las fichas del panel están mezcladas. Reconstruye la única configuración aceptada según el acta de montaje.',artifact:tableDoc('Fichas de orden',['Símbolo','Letra'],shuffled(rng,pairs),shuffled(rng,clues)),prompt:'Ordena los símbolos y escribe sus letras juntas, en ese orden.',answer:letters.join(''),hint:['Encuentra el símbolo que se indica como primero.','Empieza por '+items[0]+' y sigue cada instrucción «inmediatamente después».'],solution:'El orden único es '+items.join(' → ')+'. Las letras forman '+letters.join('')+'.',reward:'Orden del panel aceptado.'};
+}
+function coordinatePuzzle(rng,c,level){
+ const rowKeys=shuffled(rng,['A','C','D','F','H','M']).slice(0,level==='Experto'?5:4);
+ const colKeys=shuffled(rng,SYMBOLS).slice(0,level==='Experto'?5:4);
+ const ri=int(rng,0,rowKeys.length-1),ci=int(rng,0,colKeys.length-1);
+ const codes=shuffled(rng,Array.from({length:90},(_,i)=>String(10+i))).slice(0,rowKeys.length*colKeys.length);
+ const rows=rowKeys.map((r,i)=>[r,...codes.slice(i*colKeys.length,(i+1)*colKeys.length)]);
+ const code=rows[ri][ci+1];
+ return {key:'coordenadas',chapter:'La cuadrícula',title:'Coordenadas del compartimento',intro:'La oficina usa filas con letras y columnas con símbolos para localizar compartimentos. El documento de custodia señala una intersección específica.',artifact:tableDoc('Cuadrícula de custodia',['Fila',...colKeys],rows,['Nota del registro: fila '+rowKeys[ri]+' · columna '+colKeys[ci]+'.']),prompt:'¿Qué número hay en la intersección indicada?',answer:code,hint:['Localiza la fila '+rowKeys[ri]+'.','Lee la celda debajo de '+colKeys[ci]+' en esa fila.'],solution:'La intersección '+rowKeys[ri]+' / '+colKeys[ci]+' contiene '+code+'.',reward:'Compartimento identificado en la matriz.'};
+}
+function sequencePuzzle(rng,c,level){
+ const start=int(rng,11,35),a=int(rng,3,9),b=int(rng,2,8),alternates=level!=='Iniciación',seq=[start];
+ while(seq.length<6)seq.push(seq.at(-1)+(!alternates||seq.length%2?a:b));
+ const rule=alternates?'Suma alternativamente '+a+' y '+b+'. Empieza sumando '+a+'.':'Suma siempre '+a+'.';
+ return {key:'secuencia',chapter:'El marcador interrumpido',title:'El último número',intro:'Un contador quedó interrumpido. La etiqueta técnica conserva la regla de su secuencia.',artifact:textDoc('sequence','Contador incompleto',[seq.slice(0,5).join('  ·  ')+'  ·  ?',rule]),prompt:'¿Cuál es el número siguiente?',answer:String(seq[5]),hint:['Calcula la diferencia entre los números de la lista.','La siguiente diferencia es '+(!alternates||5%2?a:b)+'. Súmala al último número visible.'],solution:seq[4]+' + '+(seq[5]-seq[4])+' = '+seq[5]+'.',reward:'Contador reactivado.'};
+}
+function switchPuzzle(rng,c,level){
+ const n=level==='Experto'?6:4;
+ const letters=shuffled(rng,TAGS).slice(0,n);let values=Array.from({length:n},()=>int(rng,10,89));
+ const even=!!int(rng,0,1),bits=values.map(v=>((v%2===0)===even)?1:0);
+ const flags=letters.map((l,i)=>[l,values[i]]);
+ return {key:'interruptores',chapter:'El control de señales',title:'Interruptores de verificación',intro:'El sistema perdió su estado temporal. La ficha de prueba indica qué interruptores deben estar encendidos.',artifact:tableDoc('Panel lógico',['Orden','Lectura'],flags,['Escribe 1 si la lectura es '+(even?'par':'impar')+' y 0 si no lo es. Lee las filas de arriba abajo.']),prompt:'Introduce la secuencia de '+n+' ceros y unos.',answer:bits.join(''),hint:['Un número par termina en 0, 2, 4, 6 u 8. Las otras terminaciones son impares.','Revisa fila por fila. El primer interruptor vale '+bits[0]+'.'],solution:'Las lecturas que son '+(even?'pares':'impares')+' producen 1. La configuración es '+bits.join('')+'.',reward:'Panel de verificación estabilizado.'};
+}
+function acrosticPuzzle(rng,c,level){
+ const key=wordCode(rng),starts={
+ A:'Antes de cerrar, comprueba la última anotación.',B:'Busca la ficha autorizada en el archivador.',C:'Comprueba los sellos de la carpeta.',E:'Examina la tarjeta antes de continuar.',F:'Firma solo después de verificar el documento.',G:'Guarda una copia del registro.',I:'Identifica el registro vigente.',L:'Lee todas las instrucciones con calma.',M:'Mantén los documentos en su orden.',N:'No cambies el estado del registro.',O:'Observa las anotaciones marginales.',P:'Prepara el registro para la revisión.',R:'Revisa la etiqueta en la primera columna.',S:'Separa los registros antiguos de los vigentes.',T:'Toma nota de las coincidencias.',U:'Usa la ficha de control.',V:'Verifica el número antes de anotarlo.',X:'X señala el expediente reservado.',Z:'Zanja las dudas con el registro independiente.'
+ };
+ const lines=[...key].map((l,i)=>starts[l]||l+' — revisa la ficha '+(i+1)+'.');
+ return {key:'mensaje',chapter:'La circular interna',title:'Lo que dice al comienzo',intro:'La circular habitual tiene una clave ajena a su contenido. Al pie de la hoja quedó una instrucción.',artifact:textDoc('letter','Circular reservada',[...lines,'Anotación: lee la primera letra de cada línea, de arriba abajo; no incluyas esta anotación.']),prompt:'¿Qué palabra forman esas letras?',answer:key,hint:['La información está en las letras iniciales, no en las frases completas.','La palabra comienza por '+key[0]+'.'],solution:'Las primeras letras forman '+key+'.',reward:'Palabra de autenticación confirmada.'};
+}
+const OPTIONAL=[ledgerPuzzle,orderPuzzle,coordinatePuzzle,sequencePuzzle,switchPuzzle,acrosticPuzzle,accessPuzzle];
+function generateCase(input){
+ const d=escapeCase(input),rng=rngOf(d.seed+'|'+d.theme+'|'+d.difficulty);
+ const theme=d.theme==='Sorpréndeme'?pick(rng,NAMES):d.theme,t=THEMATIC[theme];
+ const c={
+  theme,setting:t.setting,deadline:t.deadline,artifact:pick(rng,t.artifacts),
+  rooms:shuffled(rng,t.rooms).slice(0,5),agents:shuffled(rng,t.agents).slice(0,4),
+  motive:pick(rng,MOTIVES),incident:pick(rng,INCIDENTS),method:pick(rng,METHODS),ending:pick(rng,t.endings)
+ };
+ c.culprit=pick(rng,c.agents);c.room=pick(rng,c.rooms);
+ const optional=shuffled(rng,OPTIONAL).slice(0,STAGE_COUNT[d.difficulty]-2);
+ const factories=shuffled(rng,[alibiPuzzle,cipherPuzzle,...optional]);
+ const used=[],fragments=[];
+ const stages=factories.map((fn,i)=>{
+  const p=fn(rng,c,d.difficulty),f=fragment(rng,used);fragments.push(f);
+  return {...p,id:i+1,fragment:f,reward:p.reward+' Fragmento '+f.tag+' = '+f.digit+'.'}
+ });
+ const order=shuffled(rng,fragments);
+ const finalCode=order.map(f=>String(f.digit)).join('');
+ stages.push({id:stages.length+1,key:'final',chapter:'La cámara de custodia',title:'Apertura del expediente',intro:'Cada prueba validada entregó un fragmento con una letra y un dígito. Usa solo los fragmentos ya obtenidos. Este documento indica en qué orden se combinan.',artifact:textDoc('final','Instrucción de apertura',[order.map(f=>f.tag).join('  →  '),'Sustituye cada letra por el dígito de su fragmento. Lee de izquierda a derecha. Conserva los ceros iniciales.']),prompt:'Escribe los '+fragments.length+' dígitos de apertura.',answer:finalCode,hint:['Abre tu registro de fragmentos. Cada letra identifica un único dígito.','Sigue el orden del documento, comenzando por '+order[0].tag+'. El primer dígito es '+order[0].digit+'.'],solution:'El orden '+order.map(f=>f.tag).join(' → ')+' forma '+finalCode+'.',reward:'Apertura confirmada. Pieza recuperada.'});
+ // A semantic signature omits player names, record number and seed. It records
+ // the actual mystery and fully generated evidence/rules, not just visual noise.
+ const semantic=[theme,c.artifact,c.incident.key,c.room,c.culprit[1],c.motive.key,c.method,...stages.map(s=>[s.key,s.artifact,s.answer,s.fragment||null])];
+ const signature=JSON.stringify(semantic);
+ const caseNumber=t.short+'-'+stamp(rng)+'-'+d.seed.slice(0,4).toUpperCase();
+ return {version:VERSION,caseNumber,signature,team:d.team,theme,level:d.difficulty,duration:DURATION[d.difficulty],setting:t.setting,
+  title:'El caso '+(c.artifact.startsWith('el ')?'del '+c.artifact.slice(3):'de '+c.artifact),briefing:'La pieza bajo custodia, '+c.artifact+', ha desaparecido en '+t.setting+'. '+c.incident.intro+' El plazo es '+t.deadline+'. Deben descubrir qué ocurrió, validar las pruebas y recuperar la pieza. Nadie corre peligro: se trata de un incidente de custodia.',
+  mission:'Identifiquen el motivo, contrasten las declaraciones y reúnan los fragmentos que permiten abrir el expediente final.',
+  suspects:c.agents.map(x=>({name:x[0],role:x[1]})),stages,
+  resolution:c.culprit[0]+' ('+c.culprit[1]+') había decidido '+c.motive.text+'. '+c.incident.detail+' Su acción fue '+c.method+'; el registro situaba la pieza en '+c.room+'. Las declaraciones y la nota cifrada permiten confirmar la explicación. '+c.ending,
+  culprit:c.culprit[0],motive:c.motive.text,room:c.room,artifact:c.artifact
+ };
+}
+function caseSignature(d){return generateCase(d).signature}
+function makeProgress(game){return {version:VERSION,caseNumber:game.caseNumber,stage:0,solved:[],hints:{},attempts:{},started:0,ended:0}}
+function validateProgress(game,p){
+ const s=makeProgress(game);if(!p||p.version!==VERSION||p.caseNumber!==game.caseNumber||!Number.isInteger(p.stage)||p.stage<0||p.stage>game.stages.length)return s;
+ s.stage=p.stage;s.solved=Array.from({length:p.stage},(_,i)=>game.stages[i].id);
+ for(let i=0;i<game.stages.length;i++){let k=String(i+1);if(Number.isInteger(p.hints?.[k])&&p.hints[k]>=0&&p.hints[k]<=2)s.hints[k]=p.hints[k];if(Number.isInteger(p.attempts?.[k])&&p.attempts[k]>=0&&p.attempts[k]<=100000)s.attempts[k]=p.attempts[k]}
+ if(Number.isFinite(p.started)&&p.started>0&&p.started<=Date.now())s.started=p.started;
+ if(s.stage===game.stages.length&&Number.isFinite(p.ended)&&p.ended>=s.started&&p.ended<=Date.now())s.ended=p.ended;
+ return s;
+}
+function attempt(game,p,input,at=Date.now()){
+ if(p.stage>=game.stages.length)return {ok:false,reason:'finished',state:p};
+ const q=game.stages[p.stage],next={...p,hints:{...p.hints},attempts:{...p.attempts},solved:[...p.solved]};
+ if(!next.started)next.started=at;
+ next.attempts[q.id]=(next.attempts[q.id]||0)+1;
+ if(!checkAnswer(q,input))return {ok:false,reason:'incorrect',state:next};
+ next.solved.push(q.id);next.stage++;
+ if(next.stage===game.stages.length)next.ended=at;
+ return {ok:true,state:next,reward:q.reward};
+}
+function getHint(game,p){
+ if(p.stage>=game.stages.length)return {state:p};
+ const q=game.stages[p.stage],count=Math.min(2,(p.hints[q.id]||0)+1);
+ return {text:q.hint[count-1],state:{...p,hints:{...p.hints,[q.id]:count}}};
+}
+function fragmentsOf(game,p){return game.stages.slice(0,p.stage).filter(x=>x.fragment).map(x=>x.fragment)}
+
+const DOSSIER_PRICE=14990, DOSSIER_PRODUCT='expediente';
+const DOSSIER_EXAMPLE={...EXAMPLE,team:'Equipo de investigación',seed:'e715d290c6458a7e012eafc5d9043b72'};
+// A separate investigative game: all documents available at once. No linear
+// locks, code fragments or compulsory timer. Solve a four-part hypothesis.
+function generateDossier(input){
+ const d=escapeCase(input),rng=rngOf('EXPEDIENTE|'+d.seed+'|'+d.theme+'|'+d.difficulty);
+ const theme=d.theme==='Sorpréndeme'?pick(rng,NAMES):d.theme,t=THEMATIC[theme];
+ const agents=shuffled(rng,t.agents).slice(0,4),rooms=shuffled(rng,t.rooms).slice(0,4),culprit=pick(rng,agents),
+  room=pick(rng,rooms),motive=pick(rng,MOTIVES),method=pick(rng,METHODS),artifact=pick(rng,t.artifacts),incident=pick(rng,INCIDENTS);
+ const easy=d.difficulty==='Iniciación',expert=d.difficulty==='Experto';
+ const badges=shuffled(rng,TAGS).slice(0,4).map(x=>x+int(rng,20,89));
+ const refs=shuffled(rng,['V','Q','N','S','C','D','L']).slice(0,4).map(x=>x+'-'+int(rng,10,99));
+ const people=agents.map((x,i)=>{
+  let realRoom=x===culprit?room:pick(rng,rooms.filter(r=>r!==room));
+  let reported=x===culprit?pick(rng,rooms.filter(r=>r!==realRoom)):realRoom;
+  const hour=int(rng,19,22),min=String(int(rng,0,5)*10).padStart(2,'0');
+  return {name:x[0],role:x[1],badge:badges[i],reference:refs[i],realRoom,reported,hour:hour+':'+min};
+ });
+ const active=people.find(p=>p.name===culprit[0]);
+ const roomLabels=shuffled(rng,TAGS).slice(0,rooms.length).map((r,i)=>r+'-'+String(40+int(rng,0,9)+i));
+ const roomTag=roomLabels[rooms.indexOf(room)];
+ const traces=shuffled(rng,['Lectura RX','Marcador Cobre','Muestra Delta','Registro Azul']);
+ const trace=traces[METHODS.indexOf(method)];
+ const motiveOptions=shuffled(rng,MOTIVES);
+ const motiveCode=expert?cipherPuzzle(rng,{motive},'Experto'):cipherPuzzle(rng,{motive},'Investigación');
+ const docs=[
+  {id:'personas',label:'Personal autorizado',intro:'La oficina entregó los nombres y referencias oficiales. En los anexos, una referencia identifica siempre a una misma persona.',artifact:tableDoc('Nómina de custodia',['Persona','Función','Credencial','Referencia'],shuffled(rng,people.map(p=>[p.name,p.role,p.badge,p.reference])))},
+  {id:'versiones',label:'Declaraciones',intro:'Tras notificar la desaparición, cuatro personas entregaron su versión de la revisión. Las horas declaradas son correctas: contrasten únicamente las salas.',artifact:tableDoc('Registro de entrevistas',[easy?'Persona':'Referencia','Hora','Sala declarada'],shuffled(rng,people.map(p=>[easy?p.name:p.reference,p.hour,p.reported])),expert?['La información se transcribió usando referencias; ningún nombre aparece en este documento.']:[])},
+  {id:'control',label:'Registros independientes',intro:'Las entradas validadas por el registro independiente permiten verificar la sala en que realmente estuvo cada persona. Las salidas posteriores no intervienen en la hipótesis.',artifact:tableDoc('Control de presencia',[easy?'Persona':'Credencial','Hora','Sala registrada','Observación'],shuffled(rng,people.map(p=>[easy?p.name:p.badge,p.hour,p.realRoom,'Validado'])),expert?['Comprueben credencial y persona contra la nómina. No supongan que referencias y credenciales son el mismo identificador.']:[])},
+  {id:'rastreo',label:'Rastreo de custodia',intro:'La referencia de custodia recuperada coincide con una única ubicación. Una segunda marca, hallada en la misma ficha, permite deducir la forma en que se ocultó el objeto.',artifact:tableDoc('Compartimentos de custodia',['Sala','Etiqueta de rastreo'],shuffled(rng,rooms.map((x,i)=>[x,roomLabels[i]])),['Ficha recuperada: '+roomTag+'.','Marca observada: '+trace+'.'])},
+  {id:'tecnica',label:'Informe de rastros',intro:'El laboratorio clasificó cuatro posibles formas de traslado. Cada una deja una marca exclusiva. Ninguna conclusión depende de interpretaciones de color o letra.',artifact:tableDoc('Guía de clasificación',['Marca','Procedimiento'],shuffled(rng,METHODS.map((x,i)=>[traces[i],x])))},
+  {id:'motivo',label:'Nota reservada',intro:'El contenido de la nota identifica explícitamente la intención de quien escondió el objeto. Las palabras clave corresponden al catálogo anexo y no son nombres de personas.',artifact:easy?textDoc('letter','Nota sin cifrar',['PALABRA CLAVE: '+motive.key,'Compara la palabra con las interpretaciones registradas.']):motiveCode.artifact,extra:tableDoc('Catálogo de motivos',['Clave','Intención'],motiveOptions.map(m=>[m.key,m.text]))}
+ ];
+ const answers={culprit:culprit[0],motive:motive.key,room,method};
+ const solution=[
+  'La referencia '+active.reference+' y la credencial '+active.badge+' pertenecen a '+active.name+'. Declaró '+active.reported+', pero su presencia quedó registrada en '+active.realRoom+'. Es la única discrepancia.',
+  'La palabra clave '+motive.key+' corresponde a la intención de '+motive.text+'.'+(easy?'':' '+motiveCode.solution),
+  'La etiqueta '+roomTag+' corresponde a '+room+'. La ubicación coincide además con el registro de la persona identificada.',
+  'La marca '+trace+' indica que el procedimiento fue '+method+'.'
+ ];
+ const signature=JSON.stringify([theme,artifact,incident.key,culprit[1],motive.key,room,method,docs.map(x=>[x.id,x.artifact,x.extra||null])]);
+ return {version:VERSION,caseNumber:'EXP-'+t.short+'-'+stamp(rng)+'-'+d.seed.slice(0,4).toUpperCase(),signature,team:d.team,theme,level:d.difficulty,setting:t.setting,
+  title:'El expediente '+(artifact.startsWith('el ')?'del '+artifact.slice(3):'de '+artifact),briefing:'La pieza bajo custodia, '+artifact+', ha desaparecido en '+t.setting+'. '+incident.intro+' El equipo tiene seis documentos independientes para reconstruir lo ocurrido, sin cerrar ninguna hipótesis antes de contrastarla.',
+  mission:'Determinen quién ocultó la pieza, por qué, dónde está y cómo fue trasladada. Las cuatro respuestas tienen una única combinación respaldada por las pruebas.',
+  docs,answers,suspects:agents.map(x=>({name:x[0],role:x[1]})),motiveOptions:shuffled(rng,MOTIVES).map(x=>({value:x.key,label:x.text})),rooms:shuffled(rng,rooms),methods:shuffled(rng,METHODS),solution,resolution:active.name+' ('+active.role+') había decidido '+motive.text+'. '+incident.detail+' La pieza fue recuperada en '+room+'. '+pick(rng,t.endings),
+  hints:['Empiecen por vincular la nómina con las dos versiones de cada presencia. Una declaración no coincide con el registro independiente.','La discrepancia corresponde a la credencial '+active.badge+'. La habitación, el procedimiento y el motivo deben corroborarse por separado con los anexos.','La etiqueta de rastreo es '+roomTag+', la marca '+trace+' y la palabra clave de la nota es '+motive.key+'. Consulten sus tablas respectivas.']
+ };
+}
+function dossierSignature(d){return generateDossier(d).signature}
+function checkHypothesis(game,v){
+ const fields=['culprit','motive','room','method'];
+ return {ok:fields.every(k=>v?.[k]===game.answers[k]),matched:fields.filter(k=>v?.[k]===game.answers[k]).length};
+}
+
+return {PRICE,DOSSIER_PRICE,validateEscapeGift,caseSignature,dossierSignature,EXAMPLE,DOSSIER_EXAMPLE};
+})();
+const {PRICE: ESCAPE_PRICE,DOSSIER_PRICE,validateEscapeGift,caseSignature,dossierSignature,EXAMPLE: ESCAPE_EXAMPLE,DOSSIER_EXAMPLE}=escapeModel;
 var RESCUE = "videojuego-personalizado-para-parejas";
+const NEW_PRODUCTS={...Object.fromEntries(Object.entries({...BUSINESS,...PARTY,...MEMORIES}).map(([k,v])=>[k,{title:v.title,amount:v.price,digital:true}])),escape:{title:"Escape room personalizado",amount:ESCAPE_PRICE,digital:true},expediente:{title:"El Expediente",amount:DOSSIER_PRICE,digital:true}};
+const mysteryKeys=["escape","expediente"],newExperienceKeys=[...businessKeys,...partyKeys,...memoryKeys,...mysteryKeys];
+const printExperienceKeys=[...collectionKeys,...newExperienceKeys];
 var PRODUCTS = {
+ ...NEW_PRODUCTS,
  cuento:{title:"Mi mundo de cuento",amount:12990,digital:true},
  tablero:{title:"La ruta de nosotros",amount:14990,digital:true},
  citas:{title:"52 citas pendientes",amount:9990,digital:true},
@@ -519,6 +1029,11 @@ function validateGift(v) {
   return gift2;
 }
 function experienceGift(v, p) {
+ if(businessKeys.includes(p)){try{return validateBusiness(p,v)}catch(e){fail(400,e.message)}}
+ if(partyKeys.includes(p)){try{return validateParty(p,v)}catch(e){fail(400,e.message)}}
+ if(memoryKeys.includes(p)){try{return validateMemory(p,v)}catch(e){fail(400,e.message)}}
+ if(mysteryKeys.includes(p)){try{const {seed,...safe}=validateEscapeGift(v);return safe}catch(e){fail(400,e.message)}}
+
  if(collectionKeys.includes(p)){try{return validateCollection(p,v)}catch(e){fail(400,e.message)}}
   if (!v || typeof v !== "object" || v.version !== 1) fail(400, "Personalización inválida.");
   const str = (x, max) => {
@@ -607,7 +1122,7 @@ var headers = { "Content-Type": "application/json; charset=utf-8", "Cache-Contro
 var json = (v, status2 = 200, extra = {}) => new Response(JSON.stringify(v), { status: status2, headers: { ...headers, ...extra } });
 var mode = (env) => ["sandbox", "production"].includes(env.FLOW_MODE) ? env.FLOW_MODE : null;
 var ready = (env) => !!(env.DB && (env.RESCUE_ONLY === "true" || env.FILES && env.BROWSER) && env.WRITE_LIMIT && env.READ_LIMIT && env.CALLBACK_LIMIT && env.FLOW_API_KEY && env.FLOW_SECRET_KEY && tokenValid(env.DATA_ENCRYPTION_KEY) && tokenValid(env.RATE_LIMIT_KEY) && mode(env));
-var sellable = (env, p) => p === "rompehielo" ? env.ROMPEHIELO_ENABLED === "true" : p === RESCUE || collectionKeys.includes(p) || env.RESCUE_ONLY !== "true" && mode(env) === "sandbox" && env.TEST_LEGACY === "true";
+var sellable = (env, p) => p === "rompehielo" ? env.ROMPEHIELO_ENABLED === "true" : p === RESCUE || printExperienceKeys.includes(p) || env.RESCUE_ONLY !== "true" && mode(env) === "sandbox" && env.TEST_LEGACY === "true";
 var printEnabled = (env) => env.ROMPEHIELO_PRINT_ENABLED === "true" && tokenValid(env.ROMPEHIELO_FULFILLMENT_KEY);
 var enabled = (env) => ready(env) && env.CHECKOUT_ENABLED === "true" && (mode(env) === "sandbox" || env.PRODUCTION_APPROVED === "true");
 function clean2(v) {
@@ -646,6 +1161,7 @@ async function unseal(env, id, purpose, value) {
   return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromHex(iv), additionalData: encoder.encode(id + ":" + purpose) }, await cryptKey(env), Uint8Array.from(atob(c), (x) => x.charCodeAt(0))));
 }
 var schema = [
+ "CREATE TABLE IF NOT EXISTS mystery_signatures_v1 (mode TEXT NOT NULL, product TEXT NOT NULL, signature_hash TEXT NOT NULL, order_id TEXT NOT NULL, PRIMARY KEY(mode,product,signature_hash))",
   `CREATE TABLE IF NOT EXISTS checkout_sessions_v2 (session_hash TEXT PRIMARY KEY, expires_at INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS checkout_orders_v2 (
  id TEXT PRIMARY KEY, receipt_hash TEXT NOT NULL UNIQUE, receipt_enc TEXT NOT NULL,
@@ -832,6 +1348,18 @@ async function ownerOrder(row, env) {
   if (row.status === "pending" && row.flow_enc) out.checkoutUrl = JSON.parse(await unseal(env, row.id, "flow", row.flow_enc)).url;
   return out;
 }
+async function reserveMystery(env,p,d,orderId,seedSource=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,"0")).join("")){
+ const signature=p==="escape"?caseSignature:dossierSignature;
+ const demoSignature=signature(p==="escape"?ESCAPE_EXAMPLE:DOSSIER_EXAMPLE);
+ for(let attempt=0;attempt<48;attempt++){
+  const candidate={...d,seed:seedSource()};
+  const semantic=signature(candidate);
+  if(semantic===demoSignature)continue;
+  const inserted=await env.DB.prepare("INSERT OR IGNORE INTO mystery_signatures_v1(mode,product,signature_hash,order_id) VALUES(?,?,?,?)").bind(mode(env),p,await hash(semantic),orderId).run();
+  if(inserted.meta?.changes)return candidate;
+ }
+ fail(503,"No se pudo reservar un caso distinto. Intenta de nuevo.");
+}
 async function createOrder(req, env) {
   if (!enabled(env)) fail(503, "La activación aún no está disponible.");
   const s = await requireSession(req, env);
@@ -869,8 +1397,9 @@ async function createOrder(req, env) {
     subject = spec.title + " " + deck.cards.length + " cartas" + (physical ? " + impresión y envío" : "");
     gift2 = physical ? { version: 2, deck, shipping: shippingData(v.shipping, email) } : deck;
   } else gift2 = p === "mision" ? validateGift(v.gift) : spec.digital ? experienceGift(v.gift, p) : printableGift(v.gift, p);
-  if(collectionKeys.includes(p)&&v.expectedAmount!==undefined&&v.expectedAmount!==amount)fail(409,"El importe cambió. Revisa el total.");
+  if(printExperienceKeys.includes(p)&&v.expectedAmount!==undefined&&v.expectedAmount!==amount)fail(409,"El importe cambió. Revisa el total.");
   const id = "DAN-" + crypto.randomUUID(), g = token(), created = now();
+  if(mysteryKeys.includes(p))gift2=await reserveMystery(env,p,gift2,id);
   const ins = await env.DB.prepare("INSERT OR IGNORE INTO checkout_orders_v2(id,receipt_hash,receipt_enc,session_hash,gift_hash,gift_enc,payload_enc,product,mode,amount,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(id, h, await seal(env, id, "receipt", v.receipt), s, await hash(g), await seal(env, id, "gift", g), await seal(env, id, "payload", JSON.stringify(gift2)), p, mode(env), amount, "creating", created, created).run();
   if (!ins.meta?.changes) {
     const row = await byReceipt(env.DB, h) || await pending(env.DB, s, p, mode(env));
@@ -1016,7 +1545,7 @@ var index_default = {
       if (path === API + "/config" && req.method === "GET") {
         const p = productOf(u.searchParams.get("product") || "mision");
         if (!p) fail(400, "Producto desconocido.");
-        return json({ enabled: enabled(env) && sellable(env, p), mode: mode(env), amount: PRODUCTS[p].amount, currency: "CLP", expiresDays, product: p, delivery: p === "rompehielo" || collectionKeys.includes(p) ? "experience+pdf" : PRODUCTS[p].digital ? "experience" : "pdf", ...p === "rompehielo" ? { options: { designVersion: 1, extension: { cards: COUNT, amount: EXTENSION_PRICE }, physical: { enabled: printEnabled(env) && enabled(env) && sellable(env, p), amount: PRINT_PRICE } } } : {} });
+        return json({ enabled: enabled(env) && sellable(env, p), mode: mode(env), amount: PRODUCTS[p].amount, currency: "CLP", expiresDays, product: p, delivery: p === "rompehielo" || printExperienceKeys.includes(p) ? "experience+pdf" : PRODUCTS[p].digital ? "experience" : "pdf", ...p === "rompehielo" ? { options: { designVersion: 1, extension: { cards: COUNT, amount: EXTENSION_PRICE }, physical: { enabled: printEnabled(env) && enabled(env) && sellable(env, p), amount: PRINT_PRICE } } } : {} });
       }
       const routes = { session: newSession, orders: createOrder, status, recover, share, gift, download, "rompehielo-fulfillment": fulfillment };
       const name = path.startsWith(API + "/") ? path.slice(API.length + 1) : "", cb = name === "confirmation" || name === "return";
