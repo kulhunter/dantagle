@@ -88,4 +88,22 @@ jobs:
                   response_status, data = 0, {}
               code = data.get('code') if isinstance(data,dict) else None
               print('Flow Sandbox estado HTTP y código:', response_status, code if isinstance(code,int) else 'sin código')
+          if token and len(zones)==1:
+              a = zones[0].get('account',{}).get('id','')
+              z = zones[0].get('id','')
+              if re.fullmatch('[0-9a-f]{32}',a) and re.fullmatch('[0-9a-f]{32}',z):
+                  _, rr=get('/zones/'+z+'/workers/routes')
+                  routes = {(str(x.get('pattern','')).removeprefix('https://'),x.get('script')) for x in rr or []}
+                  exact={'dantagle.cl/api/checkout/v1/*','dantagle.cl/api/checkout/*'}
+                  names={n for p,n in routes if p in exact and isinstance(n,str) and re.fullmatch('[a-zA-Z0-9_-]+',n)}
+                  for name in sorted(names):
+                      sc, sr=get('/accounts/'+a+'/workers/scripts/'+name+'/settings')
+                      print('Worker checkout identificado:',name,'settings HTTP:',sc)
+                      accept={'FLOW_API_KEY','FLOW_SECRET_KEY','FLOW_MODE','FLOW_SANDBOX_API_KEY','FLOW_SANDBOX_SECRET_KEY','DB','FILES','ORDERS','LESSONS'}
+                      if isinstance(sr,dict):
+                          for b in sr.get('bindings',[]):
+                              key=b.get('name')
+                              typ=b.get('type')
+                              if key in accept and typ in ('secret_text','secrets_store_secret','plain_text','d1','r2_bucket'):
+                                  print('Binding existente:',key,typ)
           PY
