@@ -1,10 +1,14 @@
+import { validateCollection, keys as collectionKeys } from "../../coleccion/model.mjs";
 import {makePDF} from "./pdf.mjs";
-import {validateDeck,priceFor,COUNT,MAX_COUNT,PRICE,EXTENSION_PRICE,PRINT_PRICE} from "../../rompehielo/deck.mjs";
+import {validateDeck,priceFor,COUNT,MAX_COUNT,PRICE,EXTENSION_PRICE,PRINT_PRICE,PRINT_EXTENSION_PRICE,BUNDLE_PRICE,PRICING_VERSION,excludedShippingDestination} from "../../rompehielo/deck.mjs";
 // Dan Tagle checkout — Flow REST integration. Never expose credentials to clients.
 const APP = "https://dantagle.cl";
 const API = "/api/checkout/v1";
 const RESCUE="videojuego-personalizado-para-parejas";
 const PRODUCTS={
+ cuento:{title:"Mi mundo de cuento",amount:12990,digital:true},
+ tablero:{title:"La ruta de nosotros",amount:14990,digital:true},
+ citas:{title:"52 citas pendientes",amount:9990,digital:true},
  rompehielo:{title:"Rompehielo",amount:PRICE,digital:true},
  [RESCUE]:{title:"Rescate en las nubes",amount:9990,digital:true},
  mision:{title:"MISIÓN",amount:19900,digital:true},
@@ -55,6 +59,7 @@ function validateGift(v){
   if(v.photo)validatePhoto(v.photo);gift.photo=v.photo;return gift;
 }
 function experienceGift(v,p){
+ if(collectionKeys.includes(p)){try{return validateCollection(p,v)}catch(e){fail(400,e.message)}}
  if(!v||typeof v!=="object"||v.version!==1)fail(400,"Personalización inválida.");
  const str=(x,max)=>{if(typeof x!=="string"||x.length>max||!x.trim())fail(400,"Completa todos los campos.");return clean(x)};
  const gift={version:1,from:str(v.from,40),to:str(v.to,40),message:str(v.message,900)};
@@ -120,7 +125,7 @@ const headers={"Content-Type":"application/json; charset=utf-8","Cache-Control":
 const json=(v,status=200,extra={})=>new Response(JSON.stringify(v),{status,headers:{...headers,...extra}});
 const mode=env=>["sandbox","production"].includes(env.FLOW_MODE)?env.FLOW_MODE:null;
 const ready=env=>!!(env.DB&&(env.RESCUE_ONLY==='true'||(env.FILES&&env.BROWSER))&&env.WRITE_LIMIT&&env.READ_LIMIT&&env.CALLBACK_LIMIT&&env.FLOW_API_KEY&&env.FLOW_SECRET_KEY&&tokenValid(env.DATA_ENCRYPTION_KEY)&&tokenValid(env.RATE_LIMIT_KEY)&&mode(env));
-const sellable=(env,p)=>p==="rompehielo"?env.ROMPEHIELO_ENABLED==="true":p===RESCUE||env.RESCUE_ONLY!=="true"&&mode(env)==="sandbox"&&env.TEST_LEGACY==="true";
+const sellable=(env,p)=>p==="rompehielo"?env.ROMPEHIELO_ENABLED==="true":p===RESCUE||collectionKeys.includes(p)||env.RESCUE_ONLY!=="true"&&mode(env)==="sandbox"&&env.TEST_LEGACY==="true";
 const printEnabled=env=>env.ROMPEHIELO_PRINT_ENABLED==="true"&&tokenValid(env.ROMPEHIELO_FULFILLMENT_KEY);
 const enabled=env=>ready(env)&&env.CHECKOUT_ENABLED==="true"&&(mode(env)==="sandbox"||env.PRODUCTION_APPROVED==="true");
 function clean(v){const t=v.normalize("NFC").trim();if(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u.test(t))fail(400,"El texto contiene caracteres no admitidos.");return t}
@@ -199,7 +204,8 @@ function shippingData(v,email){
   if(typeof v[k]!=="string"||v[k].length>max||(!v[k].trim()&&k!=="shippingNote"))fail(400,"Completa los datos de despacho.");
   out[k]=clean(v[k]);
  }
- if(!REGIONS.includes(out.region)||!/^\+?[0-9 ()-]{8,25}$/.test(out.phone)||out.phone.replace(/\D/g,"").length<8||v.continental!==true)fail(400,"Verifica teléfono, región y dirección de despacho en Chile continental.");
+ if(excludedShippingDestination(out.commune,out.address))fail(400,"El despacho incluido no cubre Punta Arenas, Rapa Nui ni Isla de Pascua.");
+ if(!REGIONS.includes(out.region)||!/^\+?[0-9 ()-]{8,25}$/.test(out.phone)||out.phone.replace(/\D/g,"").length<8||v.continental!==true)fail(400,"Confirma teléfono, región, dirección y cobertura de Blue Express.");
  return out;
 }
 async function rompePayload(row,env){
@@ -287,6 +293,7 @@ async function createOrder(req,env){
   gift=physical?{version:2,deck,shipping:shippingData(v.shipping,email)}:deck;
  }
  else gift=p==="mision"?validateGift(v.gift):spec.digital?experienceGift(v.gift,p):printableGift(v.gift,p);
+ if(collectionKeys.includes(p)&&v.expectedAmount!==undefined&&v.expectedAmount!==amount)fail(409,"El importe cambió. Revisa el total.");
  const id="DAN-"+crypto.randomUUID(),g=token(),created=now();
  const ins=await env.DB.prepare("INSERT OR IGNORE INTO checkout_orders_v2(id,receipt_hash,receipt_enc,session_hash,gift_hash,gift_enc,payload_enc,product,mode,amount,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(id,h,await seal(env,id,"receipt",v.receipt),s,await hash(g),await seal(env,id,"gift",g),await seal(env,id,"payload",JSON.stringify(gift)),p,mode(env),amount,"creating",created,created).run();
  if(!ins.meta?.changes){const row=await byReceipt(env.DB,h)||await pending(env.DB,s,p,mode(env));if(!row||row.session_hash!==s||row.product!==p||row.mode!==mode(env))fail(404,"Pedido no encontrado.");return json(await ownerOrder(row,env))}
@@ -388,7 +395,7 @@ export default {
   try{
    const u=new URL(req.url),path=u.pathname;
    if(u.origin!==APP)fail(404,"No encontrado.");
-   if(path===API+"/config"&&req.method==="GET"){const p=productOf(u.searchParams.get("product")||"mision");if(!p)fail(400,"Producto desconocido.");return json({enabled:enabled(env)&&sellable(env,p),mode:mode(env),amount:PRODUCTS[p].amount,currency:"CLP",expiresDays,product:p,delivery:p==="rompehielo"?"experience+pdf":PRODUCTS[p].digital?"experience":"pdf",...(p==="rompehielo"?{options:{designVersion:1,extension:{cards:COUNT,amount:EXTENSION_PRICE},physical:{enabled:printEnabled(env)&&enabled(env)&&sellable(env,p),amount:PRINT_PRICE}}}:{})})}
+   if(path===API+"/config"&&req.method==="GET"){const p=productOf(u.searchParams.get("product")||"mision");if(!p)fail(400,"Producto desconocido.");return json({enabled:enabled(env)&&sellable(env,p),mode:mode(env),amount:PRODUCTS[p].amount,currency:"CLP",expiresDays,product:p,delivery:p==="rompehielo"||collectionKeys.includes(p)?"experience+pdf":PRODUCTS[p].digital?"experience":"pdf",...(p==="rompehielo"?{options:{designVersion:1,extension:{cards:COUNT,amount:EXTENSION_PRICE},physical:{enabled:printEnabled(env)&&enabled(env)&&sellable(env,p),amount:PRINT_PRICE,pricingVersion:PRICING_VERSION,extensionAmount:PRINT_EXTENSION_PRICE,bundleTotal:BUNDLE_PRICE,baseTotal:priceFor(COUNT,true),extendedTotal:priceFor(MAX_COUNT,true)}}}:{})})}
    const routes={session:newSession,orders:createOrder,status,recover,share,gift,download,"rompehielo-fulfillment":fulfillment};
    const name=path.startsWith(API+"/")?path.slice(API.length+1):"",cb=name==="confirmation"||name==="return";
    if(!cb&&!Object.hasOwn(routes,name))fail(404,"No encontrado.");

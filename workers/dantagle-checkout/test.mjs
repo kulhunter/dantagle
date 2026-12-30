@@ -24,7 +24,7 @@ globalThis.fetch=async (url,init)=>{
  const p=Object.fromEntries((init.method==="POST"?new URLSearchParams(init.body):u.searchParams).entries());
  assert.equal(p.apiKey,env.FLOW_API_KEY);
  const expected=createHmac("sha256",env.FLOW_SECRET_KEY).update(Object.keys(p).filter(x=>x!=="s").sort().map(k=>k+p[k]).join("")).digest("hex");assert.equal(p.s,expected);
- if(u.pathname.endsWith("/create")){creates++;assert.ok(["19900","9900","14900","9990","14990","29990","34990"].includes(p.amount));assert.equal(p.currency,"CLP");assert.equal(p.urlConfirmation,API+"/confirmation");const flowOrder=creates,t="fake-token-"+flowOrder;payments.set(t,{commerceOrder:p.commerceOrder,flowOrder,amount:Number(p.amount),currency:"CLP",status:1});return Response.json({url:"https://sandbox.flow.cl/app/web/pay.php",token:t,flowOrder})}
+ if(u.pathname.endsWith("/create")){creates++;assert.ok(["19900","9900","14900","9990","14990","12990","44980","54990"].includes(p.amount));assert.equal(p.currency,"CLP");assert.equal(p.urlConfirmation,API+"/confirmation");const flowOrder=creates,t="fake-token-"+flowOrder;payments.set(t,{commerceOrder:p.commerceOrder,flowOrder,amount:Number(p.amount),currency:"CLP",status:1});return Response.json({url:"https://sandbox.flow.cl/app/web/pay.php",token:t,flowOrder})}
  return Response.json(payments.get(p.token));
 };
 const call=(path,body,cookie="",e=env,extra={})=>worker.fetch(new Request(API+path,{method:body===undefined?"GET":"POST",headers:{"Content-Type":"application/json",Origin:"https://dantagle.cl","CF-Connecting-IP":"192.0.2.1",Cookie:cookie,...extra},...(body===undefined?{}:{body:JSON.stringify(body)})}),e);
@@ -120,11 +120,11 @@ test("digital experiences: server price, validated payload, paid-only persistent
  }
 });
 
-test("production sells only the new game", async()=>{
+test("production only sells approved game and collection", async()=>{
  const prod={...env,RESCUE_ONLY:"true",FILES:null,BROWSER:null,FLOW_MODE:"production",PRODUCTION_APPROVED:"true"};
- for(const p of ["aventura","abrelo-cuando","mision","invitacion","micomuna","videojuego-personalizado-para-parejas"]){
+ for(const p of ["aventura","abrelo-cuando","mision","invitacion","micomuna","videojuego-personalizado-para-parejas","cuento","tablero","citas"]){
   const cfg=await (await call("/config?product="+p,undefined,"",prod)).json();
-  assert.equal(cfg.enabled,p==="videojuego-personalizado-para-parejas");
+  assert.equal(cfg.enabled,["videojuego-personalizado-para-parejas","cuento","tablero","citas"].includes(p));
  }
 });
 
@@ -135,7 +135,7 @@ test("Rompehielo: isolated gate, exact 9990 price and encrypted paid-only deck d
  const deck=generateDeck(bank,{edition:"pareja",title:"Jacque y Dan",names:"Jacque, Dan",icon:"heart",color:"forest",memory:"Un viaje"});
  const enabledEnv={...env,RESCUE_ONLY:"true",ROMPEHIELO_ENABLED:"true"};
  const cfg=await call("/config?product=rompehielo",undefined,"",enabledEnv);
- assert.deepEqual(await cfg.json(),{enabled:true,mode:"sandbox",amount:9990,currency:"CLP",expiresDays:365,product:"rompehielo",delivery:"experience+pdf",options:{designVersion:1,extension:{cards:54,amount:5000},physical:{enabled:false,amount:20000}}});
+ assert.deepEqual(await cfg.json(),{enabled:true,mode:"sandbox",amount:9990,currency:"CLP",expiresDays:365,product:"rompehielo",delivery:"experience+pdf",options:{designVersion:1,extension:{cards:54,amount:5000},physical:{enabled:false,amount:34990,pricingVersion:2,extensionAmount:20000,bundleTotal:54990,baseTotal:44980,extendedTotal:54990}}});
  assert.equal((await (await call("/config?product=rompehielo",undefined,"",{...enabledEnv,ROMPEHIELO_ENABLED:"false"})).json()).enabled,false);
  assert.equal((await (await call("/config?product=videojuego-personalizado-para-parejas",undefined,"",enabledEnv)).json()).enabled,true);
  const c=await session(),receipt=code();
@@ -177,11 +177,14 @@ test("Rompehielo extension: 108 unique cards, 14,990 CLP, and physical add-on is
  assert.equal((await (await call("/gift",{giftId:shareId(extPaid)},"",e)).json()).gift.cards.length,108);
  sql.prepare("DELETE FROM checkout_rate_v2").run();
  const f={...e,ROMPEHIELO_PRINT_ENABLED:"true",ROMPEHIELO_FULFILLMENT_KEY:code()};
- const config=await (await call("/config?product=rompehielo",undefined,"",f)).json();assert.equal(config.options.physical.enabled,true);
- const buyer=await session(),physical={...args,receipt:code(),physical:true,shipping,expectedAmount:34990};
+ const config=await (await call("/config?product=rompehielo",undefined,"",f)).json();assert.equal(config.options.physical.enabled,true);assert.equal(config.options.physical.amount,34990);assert.equal(config.options.physical.baseTotal,44980);assert.equal(config.options.physical.extendedTotal,54990);assert.equal(config.options.physical.extensionAmount,20000);
+ const buyer=await session(),physical={...args,receipt:code(),physical:true,shipping,expectedAmount:54990};
  assert.equal((await call("/orders",{...physical,shipping:{...shipping,continental:false}},buyer,f)).status,400);
- const or=await call("/orders",physical,buyer,f);assert.equal(or.status,200);const order=await or.json();assert.equal(order.amount,34990);
- const row=sql.prepare("SELECT * FROM checkout_orders_v2 WHERE id=?").get(order.orderId);assert.equal(row.amount,34990);assert(!JSON.stringify(row).includes(shipping.address));assert(!JSON.stringify(row).includes(args.email));
+ assert.equal((await call("/orders",{...physical,expectedAmount:34990},buyer,f)).status,409);
+ assert.equal((await call("/orders",{...physical,shipping:{...shipping,region:"Magallanes",commune:"Punta Arenas"}},buyer,f)).status,400);
+ assert.equal((await call("/orders",{...physical,shipping:{...shipping,region:"Valparaíso",commune:"Rapa Nui"}},buyer,f)).status,400);
+ const or=await call("/orders",physical,buyer,f);assert.equal(or.status,200);const order=await or.json();assert.equal(order.amount,54990);
+ const row=sql.prepare("SELECT * FROM checkout_orders_v2 WHERE id=?").get(order.orderId);assert.equal(row.amount,54990);assert(!JSON.stringify(row).includes(shipping.address));assert(!JSON.stringify(row).includes(args.email));
  const auth={Authorization:"Bearer "+f.ROMPEHIELO_FULFILLMENT_KEY};
  assert.equal((await call("/rompehielo-fulfillment",{action:"list"},"",f)).status,401);
  assert.equal((await call("/rompehielo-fulfillment",{action:"deck",orderId:order.orderId},"",f,auth)).status,404);
@@ -193,4 +196,19 @@ test("Rompehielo extension: 108 unique cards, 14,990 CLP, and physical add-on is
  assert.deepEqual((await (await call("/rompehielo-fulfillment",{action:"deck",orderId:order.orderId},"",f,auth)).json()).deck,deck);
  assert.equal((await call("/rompehielo-fulfillment",{action:"dispatch",orderId:order.orderId,status:"shipped",tracking:"TEST-123"},"",f,auth)).status,200);
  const shipped=await status("rompehielo",buyer,order.orderId);assert.equal(shipped.rompehielo.tracking,"TEST-123");assert.equal(shipped.rompehielo.dispatch,"Enviado");assert(!JSON.stringify(shipped).includes(shipping.address));
+});
+
+test("collection: verified fixed price, rejects invalid payload, paid-only delivery and revocation",async()=>{
+ const {examples,PRODUCTS}=await import("../../coleccion/model.mjs");
+ sql.prepare("DELETE FROM checkout_rate_v2").run();
+ for(const [p,g] of Object.entries(examples)){
+  sql.prepare("DELETE FROM checkout_rate_v2").run();
+  const c=await session();const cfg=await (await call("/config?product="+p)).json();assert.equal(cfg.amount,PRODUCTS[p].price);assert.equal(cfg.delivery,"experience+pdf");
+  const bad={...g,[PRODUCTS[p].fields[0][0].name]:""};
+  assert.equal((await call("/orders",{product:p,receipt:code(),gift:bad,email:"test@example.com",consent:true},c)).status,400);
+  assert.equal((await call("/orders",{product:p,receipt:code(),gift:g,expectedAmount:1,email:"test@example.com",consent:true},c)).status,409);
+  const o=await order(p,g,code(),c);assert.equal(o.status,"pending");const raw=sql.prepare("SELECT * FROM checkout_orders_v2 WHERE id=?").get(o.orderId);assert.equal(raw.amount,PRODUCTS[p].price);assert.equal((await call("/gift",{giftId:code()})).status,404);
+  await confirmPaid(o);const paid=await status(p,c,o.orderId);assert.equal(paid.status,"paid");assert.match(paid.url,new RegExp("/"+p+"/#regalo="));const id=shareId(paid);assert.deepEqual((await (await call("/gift",{giftId:id})).json()).gift,g);
+  assert.equal((await call("/share",{orderId:o.orderId,action:"revoke"},c)).status,200);assert.equal((await call("/gift",{giftId:id})).status,404);
+ }
 });

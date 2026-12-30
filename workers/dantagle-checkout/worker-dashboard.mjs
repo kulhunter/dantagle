@@ -1,4 +1,4 @@
-// Dantagle checkout | compilado para Editar código de Cloudflare. No contiene claves. Fuente: workers/dantagle-checkout/index.mjs
+// Dantagle checkout | Rompehielo pricing v2, campaña Que no se enfríe la noche. Fuente: workers/dantagle-checkout/index.mjs
 
 // taller/print.js
 (() => {
@@ -312,12 +312,21 @@ function validateAppearance(v, names = []) {
 var PRICE = 9990;
 var COUNT = 54;
 var EXTENSION_PRICE = 5e3;
-var PRINT_PRICE = 2e4;
+var PRINT_PRICE = 34990;
+var PRINT_EXTENSION_PRICE = 2e4;
+var BUNDLE_PRICE = 54990;
+var PRICING_VERSION = 2;
 var MAX_COUNT = COUNT * 2;
-var priceFor = (count, physical = false) => {
+function priceBreakdown(count, physical = false) {
   if (![COUNT, MAX_COUNT].includes(count)) throw Error("Cantidad de cartas inválida.");
-  return PRICE + (count === MAX_COUNT ? EXTENSION_PRICE : 0) + (physical ? PRINT_PRICE : 0);
-};
+  const expanded = count === MAX_COUNT, digital = PRICE + (expanded ? EXTENSION_PRICE : 0), printing = physical ? PRINT_PRICE + (expanded ? PRINT_EXTENSION_PRICE : 0) : 0, subtotal = digital + printing, discount = physical && expanded ? subtotal - BUNDLE_PRICE : 0;
+  return { digital, printing, subtotal, discount, total: subtotal - discount };
+}
+var priceFor = (count, physical = false) => priceBreakdown(count, physical).total;
+function excludedShippingDestination(...parts) {
+  const normalized = parts.join(" ").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ");
+  return /\b(?:punta arenas|isla de pascua|rapa nui|hanga roa)\b/.test(normalized);
+}
 var CONTEXTS = {
   tinder_primera_cita: "Primera cita",
   cita_ambigua: "Nos estamos conociendo",
@@ -416,8 +425,47 @@ function validateDeck(deck) {
 // workers/dantagle-checkout/index.mjs
 var APP = "https://dantagle.cl";
 var API = "/api/checkout/v1";
+const collectionProducts={
+ cuento:{title:'Mi mundo de cuento',price:12990,tag:'Cuentos para niños',headline:'La próxima aventura lleva su nombre.',intro:'Conviértelo en protagonista de una historia ilustrada: elige su mundo, personaje, compañero y una dedicatoria para siempre.',benefits:['8 páginas ilustradas','3 aventuras originales','Libro digital + PDF'],theme:'story',action:'Crear su cuento',fields:[
+ [{name:'name',label:'¿Cómo se llama?',max:35,hint:'Luna'},{name:'age',label:'Edad',opts:['3–5 años','6–8 años','9–11 años']}],
+ [{name:'world',label:'¿Dónde vivirá su aventura?',opts:['Bosque de las estrellas','Isla de los secretos','Ciudad de las nubes']},{name:'companion',label:'Su compañero de aventura',max:35,hint:'Pipo, el zorrito'},{name:'value',label:'Su superpoder',opts:['Valentía','Amabilidad','Curiosidad','Creatividad']}],
+ [{name:'skin',label:'Tono de piel',opts:['Arena','Miel','Cobre','Cacao']},{name:'hair',label:'Color de pelo',opts:['Negro','Castaño','Rubio','Azul noche']},{name:'style',label:'Peinado',opts:['Corto','Largo','Rizos','Gorra']},{name:'coat',label:'Ropa',opts:['Coral','Menta','Oro','Lila']}],
+ [{name:'from',label:'Un regalo de…',max:40,hint:'Mamá y Papá'},{name:'note',label:'Dedicatoria que quedará en su libro',max:220,hint:'Nunca dejes de imaginar…',long:true}]
+ ]},
+ tablero:{title:'La ruta de nosotros',price:14990,tag:'Juego de mesa personalizado',headline:'Su historia merece su propio tablero.',intro:'Sus lugares, anécdotas y desafíos se convierten en un juego de mesa original. Jugable en el navegador y listo para imprimir.',benefits:['24 casillas','36 cartas','2 a 6 jugadores'],theme:'board',action:'Crear mi tablero',fields:[
+ [{name:'edition',label:'Edición',max:42,hint:'Los de siempre'},{name:'group',label:'¿Para quién es?',opts:['Familia','Amigos','Pareja']},{name:'players',label:'Nombres separados por coma (2 a 6)',max:100,hint:'Alex, Dani, Fran, Nico'}],
+ [{name:'place1',label:'Lugar de encuentro',max:45,hint:'La casa de la abuela'},{name:'place2',label:'Lugar de una aventura',max:45,hint:'La playa'},{name:'place3',label:'Lugar favorito',max:45,hint:'La pizzería'},{name:'place4',label:'Lugar inolvidable',max:45,hint:'El sur'}],
+ [{name:'memory',label:'Una anécdota memorable',max:150,hint:'Cuando nos perdimos en el viaje…',long:true},{name:'joke',label:'Una broma o frase interna',max:100,hint:'¡Se tenía que decir!'},{name:'mode',label:'Modalidad',opts:['Competitivo','Cooperativo']}],
+ [{name:'palette',label:'Diseño del tablero',opts:['Costa','Bosque','Atardecer']},{name:'note',label:'Dedicatoria',max:180,hint:'Para todas las aventuras que nos faltan.',long:true}]
+ ]},
+ citas:{title:'52 citas pendientes',price:9990,tag:'Un año para conectar',headline:'Que no se les pase otro año diciendo «algún día».',intro:'Un año de panoramas pensados para ustedes. Arma su calendario de 52 citas con planes sencillos, aventuras, casa y tiempo para conversar.',benefits:['52 planes distintos','Calendario descargable','Cartas imprimibles'],theme:'dates',action:'Crear nuestras 52 citas',fields:[
+ [{name:'a',label:'Tu nombre',max:28,hint:'Dani'},{name:'b',label:'Su nombre',max:28,hint:'Alex'},{name:'place',label:'Su lugar especial',max:55,hint:'El parque donde nos conocimos'}],
+ [{name:'budget',label:'Presupuesto preferido',opts:['Casi sin gasto','Económico','Variado']},{name:'style',label:'¿Qué disfrutan más?',opts:['Casa y calma','Aventura y aire libre','Comida y conversación','Un poco de todo']},{name:'pace',label:'Su mejor momento',opts:['Mañanas','Tardes','Noches','Flexible']}],
+ [{name:'food',label:'Comida que les encanta',max:55,hint:'Pizza casera'},{name:'dream',label:'Algo que siempre han querido hacer',max:100,hint:'Ver el amanecer juntos'},{name:'start',label:'¿Cuándo empezarán?',type:'date'}],
+ [{name:'note',label:'Mensaje de inicio',max:180,long:true,hint:'Este año quiero que tengamos más historias juntos.'}]
+ ]}
+};
+const collectionKeys=Object.keys(collectionProducts);
+function validateCollection(product,v){
+ const spec=collectionProducts[product];if(!spec||!v||typeof v!=='object'||v.version!==1)throw Error('Personalización inválida.');
+ const d={version:1};
+ for(const f of spec.fields.flat()){
+  const x=v[f.name];
+  if(typeof x!=='string'||!x.trim()||x.length>(f.max||50)||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u.test(x))throw Error('Completa '+f.label+'.');
+  d[f.name]=x.normalize('NFC').trim();
+  if(f.opts&&!f.opts.includes(d[f.name]))throw Error('Opción inválida.');
+  if(f.type==='date'&&(!/^20\d\d-\d\d-\d\d$/.test(x)||Number.isNaN(Date.parse(x+'T00:00:00Z'))||new Date(x+'T00:00:00Z').toISOString().slice(0,10)!==x))throw Error('Fecha inválida.');
+ }
+ if(product==='tablero'){const names=collectionPlayers(d);if(names.length<2||names.length>6||names.some(n=>n.length>24)||new Set(names.map(n=>n.toLowerCase())).size!==names.length)throw Error('Escribe entre 2 y 6 nombres distintos (máx. 24 caracteres cada uno).');}
+ return d;
+}
+function collectionPlayers(d){return d.players.split(',').map(x=>x.trim()).filter(Boolean)}
+
 var RESCUE = "videojuego-personalizado-para-parejas";
 var PRODUCTS = {
+ cuento:{title:"Mi mundo de cuento",amount:12990,digital:true},
+ tablero:{title:"La ruta de nosotros",amount:14990,digital:true},
+ citas:{title:"52 citas pendientes",amount:9990,digital:true},
   rompehielo: { title: "Rompehielo", amount: PRICE, digital: true },
   [RESCUE]: { title: "Rescate en las nubes", amount: 9990, digital: true },
   mision: { title: "MISIÓN", amount: 19900, digital: true },
@@ -480,6 +528,7 @@ function validateGift(v) {
   return gift2;
 }
 function experienceGift(v, p) {
+ if(collectionKeys.includes(p)){try{return validateCollection(p,v)}catch(e){fail(400,e.message)}}
   if (!v || typeof v !== "object" || v.version !== 1) fail(400, "Personalización inválida.");
   const str = (x, max) => {
     if (typeof x !== "string" || x.length > max || !x.trim()) fail(400, "Completa todos los campos.");
@@ -567,7 +616,7 @@ var headers = { "Content-Type": "application/json; charset=utf-8", "Cache-Contro
 var json = (v, status2 = 200, extra = {}) => new Response(JSON.stringify(v), { status: status2, headers: { ...headers, ...extra } });
 var mode = (env) => ["sandbox", "production"].includes(env.FLOW_MODE) ? env.FLOW_MODE : null;
 var ready = (env) => !!(env.DB && (env.RESCUE_ONLY === "true" || env.FILES && env.BROWSER) && env.WRITE_LIMIT && env.READ_LIMIT && env.CALLBACK_LIMIT && env.FLOW_API_KEY && env.FLOW_SECRET_KEY && tokenValid(env.DATA_ENCRYPTION_KEY) && tokenValid(env.RATE_LIMIT_KEY) && mode(env));
-var sellable = (env, p) => p === "rompehielo" ? env.ROMPEHIELO_ENABLED === "true" : p === RESCUE || env.RESCUE_ONLY !== "true" && mode(env) === "sandbox" && env.TEST_LEGACY === "true";
+var sellable = (env, p) => p === "rompehielo" ? env.ROMPEHIELO_ENABLED === "true" : p === RESCUE || collectionKeys.includes(p) || env.RESCUE_ONLY !== "true" && mode(env) === "sandbox" && env.TEST_LEGACY === "true";
 var printEnabled = (env) => env.ROMPEHIELO_PRINT_ENABLED === "true" && tokenValid(env.ROMPEHIELO_FULFILLMENT_KEY);
 var enabled = (env) => ready(env) && env.CHECKOUT_ENABLED === "true" && (mode(env) === "sandbox" || env.PRODUCTION_APPROVED === "true");
 function clean2(v) {
@@ -724,7 +773,8 @@ function shippingData(v, email) {
     if (typeof v[k] !== "string" || v[k].length > max || !v[k].trim() && k !== "shippingNote") fail(400, "Completa los datos de despacho.");
     out[k] = clean2(v[k]);
   }
-  if (!REGIONS.includes(out.region) || !/^\+?[0-9 ()-]{8,25}$/.test(out.phone) || out.phone.replace(/\D/g, "").length < 8 || v.continental !== true) fail(400, "Verifica teléfono, región y dirección de despacho en Chile continental.");
+  if (excludedShippingDestination(out.commune, out.address)) fail(400, "El despacho incluido no cubre Punta Arenas, Rapa Nui ni Isla de Pascua.");
+  if (!REGIONS.includes(out.region) || !/^\+?[0-9 ()-]{8,25}$/.test(out.phone) || out.phone.replace(/\D/g, "").length < 8 || v.continental !== true) fail(400, "Confirma teléfono, región, dirección y cobertura de Blue Express.");
   return out;
 }
 async function rompePayload(row, env) {
@@ -829,6 +879,7 @@ async function createOrder(req, env) {
     subject = spec.title + " " + deck.cards.length + " cartas" + (physical ? " + impresión y envío" : "");
     gift2 = physical ? { version: 2, deck, shipping: shippingData(v.shipping, email) } : deck;
   } else gift2 = p === "mision" ? validateGift(v.gift) : spec.digital ? experienceGift(v.gift, p) : printableGift(v.gift, p);
+  if(collectionKeys.includes(p)&&v.expectedAmount!==undefined&&v.expectedAmount!==amount)fail(409,"El importe cambió. Revisa el total.");
   const id = "DAN-" + crypto.randomUUID(), g = token(), created = now();
   const ins = await env.DB.prepare("INSERT OR IGNORE INTO checkout_orders_v2(id,receipt_hash,receipt_enc,session_hash,gift_hash,gift_enc,payload_enc,product,mode,amount,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(id, h, await seal(env, id, "receipt", v.receipt), s, await hash(g), await seal(env, id, "gift", g), await seal(env, id, "payload", JSON.stringify(gift2)), p, mode(env), amount, "creating", created, created).run();
   if (!ins.meta?.changes) {
@@ -975,7 +1026,7 @@ var index_default = {
       if (path === API + "/config" && req.method === "GET") {
         const p = productOf(u.searchParams.get("product") || "mision");
         if (!p) fail(400, "Producto desconocido.");
-        return json({ enabled: enabled(env) && sellable(env, p), mode: mode(env), amount: PRODUCTS[p].amount, currency: "CLP", expiresDays, product: p, delivery: p === "rompehielo" ? "experience+pdf" : PRODUCTS[p].digital ? "experience" : "pdf", ...p === "rompehielo" ? { options: { designVersion: 1, extension: { cards: COUNT, amount: EXTENSION_PRICE }, physical: { enabled: printEnabled(env) && enabled(env) && sellable(env, p), amount: PRINT_PRICE } } } : {} });
+        return json({ enabled: enabled(env) && sellable(env, p), mode: mode(env), amount: PRODUCTS[p].amount, currency: "CLP", expiresDays, product: p, delivery: p === "rompehielo" || collectionKeys.includes(p) ? "experience+pdf" : PRODUCTS[p].digital ? "experience" : "pdf", ...p === "rompehielo" ? { options: { designVersion: 1, extension: { cards: COUNT, amount: EXTENSION_PRICE }, physical: { enabled: printEnabled(env) && enabled(env) && sellable(env, p), amount: PRINT_PRICE, pricingVersion: PRICING_VERSION, extensionAmount: PRINT_EXTENSION_PRICE, bundleTotal: BUNDLE_PRICE, baseTotal: priceFor(COUNT, true), extendedTotal: priceFor(MAX_COUNT, true) } } } : {} });
       }
       const routes = { session: newSession, orders: createOrder, status, recover, share, gift, download, "rompehielo-fulfillment": fulfillment };
       const name = path.startsWith(API + "/") ? path.slice(API.length + 1) : "", cb = name === "confirmation" || name === "return";
