@@ -80,6 +80,18 @@ try {
     await page.goto(new URL('/productos/#herramientas',origin).href);
     assert.equal(await page.locator('#herramientas a[href="/herramientas/"]').count(),1);
     assert.deepEqual(await page.locator('[data-offer]').evaluateAll(cards=>cards.map(x=>x.dataset.offer)),["norma","rompehielo","rescate"]);
+    assert.equal(await page.locator('main a[href^="/carta-de-aniversario"], main a[href^="/planificador-de-reels"]').count(),0);
+    for (const card of await page.locator('[data-offer]').all()) {
+      const play = card.getByRole('button',{name:/^Ver tráiler de /});
+      await play.waitFor({state:'visible'});
+      assert.ok((await play.boundingBox()).height >= 44);
+      const id = await play.getAttribute('aria-controls');
+      const video = card.locator('video#'+id);
+      assert.equal(await video.getAttribute('playsinline'),'');
+      assert.equal(await video.getAttribute('preload'),'none');
+      assert.equal(await video.locator('track[kind="captions"]').count(),1);
+      assert.match(await video.getAttribute('src'), /\.mp4(?:\?|$)/);
+    }
     for (const key of ['cuento','tablero','citas']) {
       const card = page.locator('[data-offer="'+key+'"]');
       assert.equal(await card.count(),0);
@@ -99,6 +111,18 @@ try {
     }
     await page.goto(new URL('/regalos/',origin).href);
     assert.deepEqual(await page.locator('[data-offer]').evaluateAll(cards=>cards.map(x=>x.dataset.offer)),["rompehielo","rescate"]);
+    assert.equal(await page.locator('main a[href^="/carta-de-aniversario"], main a[href^="/planificador-de-reels"]').count(),0);
+    for (const card of await page.locator('[data-offer]').all()) {
+      const play = card.getByRole('button',{name:/^Ver tráiler de /});
+      await play.waitFor({state:'visible'});
+      assert.ok((await play.boundingBox()).height >= 44);
+      const id = await play.getAttribute('aria-controls');
+      const video = card.locator('video#'+id);
+      assert.equal(await video.getAttribute('playsinline'),'');
+      assert.equal(await video.getAttribute('preload'),'none');
+      assert.equal(await video.locator('track[kind="captions"]').count(),1);
+      assert.match(await video.getAttribute('src'), /\.mp4(?:\?|$)/);
+    }
     assert.equal((await page.request.get(new URL('/blog/grabar-tres-reels-en-una-sesion.html',origin).href)).status(),200);
 
     await page.goto(new URL('/blog.html',origin).href);
