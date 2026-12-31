@@ -29,11 +29,24 @@ try{
     const flagship='/productos/el-reloj-de-la-estacion/';
     assert.equal(await page.locator('h1').count(),1);
     assert.equal(await page.locator('h1').innerText(),'Productos digitales');
-    assert.deepEqual(await page.locator('[data-offer]').evaluateAll(nodes=>nodes.map(n=>n.dataset.offer)),["norma","rompehielo","rescate","escape","expediente","cuento","tablero","citas","mascotas","diario","museo","anuario","karaoke","premios","cumplequiz","bingoboda","evento","tesoro","carta","catalogo","fidelizacion","portafolio","cv","identidad","acreditacion","ruleta"]);
-    for(const [key,price] of [["escape","$14.990"],["expediente","$14.990"],["cuento","$12.990"],["tablero","$14.990"],["citas","$9.990"],["mascotas","$7.990"],["diario","$9.990"],["museo","$12.990"],["anuario","$12.990"],["karaoke","$7.990"],["premios","$9.990"],["cumplequiz","$7.990"],["bingoboda","$9.990"],["evento","$6.990"],["tesoro","$9.990"],["carta","$19.990"],["catalogo","$14.990"],["fidelizacion","$19.990"],["portafolio","$19.990"],["cv","$12.990"],["identidad","$24.990"],["acreditacion","$19.990"],["ruleta","$14.990"]]) {
+    assert.deepEqual(await page.locator('[data-offer]').evaluateAll(nodes=>nodes.map(n=>n.dataset.offer)),["norma","rompehielo","rescate"]);
+    for (const [key,price] of [['norma','$7.990'],['rompehielo','$9.990'],['rescate','$9.990']]) {
       const card=page.locator('[data-offer="'+key+'"]');
-      assert.equal(await card.locator('a[href="/'+key+'/"]').count(),1);
       assert.equal(await card.locator('.dts-price strong').textContent(),price);
+      if(key!=='norma'){
+        const video=card.locator('video');
+        assert.equal(await video.count(),1);
+        assert.equal(await video.getAttribute('preload'),'none');
+        assert.equal(await video.locator('track').count(),1);
+        const src=await video.locator('source').getAttribute('src');
+        const part=await context.request.get(origin+src,{headers:{Range:'bytes=0-4095'}});
+        assert.ok([200,206].includes(part.status()));
+        assert.equal((await part.body()).subarray(4,8).toString(),'ftyp');
+      }
+    }
+    for (const key of ['escape','expediente','cuento','tablero','citas','mascotas','diario','museo','anuario','karaoke','premios','cumplequiz','bingoboda','evento','tesoro','carta','catalogo','fidelizacion','portafolio','cv','identidad','acreditacion','ruleta']) {
+      assert.equal(await page.locator('[data-offer="'+key+'"]').count(),0);
+      assert.equal((await context.request.get(origin+'/'+key+'/')).status(),200);
     }
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     assert.equal(await page.locator('main a[href="/rompehielo/#crear"]').count(),1);
