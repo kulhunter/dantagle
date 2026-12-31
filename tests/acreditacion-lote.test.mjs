@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {parseAttendance,makeAttendanceBatch,pageGeometry,renderBadgeBook} from '../negocios/acreditacion-lote.mjs';
+import {parseAttendance,makeAttendanceBatch,pageGeometry,renderBadgeBook,selectPendingBadges} from '../negocios/acreditacion-lote.mjs';
 const id=i=>i.toString(16).toUpperCase().padStart(14,'0');
 test('accepts name lists and Excel/CSV clipboard with quoted values and unicode',()=>{
  assert.deepEqual(parseAttendance('Nombre\nCamila Demo\nNicolás Demo'),['Camila Demo','Nicolás Demo']);
@@ -30,4 +30,16 @@ test('letter and A4 keep an 8-card run inside the paper, with matching QR payloa
   for(const [x,y,w,h] of cards)assert.ok(x>=12&&y>=20&&x+w<=width-12&&y+h<=height-13);
   assert.equal(texts.filter(s=>s==='MUESTRA · NO VÁLIDA').length,9);
  }
+});
+
+test('reprints only the requested pending passes; search ignores case/accents and exact code stays exact',()=>{
+ const tickets=Array.from({length:202},(_,i)=>({name:i===0?'José  Muñoz':i===1?'JOSE Muñoz':'Ana Demo',id:id(i+1),used:i===1}));
+ assert.deepEqual(selectPendingBadges(tickets,'Jose Munoz').tickets.map(t=>t.id),[id(1)]);
+ assert.equal(selectPendingBadges(tickets,id(2).toLowerCase()).found,0);
+ assert.equal(selectPendingBadges(tickets,id(202).toLowerCase()).tickets[0].id,id(202));
+ assert.equal(selectPendingBadges(tickets,'',2).tickets.length,1);
+ assert.equal(selectPendingBadges(tickets,'',4).page,2);
+ assert.equal(selectPendingBadges(tickets,'',0).page,1);
+ assert.equal(selectPendingBadges(tickets,'desconocido',2).tickets.length,0);
+ assert.equal(tickets[1].used,true);assert.equal(tickets.length,202);
 });
