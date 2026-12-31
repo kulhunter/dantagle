@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const { chromium,devices } = createRequire(new URL('../experiencias/package.json',import.meta.url))(process.env.DAN_PLAYWRIGHT || 'playwright');
 const root=resolve(fileURLToPath(new URL('../',import.meta.url)));
 const remote=process.env.SITE_ORIGIN;
-const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.svg':'image/svg+xml','.pdf':'application/pdf'};
+const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.svg':'image/svg+xml','.pdf':'application/pdf','.mp4':'video/mp4','.vtt':'text/vtt'};
 const server=createServer(async(req,res)=>{
   const path=new URL(req.url,'http://127.0.0.1').pathname;
   const name=resolve(root,'.'+path+(path.endsWith('/')?'index.html':''));
