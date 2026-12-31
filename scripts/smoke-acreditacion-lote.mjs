@@ -28,7 +28,7 @@ try{
  await batch.getByRole('button',{name:'Revisar lista'}).click();
  await page.getByText('Vista previa: Ana Demo · Nicolás Demo',{exact:true}).waitFor();
  await page.getByRole('button',{name:'Emitir 2 entradas'}).click();
- await result.getByText('2 entradas emitidas.',{exact:true}).waitFor();
+ assert.equal((await result.textContent()).trim(),'2 entradas emitidas.');
  const ledger=page.locator('#manager .ledger article');
  assert.equal(await ledger.count(),2);
  const names=await ledger.locator('b').allTextContents();
@@ -52,10 +52,10 @@ try{
  }
  await page.locator('#ticket').fill(ids[0]);
  await page.locator('#checkin').getByRole('button',{name:'Registrar ingreso'}).click();
- await page.locator('#check-result').getByText(/Ingreso registrado/).waitFor();
+ assert.match((await page.locator('#check-result').textContent()).trim(),/^Ingreso registrado/);
  await page.locator('#ticket').fill(ids[0]);
  await page.locator('#checkin').getByRole('button',{name:'Registrar ingreso'}).click();
- await page.locator('#check-result').getByText('Entrada ya registrada.',{exact:true}).waitFor();
+ assert.equal((await page.locator('#check-result').textContent()).trim(),'Entrada ya registrada.');
  assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
  console.log('Acreditación UI: lista local, dos pases, PDFs Carta/A4, QR IDs compatibles y rechazo de doble ingreso; cero operaciones checkout.');
 }finally{await browser.close();}
