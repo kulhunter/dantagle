@@ -1,0 +1,15 @@
+/* Editorial examples are fast, readable and stay out of each product's editor, player and checkout. */
+.ed-proof{--ed-bg:#fbf5e9;--ed-card:#edded0;--ed-ink:#30271c;--ed-mark:#644725;--ed-line:#a18d76;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:0;border:1px solid var(--ed-line);background:var(--ed-bg);color:var(--ed-ink);margin:clamp(1.25rem,3vw,3rem) auto;width:calc(100% - 2rem);max-width:66rem;text-align:left;line-height:1.5;overflow-wrap:anywhere}
+.ed-proof[data-ed="juego"]{--ed-bg:#f4f2e4;--ed-card:#263b32;--ed-ink:#222f2a;--ed-mark:#526645;--ed-line:#869483}
+.ed-proof[data-ed="negocio"]{--ed-bg:#f4f7f7;--ed-card:#dbe8ed;--ed-ink:#20333b;--ed-mark:#305d6d;--ed-line:#8ca4ab}
+.ed-proof[data-ed="curso"]{--ed-bg:#f1f1e0;--ed-card:#dbe4b7;--ed-ink:#263423;--ed-mark:#4d5e36;--ed-line:#8b9a77}
+.ed-proof .ed-specimen,.ed-proof .ed-limits{min-width:0;padding:clamp(1rem,2.7vw,2rem);margin:0}
+.ed-proof .ed-specimen{background:var(--ed-card);color:var(--ed-ink);border-inline-end:1px solid var(--ed-line);border-radius:0}
+.ed-proof[data-ed="juego"] .ed-specimen{color:#f9f5e7}
+.ed-proof .ed-kicker{display:block;font:700 .72rem/1.25 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;margin:0 0 .72rem;color:inherit}
+.ed-proof .ed-specimen h2{font:700 clamp(1.35rem,3vw,2.35rem)/1.1 Georgia,serif;letter-spacing:-.035em;color:inherit;margin:0 0 .65rem;text-transform:none}
+.ed-proof .ed-specimen p,.ed-proof .ed-limits p{font-size:1rem;line-height:1.53;color:inherit;margin:0;max-width:46ch}
+.ed-proof .ed-limits{align-self:center}
+.ed-proof .ed-limits .ed-kicker{color:var(--ed-mark)}
+@media(max-width:650px){.ed-proof{grid-template-columns:1fr;width:calc(100% - 1.5rem)}.ed-proof .ed-specimen{border-inline-end:0;border-bottom:1px solid var(--ed-line)}}
+@media print{.ed-proof{break-inside:avoid}}
