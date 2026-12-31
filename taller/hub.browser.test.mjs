@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const { chromium,devices } = createRequire(new URL('../experiencias/package.json',import.meta.url))(process.env.DAN_PLAYWRIGHT || 'playwright');
 const root=resolve(fileURLToPath(new URL('../',import.meta.url)));
 const remote=process.env.SITE_ORIGIN;
-const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.svg':'image/svg+xml','.pdf':'application/pdf','.mp4':'video/mp4','.vtt':'text/vtt'};
+const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.jpg':'image/jpeg','.svg':'image/svg+xml','.pdf':'application/pdf','.mp4':'video/mp4','.vtt':'text/vtt'};
 const server=createServer(async(req,res)=>{
   const path=new URL(req.url,'http://127.0.0.1').pathname;
   const name=resolve(root,'.'+path+(path.endsWith('/')?'index.html':''));
@@ -28,22 +28,30 @@ try{
     assert.equal((await page.goto(origin+'/productos/')).status(),200);
     const flagship='/productos/el-reloj-de-la-estacion/';
     assert.equal(await page.locator('h1').count(),1);
-    assert.equal(await page.locator('h1').innerText(),'Productos digitales');
+    assert.equal(await page.locator('h1').innerText(),'Antes de comprar, mira cómo se usa.');
     assert.deepEqual(await page.locator('[data-offer]').evaluateAll(nodes=>nodes.map(n=>n.dataset.offer)),["norma","rompehielo","rescate"]);
     for (const [key,price] of [['norma','$7.990'],['rompehielo','$9.990'],['rescate','$9.990']]) {
       const card=page.locator('[data-offer="'+key+'"]');
       assert.equal(await card.locator('.dts-price strong').textContent(),price);
-      if(key!=='norma'){
-        const video=card.locator('video');
-        assert.equal(await video.count(),1);
-        assert.equal(await video.getAttribute('preload'),'none');
-        assert.equal(await video.locator('track').count(),1);
-        const src=await video.locator('source').getAttribute('src');
-        const part=await context.request.get(origin+src,{headers:{Range:'bytes=0-4095'}});
-        assert.ok([200,206].includes(part.status()));
-        assert.equal((await part.body()).subarray(4,8).toString(),'ftyp');
+      const video=card.locator('video');
+      const play=card.getByRole('button',{name:/^Ver tráiler de /});
+      assert.equal(await video.count(),1);
+      assert.equal(await video.getAttribute('preload'),'none');
+      assert.equal(await video.locator('track').count(),1);
+      if(options.javaScriptEnabled){
+        await play.waitFor();
+        assert.equal(await play.getAttribute('aria-controls'),await video.getAttribute('id'));
+        assert.ok((await play.boundingBox()).height>=44);
+      }else{
+        assert.equal(await play.count(),0);
+        assert.equal(await video.getAttribute('controls'),'');
       }
+      const src=await video.getAttribute('src');
+      const part=await context.request.get(origin+src,{headers:{Range:'bytes=0-4095'}});
+      assert.ok([200,206].includes(part.status()));
+      assert.equal((await part.body()).subarray(4,8).toString(),'ftyp');
     }
+    assert.equal(await page.locator('main a[href^="/carta-de-aniversario"], main a[href^="/planificador-de-reels"]').count(),0);
     for (const key of ['escape','expediente','cuento','tablero','citas','mascotas','diario','museo','anuario','karaoke','premios','cumplequiz','bingoboda','evento','tesoro','carta','catalogo','fidelizacion','portafolio','cv','identidad','acreditacion','ruleta']) {
       assert.equal(await page.locator('[data-offer="'+key+'"]').count(),0);
       assert.equal((await context.request.get(origin+'/'+key+'/')).status(),200);
