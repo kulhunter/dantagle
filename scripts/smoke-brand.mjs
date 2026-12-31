@@ -79,13 +79,25 @@ try {
     assert.equal(await page.locator('#contacto a[href^="mailto:"]').count(),0);
     await page.goto(new URL('/productos/#herramientas',origin).href);
     assert.equal(await page.locator('#herramientas a[href="/herramientas/"]').count(),1);
-    assert.deepEqual(await page.locator('[data-offer]').evaluateAll(cards=>cards.map(x=>x.dataset.offer)),['norma','rompehielo','rescate']);
-    assert.equal(await page.locator('main a[href="/cuento/"], main a[href="/tablero/"], main a[href="/citas/"]').count(),0);
+    assert.deepEqual(await page.locator('[data-offer]').evaluateAll(cards=>cards.map(x=>x.dataset.offer)),["norma", "rompehielo", "rescate", "escape", "expediente", "cuento", "tablero", "citas", "mascotas", "diario", "museo", "anuario", "karaoke", "premios", "cumplequiz", "bingoboda", "evento", "tesoro", "carta", "catalogo", "fidelizacion", "portafolio", "cv", "identidad", "acreditacion", "ruleta"]);
+    for (const key of ['cuento','tablero','citas']) {
+      const card = page.locator('[data-offer="'+key+'"]');
+      assert.equal(await card.locator('a[href="/'+key+'/"]').count(),1);
+    }
     for (const href of ['/previsita-aire-acondicionado/', '/cotizaciones/', '/cobro-claro/']) {
       assert.equal((await page.request.get(new URL(href,origin).href)).status(),200,href);
     }
+    for (const slug of ["cuento","citas","mascotas","diario","museo","anuario","karaoke","escape","expediente","tablero","premios","cumplequiz","bingoboda","evento","tesoro","carta","catalogo","fidelizacion","portafolio","cv","identidad","acreditacion","ruleta","la-norma-de-3","rompehielo","parejas"]) {
+      await page.goto(new URL('/'+slug+'/',origin).href,{waitUntil:'domcontentloaded'});
+      const proof=page.locator('[data-editorial-for="'+slug+'"]');
+      await proof.waitFor({state:'visible'});
+      assert.equal(await proof.count(),1,slug);
+      assert.ok((await proof.locator('h2').innerText()).trim().length>4,slug);
+      assert.equal(await proof.locator('p').count(),4,slug);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),slug);
+    }
     await page.goto(new URL('/regalos/',origin).href);
-    assert.deepEqual(await page.locator('[data-offer]').evaluateAll(cards=>cards.map(x=>x.dataset.offer)),['rompehielo','rescate']);
+    assert.deepEqual(await page.locator('[data-offer]').evaluateAll(cards=>cards.map(x=>x.dataset.offer)),["rompehielo", "rescate", "escape", "expediente", "cuento", "tablero", "citas", "mascotas", "diario", "museo", "anuario", "karaoke", "premios", "cumplequiz", "bingoboda", "evento", "tesoro"]);
     assert.equal((await page.request.get(new URL('/blog/grabar-tres-reels-en-una-sesion.html',origin).href)).status(),200);
 
     await page.goto(new URL('/blog.html',origin).href);
@@ -105,5 +117,8 @@ try {
   await noJs.goto(new URL('/blog/',origin).href);
   assert.equal(await noJs.locator('.dt-card a').count(),9);
   assert.ok(await noJs.getByRole('navigation',{name:'Principal',exact:true}).isVisible());
+  await noJs.goto(new URL('/acreditacion/',origin).href);
+  assert.equal(await noJs.locator('h1').innerText(),'Una invitación para informar. Un pase para ingresar.');
+  assert.ok(await noJs.locator('[data-editorial-for="acreditacion"]').isVisible());
   await noJs.close();
 } finally { await browser.close(); }
