@@ -63,6 +63,16 @@ export function makeAttendanceBatch(names,ledger,issueCode) {
     throw Error('No pude generar IDs únicos. No se agregaron registros.');
   });
 }
+export function selectPendingBadges(ledger,rawQuery='',rawPage=1){
+  const query=headerKey(String(rawQuery)).replace(/\s+/g,' ');
+  const exactCode=/^[0-9a-f]{14}$/.test(query)?query.toUpperCase():null;
+  const all=ledger.filter(t=>!t.used);
+  const matching=all.filter(t=>!query||(exactCode?t.id===exactCode:headerKey(t.name).replace(/\s+/g,' ').includes(query)));
+  const pageCount=Math.ceil(matching.length/SHEET_LIMIT),n=Number(rawPage);
+  const page=Number.isInteger(n)&&n>0?Math.min(n,pageCount||1):1;
+  const start=(page-1)*SHEET_LIMIT;
+  return {tickets:matching.slice(start,start+SHEET_LIMIT),pending:all.length,found:matching.length,pageCount,page,start};
+}
 export function pageGeometry(width,height){
   const cardWidth=85,cardHeight=54,gap=7,cols=2,rows=4;
   const x=(width-cols*cardWidth-gap)/2,y=24;
@@ -121,9 +131,11 @@ export function mountAttendanceBatch({host, eventName, isDemo, getLedger, addRec
     '<div class="row"><button type="button" data-example>Usar ejemplo ficticio</button><button type="submit">Revisar lista</button></div></form>'+
     '<div data-review hidden><p data-names></p><button type="button" class="primary" data-confirm></button></div>'+
     '<p data-result role="status" aria-live="polite"></p>'+
-    '<form data-print><p class="note">Imprime hasta 200 pases pendientes por PDF. El QR no contiene el nombre; lleva el código que valida esta edición localmente.</p>'+
-    '<label>Tamaño de papel<select><option value="letter">Carta</option><option value="a4">A4</option></select></label>'+
-    '<label>Página de entradas pendientes (si hay más de 200)<input type="number" min="1" value="1" step="1" required></label>'+
+    '<form data-print><p class="note">Imprime o reimprime pases pendientes sin volver a emitirlos. El QR conserva su código original, sin incluir el nombre. El control se hace en este dispositivo.</p>'+
+    '<label>Filtrar pendientes por nombre o código completo<input type="search" data-badge-query maxlength="70" autocomplete="off" spellcheck="false" placeholder="Ej.: Nicolás"></label>'+
+    '<label>Tamaño de papel<select name="paper"><option value="letter">Carta</option><option value="a4">A4</option></select></label>'+
+    '<div data-badge-pagination hidden><label>Lote del PDF<select name="batch-page"></select></label></div>'+
+    '<p data-badge-count role="status" aria-live="polite"></p>'+
     '<button type="submit">Descargar PDF de pases</button></form>';
   host.append(panel);
   const q=s=>panel.querySelector(s), input=q('textarea'), status=q('[data-result]'), review=q('[data-review]');
@@ -147,18 +159,34 @@ export function mountAttendanceBatch({host, eventName, isDemo, getLedger, addRec
       addRecords(list,n);
     } catch(err){status.textContent=err.message;}
   };
+  const filter=q('[data-badge-query]'), pager=q('[name="batch-page"]'), count=q('[data-badge-count]'), print=q('[data-print] button');
+  function refreshPrint(reset=false){
+    const page=reset?1:(pager.value||1), current=selectPendingBadges(getLedger(),filter.value,page);
+    const {tickets,pending,found,pageCount,start}=current;
+    if(pager.options.length!==pageCount){
+      const options=Array.from({length:pageCount},(_,i)=>new Option('Lote '+(i+1),String(i+1)));
+      pager.replaceChildren(...options);
+    }
+    if(pageCount)pager.value=String(current.page);
+    q('[data-badge-pagination]').hidden=pageCount<2;
+    count.textContent=found?'Este PDF incluye '+tickets.length+(tickets.length===1?' pase':' pases')+' ('+(start+1)+'–'+(start+tickets.length)+' de '+found+' '+(filter.value.trim()?'coincidencias':'pendientes')+').':
+      pending?'No hay pases pendientes con ese nombre o código.':'No hay pases pendientes. Emite entradas para imprimir.';
+    print.disabled=!tickets.length;
+    return current;
+  }
+  filter.oninput=()=>refreshPrint(true);
+  pager.onchange=()=>refreshPrint();
   q('[data-print]').onsubmit=e=>{
     e.preventDefault();
     try{
-      const pending=getLedger().filter(t=>!t.used), group=Number(q('[data-print] input').value);
-      if(!Number.isInteger(group)||group<1)throw Error('Elige un número de lote válido.');
-      const tickets=pending.slice((group-1)*SHEET_LIMIT,group*SHEET_LIMIT);
-      if(!tickets.length)throw Error('No hay entradas pendientes en este lote. Emite pases o elige otro número.');
-      const format=q('select').value;
+      const {tickets,page}=refreshPrint();
+      if(!tickets.length)return;
+      const format=q('[name="paper"]').value;
       const pdf=renderBadgeBook({format,eventName,tickets,demo:isDemo,makePDF,qrImage});
-      pdf.save('acreditaciones-'+format+'-lote-'+group+'.pdf');
-      status.textContent='PDF listo: '+tickets.length+' pases. Imprime a escala 100%.';
+      pdf.save('acreditaciones-'+format+'-lote-'+page+'.pdf');
+      status.textContent='PDF listo: '+tickets.length+(tickets.length===1?' pase.':' pases.')+' Imprime a escala 100%.';
     } catch(err){status.textContent=err.message;}
   };
+  refreshPrint();
   return {panel,status};
 }
