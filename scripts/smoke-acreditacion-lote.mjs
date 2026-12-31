@@ -36,9 +36,17 @@ try{
  assert.ok(!(await page.locator('#manager').innerText()).includes('@example.test'));
  const ids=await ledger.locator('small').allTextContents();
  assert.equal(new Set(ids).size,2);assert.ok(ids.every(k=>/^[A-F0-9]{14}$/.test(k)));
+ const search=print.locator('[data-badge-query]'), count=print.locator('[data-badge-count]'), printButton=print.getByRole('button',{name:'Descargar PDF de pases'});
+ assert.match(await count.innerText(),/^Este PDF incluye 2 pases/);
+ assert.equal(await print.locator('[data-badge-pagination]').isVisible(),false);
+ await search.fill('nicolas');
+ assert.match(await count.innerText(),/^Este PDF incluye 1 pase/);
+ await search.fill('no-such-pass');
+ assert.equal(await printButton.isDisabled(),true);
+ await search.clear();
  const output=process.env.PDF_OUTPUT_DIR;if(output)await fs.mkdir(output,{recursive:true});
  for(const format of ['letter','a4']){
-  await print.locator('select').selectOption(format);
+  await print.locator('[name="paper"]').selectOption(format);
   const [download]=await Promise.all([page.waitForEvent('download'),print.getByRole('button',{name:'Descargar PDF de pases'}).click()]);
   assert.equal(download.suggestedFilename(),'acreditaciones-'+format+'-lote-1.pdf');
   const buf=await fs.readFile(await download.path());
@@ -50,12 +58,23 @@ try{
   assert.ok(Math.abs(+media[1]-expected[0])<0.3&&Math.abs(+media[2]-expected[1])<0.3);
   if(output)await download.saveAs(path.join(output,download.suggestedFilename()));
  }
+ const firstHolder=await ledger.first().locator('b').textContent();
  await page.locator('#ticket').fill(ids[0]);
  await page.locator('#checkin').getByRole('button',{name:'Registrar ingreso'}).click();
  assert.match((await page.locator('#check-result').textContent()).trim(),/^Ingreso registrado/);
  await page.locator('#ticket').fill(ids[0]);
  await page.locator('#checkin').getByRole('button',{name:'Registrar ingreso'}).click();
  assert.equal((await page.locator('#check-result').textContent()).trim(),'Entrada ya registrada.');
+ await page.getByText('Emitir e imprimir entradas por lote',{exact:true}).click();
+ await search.fill(ids[0].toLowerCase());
+ assert.equal(await printButton.isDisabled(),true,'an already checked-in pass cannot be reprinted as pending');
+ await search.fill(ids[1].toLowerCase());
+ assert.match(await count.innerText(),/^Este PDF incluye 1 pase/);
+ const [reprint]=await Promise.all([page.waitForEvent('download'),printButton.click()]);
+ assert.ok((await fs.readFile(await reprint.path())).length>1500);
+ if(output)await reprint.saveAs(path.join(output,'acreditacion-reimpresion-selectiva.pdf'));
+ assert.equal(await ledger.count(),2);
+ assert.match(await ledger.filter({hasText:firstHolder}).innerText(),/Ingresó/);
  assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
  console.log('Acreditación UI: lista local, dos pases, PDFs Carta/A4, QR IDs compatibles y rechazo de doble ingreso; cero operaciones checkout.');
 }finally{await browser.close();}
