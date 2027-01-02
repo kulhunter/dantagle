@@ -24,3 +24,6 @@ label,legend{display:block;font-weight:700;font-size:14px;margin:13px 0;color:va
 .draft-tools button{min-height:44px}
 .draft-tools button[hidden]{display:none}
 .draft-tools p[role=status]:empty{display:none}
+
+.play-status{min-height:1.3em;max-width:72ch;margin:6px 0 0;color:var(--gold);font-size:.9rem}
+@media(max-height:490px) and (orientation:landscape){body:has(.play) .play .play-status:not(:empty){display:block;margin:3px 0;font-size:.76rem}}
