@@ -111,13 +111,13 @@ const chapterStory=[
 let tally=0,possible=0,assist=false;
 function howToPlay(preview,demo){
  return '<section class="start-guide" aria-labelledby="how-to-play"><h2 id="how-to-play">Cómo jugar</h2><div class="start-controls">'+
-  '<div class="start-method"><h3>En celular</h3><p>Mantén <kbd>←</kbd> o <kbd>→</kbd> para moverte. Sin soltar la flecha, toca <b>Saltar</b> con otro dedo.</p></div>'+
+  '<div class="start-method"><h3>En celular</h3><p>En pantalla, mantén <kbd>←</kbd> o <kbd>→</kbd> para moverte. Sin soltar la flecha, toca <b>Saltar</b> con otro dedo.</p></div>'+
   '<div class="start-method"><h3>En computador</h3><p>Mantén <kbd>←</kbd> o <kbd>→</kbd> para moverte. Presiona <kbd>Espacio</kbd> para saltar.</p></div></div>'+
   '<p class="start-retry">Si caes, vuelves al último punto de regreso. No hay límite de tiempo. El <b>Modo fácil</b> ayuda a saltar al borde y te permite pasar las nubes.</p>'+
   '<div class="start-actions"><button class="primary" id="begin">Empezar la aventura →</button>'+(preview?'<button id="leave">'+(demo?'Crear mi regalo':'Volver a mi edición')+'</button>':'')+'</div></section>';
 }
 function intro(d,preview){++serial;tally=possible=0;assist=false;const demo=d===example;
- mount('<section class="panel reveal start-intro"><span class="pill">'+(demo?'DEMO GRATIS · EJEMPLO':preview?'VISTA PREVIA DE TU REGALO':'UN REGALO DE '+esc(d.from))+'</span><h1>'+esc(d.to)+', la aventura te espera.</h1><p>'+esc(d.from)+' dejó dos recuerdos en el camino. Descúbrelos y, en el último tramo, ayúdense a cruzar hasta la torre.</p>'+howToPlay(preview,demo)+'<canvas width="1280" height="720" aria-label="Vista de los protagonistas"></canvas></section>');
+ mount('<section class="panel reveal start-intro"><span class="pill">'+(demo?'DEMO GRATIS · EJEMPLO':preview?'VISTA PREVIA DE TU REGALO':'UN REGALO DE '+esc(d.from))+'</span><h1>'+esc(d.to)+', la aventura te espera.</h1>'+howToPlay(preview,demo)+'<p>'+esc(d.from)+' dejó dos recuerdos en el camino. Descúbrelos y, en el último tramo, ayúdense a cruzar hasta la torre.</p><canvas width="1280" height="720" aria-label="Vista de los protagonistas"></canvas></section>');
  cover($('canvas'),d);click('#begin',()=>experience(d,preview));click('#leave',()=>demo?editor():review());
 }
 function experience(d,preview,stage=0){
