@@ -24,3 +24,23 @@ label,legend{display:block;font-weight:700;font-size:14px;margin:13px 0;color:va
 .draft-tools button{min-height:44px}
 .draft-tools button[hidden]{display:none}
 .draft-tools p[role=status]:empty{display:none}
+
+.play-status{min-height:1.3em;max-width:72ch;margin:6px 0 0;color:var(--gold);font-size:.9rem}
+@media(max-height:490px) and (orientation:landscape){body:has(.play) .play .play-status:not(:empty){display:block;margin:3px 0;font-size:.76rem}}
+
+/* The first move: read both control options, then start once. */
+.start-intro h1{font-size:clamp(28px,6vw,47px);margin:12px 0 5px}
+.start-intro>p{max-width:48ch;margin:10px auto 12px;line-height:1.45}
+.start-guide{text-align:left;margin:12px auto 0;padding:14px;max-width:550px;border:1px solid #8d73aa;border-radius:14px;background:#241c38;color:var(--cream)}
+.start-guide h2{font-size:clamp(20px,4vw,26px);margin:0 0 9px}
+.start-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.start-method{padding:8px 0 5px;border-top:1px solid var(--line)}
+.start-method h3{font-size:14px;margin:0 0 4px;color:var(--gold)}
+.start-method p,.start-retry{font-size:13px;line-height:1.45;margin:0}
+.start-guide kbd{display:inline-block;border:1px solid #9b83ac;border-radius:4px;padding:0 3px;font:600 .92em/1.2 system-ui;color:var(--cream)}
+.start-retry{margin:8px 0 12px;color:var(--muted)}
+.start-actions{display:flex;flex-wrap:wrap;gap:7px}
+.start-actions>button{min-height:44px}
+.start-actions>button:focus-visible{outline:2px solid #fff0d4;outline-offset:2px}
+@media(max-width:390px){.start-guide{padding:11px}.start-controls{gap:8px}.start-method p,.start-retry{font-size:12px}.start-intro>p{font-size:14px}}
+@media(max-height:490px) and (orientation:landscape){.start-intro>canvas{display:none}.start-guide{margin-top:8px}.start-intro h1{font-size:26px}}
