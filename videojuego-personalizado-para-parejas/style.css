@@ -16,3 +16,11 @@ label,legend{display:block;font-weight:700;font-size:14px;margin:13px 0;color:va
 @media(max-height:490px) and (orientation:landscape){body:has(.play) :is(.top,footer,.play p,.play-info){display:none}.play{margin:4px auto}.play canvas{height:64svh;max-height:none;width:auto;max-width:100%}.play .controls button{min-height:37px;padding:6px}.playbar button{min-height:29px;padding:5px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 .skin-0 i{background:#ffd9b3}.skin-1 i{background:#d49b72}.skin-2 i{background:#a86446}.skin-3 i{background:#6b3a2c}.hair-0 i{background:#2d233d}.hair-1 i{background:#78432e}.hair-2 i{background:#f2bd67}.hair-3 i{background:#223454}.coat-0 i{background:#ee677d}.coat-1 i{background:#53c7b8}.coat-2 i{background:#f7b54e}.coat-3 i{background:#aa91f2}.style-0 i,.style-1 i,.style-2 i,.style-3 i{background:#d0b5dd;border-radius:50% 50% 20% 20%}.style-1 i{height:26px;border-radius:40%}.style-2 i{border:4px dotted #bba1d7;background:#e6d1eb}.style-3 i{border-radius:50% 50% 10% 10%;height:14px;border-bottom:4px solid #e4cf99}
+
+/* A voluntary checkpoint, separate from the form and the purchase. */
+.draft-tools{margin-top:24px;padding:14px 0 0;border-top:1px solid var(--line)}
+.draft-tools strong{color:var(--gold);font-size:15px}
+.draft-tools .row{flex-wrap:wrap;margin-top:8px}
+.draft-tools button{min-height:44px}
+.draft-tools button[hidden]{display:none}
+.draft-tools p[role=status]:empty{display:none}

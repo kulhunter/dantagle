@@ -7,6 +7,30 @@ const example={version:1,from:'Alex',to:'Dani',hero:{skin:1,hair:0,style:3,coat:
  memories:['En nuestra primera cita nos equivocamos de micro. Terminamos en el cerro con las mejores vistas de Santiago.','El día de la lluvia cantamos bajo el techo del kiosco. Desde entonces siempre llevo dos paraguas.'],
  message:'Dani, este viernes quiero perderme contigo otra vez. Te espero a las siete en el paradero de siempre. Feliz aniversario.'};
 let draft={...structuredClone(example),from:'',to:'',memories:['',''],message:''},orderId='',serial=0,stop=()=>{},config=null;
+const DRAFT_KEY='rescate-draft-v1', DRAFT_AGE=12*60*60*1000;
+function savedDraft(){
+ try{
+  const raw=sessionStorage.getItem(DRAFT_KEY);if(!raw)return null;
+  const doc=JSON.parse(raw), now=Date.now();
+  if(doc?.schema===1&&Number.isFinite(doc.at)&&now-doc.at>=DRAFT_AGE){sessionStorage.removeItem(DRAFT_KEY);return null}
+  if(doc?.schema!==1||!Number.isFinite(doc.at)||doc.at>now||
+    !Number.isInteger(doc.stage)||doc.stage<0||doc.stage>4)return null;
+  const d=doc.draft;
+  const str=(v,n)=>typeof v==='string'&&v.length<=n;
+  const avatar=a=>a&&Object.entries(options).every(([k,values])=>Number.isInteger(a[k])&&a[k]>=0&&a[k]<values.length)&&typeof a.crown==='boolean';
+  if(!d||!str(d.to,28)||!str(d.from,28)||!Array.isArray(d.memories)||d.memories.length!==2||
+    !d.memories.every(x=>str(x,280))||!str(d.message,900)||!avatar(d.hero)||!avatar(d.love))return null;
+  if(doc.stage>0&&(!d.to.trim()||!d.from.trim())||doc.stage>3&&d.memories.some(x=>!x.trim()))return null;
+  const clean=a=>({skin:a.skin,hair:a.hair,style:a.style,coat:a.coat,crown:a.crown});
+  return {stage:doc.stage,draft:{version:1,to:d.to,from:d.from,memories:[...d.memories],message:d.message,hero:clean(d.hero),love:clean(d.love)}};
+ }catch{return null}
+}
+function draftTools(){
+ return '<aside class="draft-tools" aria-label="Borrador"><strong>Una pausa en la aventura</strong><p class="note">Si guardas, podrás retomar desde esta pestaña aunque recargues. Puedes retomarla durante 12 horas. No se envía y puedes borrarla aquí. Guardar de nuevo reemplaza la copia anterior. Si compartes el dispositivo, mejor no guardes.</p><div class="row"><button type="button" id="save-draft">Guardar este paso</button><button type="button" id="clear-draft" '+(savedDraft()?'':'hidden')+'>Borrar copia guardada</button></div><p class="note" id="draft-status" role="status"></p></aside>';
+}
+function clearDraft(done,failed){
+ try{sessionStorage.removeItem(DRAFT_KEY);done()}catch{failed()}
+}
 const click=(q,fn)=>$(q)?.addEventListener('click',fn);
 function mount(html){
  stop();stop=()=>{};root.innerHTML=html;window.scrollTo(0,0);
@@ -22,6 +46,12 @@ async function hero(){
  const rev=++serial;homeURL();mount(landing);cover($('#cover'),example);
  for(let k=0;k<3;k++)cover($('#world'+k),example,k);
  for(const id of ['#create','#start','#start2'])click(id,()=>editor());
+ const saved=savedDraft();
+ if(saved){
+  $('#create').closest('.row').insertAdjacentHTML('afterend','<aside class="draft-tools" aria-label="Borrador"><strong>Tu aventura quedó en pausa</strong><p class="note">Guardaste el paso '+(saved.stage+1)+' de 5: '+steps[saved.stage]+'. Solo tú decides si retomas la copia.</p><div class="row"><button type="button" id="resume-draft">Retomar mi borrador</button><button type="button" id="delete-draft">Borrar copia guardada</button></div><p class="note" id="resume-status" role="status"></p></aside>');
+  click('#resume-draft',()=>{const current=savedDraft();if(!current){$('#resume-status').textContent='La copia ya no está disponible.';return}draft=current.draft;editor(current.stage)});
+  click('#delete-draft',()=>clearDraft(()=>{$('#resume-status').textContent='Copia borrada de esta pestaña.';$('#resume-draft').hidden=$('#delete-draft').hidden=true},()=>{$('#resume-status').textContent='No pudimos borrar la copia. Revisa los permisos del navegador.'}));
+ }
  click('#demo',()=>{track('demo');intro(example,true)});
  try{config=await call('/config?product='+product)}catch{config=null}
  if(rev===serial&&$('#availability'))$('#availability').textContent=availability();
@@ -45,7 +75,7 @@ function editor(stage=0){
  stage===1||stage===2?character(stage===1?'hero':'love'):
  stage===3?'<p>Los recuerdos aparecerán como tesoros al terminar los dos primeros capítulos.</p>'+field('a','Capítulo I · Cómo empezó todo',draft.memories[0],'Ej. Esa tarde en que nos quedamos hablando hasta que cerraron el local…',280)+'<p class="helper">Una primera cita, una anécdota o el instante en que se conocieron.</p>'+field('b','Capítulo II · Algo que solo ustedes entienden',draft.memories[1],'Ej. Ese viaje, ese chiste malo, esa noche inolvidable…',280):
  '<p>Cuando encuentre a su persona, se desbloqueará la carta. Puedes escribir una declaración, una invitación o algo que hace tiempo querías decir.</p>'+field('message','Carta final',draft.message,'Cuando llegues aquí quiero que sepas…',900)+'<p class="helper">No compartas contraseñas, direcciones privadas ni datos sensibles. Tu enlace podrá abrirlo quien lo reciba.</p>';
- mount('<section class="panel">'+progress(stage)+'<h1>'+esc(titles[stage])+'</h1><form id="custom">'+content+'<p role="alert" class="error" id="error"></p><div class="row"><button class="primary" type="submit">'+(stage===4?'Revelar mi videojuego ✦':'Continuar →')+'</button><button type="button" id="back">Volver</button></div></form><p class="note">Personaliza y prueba gratis. Tu borrador permanece en esta pestaña mientras editas.</p></section>');
+ mount('<section class="panel">'+progress(stage)+'<h1>'+esc(titles[stage])+'</h1><form id="custom">'+content+'<p role="alert" class="error" id="error"></p><div class="row"><button class="primary" type="submit">'+(stage===4?'Revelar mi videojuego ✦':'Continuar →')+'</button><button type="button" id="back">Volver</button></div></form>'+draftTools()+'</section>');
  const form=$('#custom'),key=stage===1?'hero':'love';
  function update(){const f=new FormData(form);
   if(stage===0){draft.to=String(f.get('to')||'');draft.from=String(f.get('from')||'');cover($('canvas'),draft)}
@@ -56,6 +86,13 @@ function editor(stage=0){
  }
  if(stage===1||stage===2)form.querySelectorAll('[data-option]').forEach(b=>b.addEventListener('click',()=>{const prop=b.dataset.option;draft[key][prop]=Number(b.dataset.value);form.querySelectorAll('[data-option="'+prop+'"]').forEach(x=>{const on=x===b;x.classList.toggle('active',on);x.setAttribute('aria-pressed',String(on))});update()}));
  update();form.oninput=update;
+ click('#save-draft',()=>{
+  const status=$('#draft-status');
+  try{update();sessionStorage.setItem(DRAFT_KEY,JSON.stringify({schema:1,at:Date.now(),stage,draft}));
+   $('#clear-draft').hidden=false;status.textContent='Paso guardado. Si haces más cambios, vuelve a guardar.';
+  }catch{status.textContent='No se pudo guardar en esta pestaña. Tu edición sigue abierta.'}
+ });
+ click('#clear-draft',()=>clearDraft(()=>{$('#clear-draft').hidden=true;$('#draft-status').textContent='Copia borrada. Tu edición sigue abierta.'},()=>{$('#draft-status').textContent='No pudimos borrar la copia. Revisa los permisos del navegador.'}));
  click('#back',()=>{update();stage?editor(stage-1):hero()});
  form.onsubmit=e=>{e.preventDefault();update();const need=stage===0?[draft.from,draft.to]:stage===3?draft.memories:stage===4?[draft.message]:[];
  if(need.some(x=>!x.trim())){$('#error').textContent='Completa los campos antes de continuar.';return}
