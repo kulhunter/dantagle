@@ -42,6 +42,8 @@ function track(step){
 }
 const SHORT='/parejas/';
 function homeURL(){history.replaceState(null,'',SHORT+location.search)}
+function startDemo(){track('demo');intro(example,true)}
+async function loadSaleConfig(){try{config=await call('/config?product='+product)}catch{config=null}}
 async function hero(){
  const rev=++serial;homeURL();mount(landing);cover($('#cover'),example);
  for(let k=0;k<3;k++)cover($('#world'+k),example,k);
@@ -52,8 +54,8 @@ async function hero(){
   click('#resume-draft',()=>{const current=savedDraft();if(!current){$('#resume-status').textContent='La copia ya no está disponible.';return}draft=current.draft;editor(current.stage)});
   click('#delete-draft',()=>clearDraft(()=>{$('#resume-status').textContent='Copia borrada de esta pestaña.';$('#resume-draft').hidden=$('#delete-draft').hidden=true},()=>{$('#resume-status').textContent='No pudimos borrar la copia. Revisa los permisos del navegador.'}));
  }
- click('#demo',()=>{track('demo');intro(example,true)});
- try{config=await call('/config?product='+product)}catch{config=null}
+ click('#demo',startDemo);
+ await loadSaleConfig();
  if(rev===serial&&$('#availability'))$('#availability').textContent=availability();
 }
 function availability(){
@@ -69,6 +71,7 @@ function field(name,title,value,hint,max=28){
 function character(key){const a=draft[key];return '<div class="avatar-layout"><div class="avatar-card"><canvas width="300" height="300" aria-label="Vista previa del personaje"></canvas><div><h3>'+esc(key==='hero'?draft.to:draft.from)+'</h3><p>'+(key==='hero'?'El personaje que hará la aventura.':'El personaje que te ayuda a abrir camino en el último capítulo.')+'</p></div></div><div class="avatar-options">'+Object.entries(options).map(([k,values])=>'<fieldset><legend>'+optionLabels[k]+'</legend><div class="swatches">'+values.map((v,i)=>'<button type="button" class="swatch '+k+'-'+i+(a[k]===i?' active':'')+'" data-option="'+k+'" data-value="'+i+'" aria-pressed="'+(a[k]===i)+'"><i></i><span>'+v+'</span></button>').join('')+'</div></fieldset>').join('')+'<label><input type="checkbox" id="crown" '+(a.crown?'checked':'')+'> Corona ✦</label></div></div>'}
 function validDraft(){return [draft.from,draft.to,...draft.memories,draft.message].every(x=>typeof x==='string'&&x.trim())}
 function editor(stage=0){
+ if(location.hash==='#demo')homeURL();
  ++serial;homeURL();track('wizard_'+stage);
  const titles=['¿Quiénes son los protagonistas?','Diseña a '+draft.to,'Ahora crea a '+draft.from,'¿Qué los hace únicos?','La sorpresa del final'];
  let content=stage===0?'<p>Una persona juega la aventura. El otro personaje la acompaña en el último capítulo. Tú eliges quién hace cada papel.</p><div class="pair">'+field('to','¿Quién jugará la aventura?',draft.to,'Ej. Dani')+field('from','¿Quién le ayuda a cruzar al final?',draft.from,'Ej. Alex')+'</div><canvas class="mini" width="800" height="450" aria-label="Vista previa"></canvas>':
@@ -174,6 +177,10 @@ async function copy(value,btn){try{await navigator.clipboard.writeText(value);bt
 async function route(){
  const rev=++serial;
  if(location.hash==='#pago')return statusPage();
+ if(location.hash==='#demo'){
+  if(location.pathname!==SHORT)history.replaceState(null,'',SHORT+location.search+'#demo');
+  startDemo();void loadSaleConfig();return;
+ }
  if(!location.hash.startsWith('#regalo='))return hero();
  const giftId=location.hash.slice(8);
  payment('Abriendo tu aventura…','');
