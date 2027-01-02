@@ -1,9 +1,9 @@
 // Rescate en las nubes — arte y plataformas originales. Coordenadas lógicas 800 × 450.
 export const W=800,H=450;
 export const worlds=[
- {name:'El bosque del comienzo',subtitle:'CAPÍTULO I · EL PRIMER ENCUENTRO',hint:'Cruza las islas y encuentra el primer recuerdo.',sky:['#39315d','#b66587','#ffd19a'],far:'#806084',mid:'#594b75',rock:'#463855',light:'#d3b16d',grass:'#8ebd80',flower:'#ffb9a0',accent:'#ffb976'},
- {name:'El valle de las estrellas',subtitle:'CAPÍTULO II · TODO LO QUE VIVIMOS',hint:'Salta sobre las islas que se balancean y encuentra el segundo recuerdo.',sky:['#122b55','#426d8d','#9ee2bc'],far:'#496b8d',mid:'#285870',rock:'#24445a',light:'#86bdc9',grass:'#80d4b7',flower:'#e0fff0',accent:'#a7f2d4'},
- {name:'La torre de las promesas',subtitle:'CAPÍTULO III · LO QUE VIENE',hint:'Sigue el camino de luz hasta la torre y abre la carta final.',sky:['#171936','#473867','#eb8c8e'],far:'#6c5179',mid:'#433653',rock:'#3a284d',light:'#ac869d',grass:'#c6a2bc',flower:'#ffdf9f',accent:'#ffb2b5'}
+ {name:'El bosque del comienzo',subtitle:'CAPÍTULO I · ENCUENTRO',hint:'Acércate, lee el ritmo de las nubes de duda y salta sobre ellas.',sky:['#39315d','#b66587','#ffd19a'],far:'#806084',mid:'#594b75',rock:'#463855',light:'#d3b16d',grass:'#8ebd80',flower:'#ffb9a0',accent:'#ffb976'},
+ {name:'El valle de las estrellas',subtitle:'CAPÍTULO II · CONFIANZA',hint:'Espera una isla móvil y aprovecha el momento en que la nube deja paso.',sky:['#122b55','#426d8d','#9ee2bc'],far:'#496b8d',mid:'#285870',rock:'#24445a',light:'#86bdc9',grass:'#80d4b7',flower:'#e0fff0',accent:'#a7f2d4'},
+ {name:'La torre de las promesas',subtitle:'CAPÍTULO III · HACER EQUIPO',hint:'Quédate al lado de tu pareja en las dos linternas. Juntos encienden los puentes de la torre.',sky:['#171936','#473867','#eb8c8e'],far:'#6c5179',mid:'#433653',rock:'#3a284d',light:'#ac869d',grass:'#c6a2bc',flower:'#ffdf9f',accent:'#ffb2b5'}
 ];
 const skin=['#ffd9b3','#d49b72','#a86446','#6b3a2c'],hair=['#2d233d','#78432e','#f2bd67','#223454'],coat=['#ee677d','#53c7b8','#f7b54e','#aa91f2'];
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -77,39 +77,153 @@ function castle(c,x,y,k,t){const q=worlds[k];c.save();c.translate(x,y);
  line(c,[[0,-223],[0,-244]],'#e6c99b',3);poly(c,[[1,-241],[49,-239+Math.sin(t*4)*3],[29,-222],[1,-224]],'#f08097');heart(c,16,-232,.42,'#ffe9c7');c.restore();
 }
 function chest(c,x,y,t){ellipse(c,x,y+1,35,5,'#221f3ea0');rr(c,x-26,y-29,52,29,5,'#7b4160');rr(c,x-28,y-38,56,17,7,'#cf986f');rect(c,x-20,y-36,5,33,'#f5d291');rect(c,x+15,y-36,5,33,'#f5d291');rr(c,x-5,y-25,10,10,2,'#ffdd96');star(c,x,y-53+Math.sin(t*2)*3,12,'#fff1c4',.2)}
-// Every gap is passable using the standard jump. Motion is decorative/limited.
+// Map rhythm ascends from wide landings to moving islands and a shared path.
 export const maps=[
  [[0,342,220],[282,298,178],[516,246,163],[743,291,174],[977,237,176],[1210,192,167],[1435,244,181],[1670,290,181],[1908,244,180],[2143,279,290]],
- [[0,335,214],[273,278,164],[498,231,169,16],[730,184,175],[963,232,163,17],[1187,283,165],[1413,233,167,15],[1644,182,176],[1877,240,178,13],[2120,284,188],[2370,233,290]],
- [[0,342,211],[272,291,169],[499,239,169],[725,190,173],[955,236,176],[1192,285,164],[1411,236,174],[1640,184,167],[1865,239,166],[2087,289,181],[2330,242,175],[2564,280,300]]
+ [[0,335,214],[273,278,164],[498,231,169,23],[730,184,175],[963,232,163,23],[1187,283,165],[1413,233,167,22],[1644,182,176],[1877,240,178,20],[2120,284,188],[2370,233,290]],
+ [[0,342,211],[272,291,169],[499,239,169,14],[725,190,173],[955,190,176],[1192,285,164,16],[1411,236,174],[1640,184,167],[1865,184,166],[2087,289,181,18],[2330,242,175],[2564,280,300]]
 ];
 function platform(m,t,i){const [x,y,w,a=0]=m;return [x+Math.sin(t*1.5+i)*a,y,w]}
-export function createState(stage){const map=maps[stage];return {stage,x:80,y:map[0][1],vy:0,vx:0,t:0,face:1,ground:true,cp:0,grace:.13,buffer:0,got:new Set(),sparks:[],falls:0,done:false,cam:0,assist:false,assistTarget:null}}
+// Patrols are bounded to islands. Telegraphs stay visible even before contact.
+export const patrols=[
+ [{i:2,pace:1.7,span:.10},{i:6,pace:2.3,span:.14}],
+ [{i:2,pace:2.5,span:.20},{i:4,pace:2.8,span:.22},{i:6,pace:3,span:.22},{i:8,pace:3.2,span:.24}],
+ [{i:2,pace:3,span:.23},{i:5,pace:3.3,span:.24},{i:8,pace:3.4,span:.25},{i:9,pace:3.7,span:.26}]
+];
+export const anchors=[3,7];
+const anchorHold=i=>i===anchors[0]?.52:.78;
+function anchorX(map,i){return map[i][0]+map[i][2]-38}
+export function patrolPosition(stage,e,t){
+ const [x,y,w]=platform(maps[stage][e.i],t,e.i);
+ return {x:x+w*(.53+Math.sin(t*e.pace+e.i)*e.span),y:y-26+Math.sin(t*3+e.i)*2};
+}
+export function createState(stage){const map=maps[stage];return {stage,x:80,y:map[0][1],vy:0,vx:0,t:0,face:1,ground:true,cp:0,grace:.13,buffer:0,got:new Set(),sparks:[],falls:0,done:false,cam:0,assist:false,assistTarget:null,lit:new Set(),charging:0,hits:0,immune:0,note:null}}
 export const totalHearts=stage=>maps[stage].length-2;
-export function step(s,dt,input={}){ if(s.done)return;const map=maps[s.stage],end=map.at(-1),t=s.t; s.t+=dt;
- const dir=Number(!!input.right)-Number(!!input.left);if(dir)s.face=dir;
+function respawn(s,map,edge=false){
+ const [x,y,w]=platform(map[s.cp],s.t,s.cp);
+ s.x=x+(edge?24:w*.5);s.y=y;s.vy=0;s.vx=0;s.ground=true;
+ s.assistTarget=null;s.charging=0;s.buffer=0;s.grace=.13;
+}
+function burst(s,x,y,count=10){
+ for(let v=0;v<count;v++)s.sparks.push({x,y,vx:(rnd(v+s.t)*2-1)*95,vy:-40-rnd(v+8)*80,life:.65});
+}
+export function step(s,dt,input={}){
+ if(s.done)return;
+ const map=maps[s.stage],end=map.at(-1),t=s.t;s.t+=dt;
+ s.immune=Math.max(0,s.immune-dt);
+ // A still, grounded player within reach of the partner charges both ends.
+ const anchor=s.stage===2?anchors.find(i=>!s.lit.has(i)):undefined;
+ const nearAnchor=anchor!==undefined&&s.ground&&s.cp===anchor&&Math.abs(s.x-anchorX(map,anchor))<27;
+ let dir=Number(!!input.right)-Number(!!input.left);
+ if(nearAnchor&&s.assist&&dir>0)dir=0;
+ if(dir)s.face=dir;
+ if(nearAnchor&&!dir&&Math.abs(s.vx)<45){
+  s.charging+=dt;
+  if(s.charging>=anchorHold(anchor)){
+   s.lit.add(anchor);burst(s,anchorX(map,anchor),map[anchor][1]-31,18);s.charging=0;
+   s.note={text:'Puente encendido. Sigan juntos.',until:s.t+2.4};
+  }
+ }else s.charging=0;
  let speed=s.assist?248:262;
  if(!s.assist||dir<0)s.assistTarget=null;
- if(s.assist&&s.assistTarget!==null&&!s.ground&&dir>0){const [ax,ay,aw]=platform(map[s.assistTarget],s.t,s.assistTarget);speed=clamp((ax+aw*.5-s.x)*8,0,speed)}
+ if(s.assist&&s.assistTarget!==null&&!s.ground&&dir>0){
+  const [ax,,aw]=platform(map[s.assistTarget],s.t,s.assistTarget);
+  speed=clamp((ax+aw*.5-s.x)*8,0,speed);
+ }
  s.vx+=(dir*speed-s.vx)*Math.min(1,dt*20);
  if(input.jump)s.buffer=.18;else s.buffer=Math.max(0,s.buffer-dt);
  if(s.ground)s.grace=.13;else s.grace-=dt;
  if(s.ground&&s.cp>=0){const old=platform(map[s.cp],t,s.cp),n=platform(map[s.cp],s.t,s.cp);s.x+=n[0]-old[0]}
  if(s.buffer>0&&s.grace>0){s.vy=s.assist?-587:-567;s.ground=false;s.grace=0;s.buffer=0}
- const prev=s.y;s.x=clamp(s.x+s.vx*dt,14,end[0]+end[2]-18);s.vy+=1250*dt;s.y+=s.vy*dt;s.ground=false;
- map.forEach((m,i)=>{const [x,y,w]=platform(m,s.t,i);if(s.x>x-8&&s.x<x+w+8&&s.vy>=0&&prev<=y&&s.y>=y){s.y=y;s.vy=0;s.ground=true;s.cp=i;s.assistTarget=null}});
- if(s.y>H+90){const [x,y,w]=platform(map[s.cp],s.t,s.cp);s.x=x+w*.5;s.y=y;s.vy=0;s.vx=0;s.ground=true;s.assistTarget=null;s.falls++}
- if(s.assist&&s.ground&&dir>0){const [x,y,w]=platform(map[s.cp],s.t,s.cp);if(s.cp<map.length-1&&s.x>x+w-18){s.buffer=.15;s.assistTarget=s.cp+1}}
- for(let i=1;i<map.length-1;i++){const [x,y,w]=platform(map[i],s.t,i);if(!s.got.has(i)&&Math.abs(s.x-(x+w*.52))<27&&Math.abs(s.y-27-(y-30))<47){s.got.add(i);for(let v=0;v<10;v++)s.sparks.push({x:s.x,y:s.y-33,vx:(rnd(v+s.t)*2-1)*95,vy:-40-rnd(v+8)*80,life:.65})}}
- for(const p of s.sparks){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=180*dt;p.life-=dt} s.sparks=s.sparks.filter(p=>p.life>0);
+ const prev=s.y;
+ s.x=clamp(s.x+s.vx*dt,14,end[0]+end[2]-18);
+ if(anchor!==undefined&&!s.lit.has(anchor)){
+  const limit=map[anchor][0]+map[anchor][2]-14;
+  if(s.x>limit){s.x=limit;s.vx=Math.min(0,s.vx)}
+ }
+ s.vy+=1250*dt;s.y+=s.vy*dt;s.ground=false;
+ map.forEach((m,i)=>{
+  const [x,y,w]=platform(m,s.t,i);
+  if(s.x>x-8&&s.x<x+w+8&&s.vy>=0&&prev<=y&&s.y>=y){s.y=y;s.vy=0;s.ground=true;s.cp=i;s.assistTarget=null}
+ });
+ if(s.stage===2&&!s.ground)for(const i of s.lit){
+  const [x,y,w]=map[i];
+  if(s.x>=x+w&&s.x<=map[i+1][0]&&s.vy>=0&&prev<=y&&s.y>=y){
+   s.y=y;s.vy=0;s.ground=true;s.cp=i;s.assistTarget=null;break;
+  }
+ }
+ if(s.y>H+90){respawn(s,map);s.falls++;s.note={text:'Vuelves a la última isla. Inténtalo otra vez.',until:s.t+2.3}}
+ if(!s.assist&&!s.immune)for(const enemy of patrols[s.stage]){
+  const e=patrolPosition(s.stage,enemy,s.t);
+  if(Math.abs(s.x-e.x)<25&&Math.abs(s.y-27-e.y)<26){
+   respawn(s,map,true);s.hits++;s.immune=.82;
+   s.note={text:'Te alcanzó una nube de duda. Salta cuando deje espacio.',until:s.t+2.5};break;
+  }
+ }
+ if(s.assist&&s.ground&&dir>0){
+  const [x,,w]=platform(map[s.cp],s.t,s.cp);
+  if(s.cp<map.length-1&&s.x>x+w-18&&!(s.stage===2&&s.lit.has(s.cp)&&s.x<map[s.cp+1][0]-5)){
+   s.buffer=.15;s.assistTarget=s.cp+1;
+  }
+ }
+ for(let i=1;i<map.length-1;i++){
+  const [x,y,w]=platform(map[i],s.t,i);
+  if(!s.got.has(i)&&Math.abs(s.x-(x+w*.52))<27&&Math.abs(s.y-27-(y-30))<47){s.got.add(i);burst(s,s.x,s.y-33)}
+ }
+ for(const p of s.sparks){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=180*dt;p.life-=dt} 
+ s.sparks=s.sparks.filter(p=>p.life>0);
  const target=clamp(s.x-235,0,end[0]+end[2]-W);s.cam+=(target-s.cam)*Math.min(1,dt*5);
- if(s.cp===map.length-1&&s.ground&&s.x>end[0]+125)s.done=true;
+ if(s.cp===map.length-1&&s.ground&&s.x>end[0]+125&&(s.stage!==2||s.lit.size===anchors.length))s.done=true;
+}
+export function statusText(s){
+ if(s.stage===2){
+  const i=anchors.find(n=>!s.lit.has(n));
+  if(i!==undefined&&s.cp===i&&Math.abs(s.x-anchorX(maps[2],i))<50)
+   return 'Suelta la dirección junto a tu pareja para encender el puente.';
+ }
+ return s.note&&s.t<s.note.until?s.note.text:worlds[s.stage].hint;
+}
+function doubt(c,stage,e,s){
+ const {x,y}=patrolPosition(stage,e,s.t);if(x<s.cam-44||x>s.cam+W+44)return;
+ const tone=s.assist?'#b6a8c4':'#56345f';
+ // Spark-edged puffs, two moving eyes and ground dashes mark the collision footprint.
+ ellipse(c,x,y+26,26,4,s.assist?'#ffe6be70':'#2f183a99');
+ for(const [dx,dy,r] of [[-17,2,10],[-9,-4,12],[3,-8,12],[13,-1,12],[21,4,8]])
+  circle(c,x+dx,y+dy,r,tone);
+ rr(c,x-21,y+1,44,12,9,tone,'#ffd0bc');
+ for(const dx of [-6,7])circle(c,x+dx+Math.sin(s.t*e.pace+e.i)*4,y+1,2.5,'#fff1bb');
+ for(let j=0;j<3;j++)star(c,x-17+j*17,y-17-Math.abs(Math.sin(s.t*3+j))*3,3,'#ffd6a6',s.t+j);
+}
+function drawAnchors(c,data,s,map){
+ for(const i of anchors){
+  const x=anchorX(map,i),y=map[i][1],left=map[i][0]+map[i][2],right=map[i+1][0],on=s.lit.has(i);
+  if(right<s.cam-80||x>s.cam+W+80)continue;
+  // The partner takes the far end of the light once the shared bridge is made.
+  const partner=on?right+36:x-23;
+  actor(c,data.love,partner,y,on?-1:1,s.t);
+  if(on){
+   line(c,[[left-7,y+2],[right+8,y+2]],'#4a3049',14);
+   line(c,[[left-5,y],[right+7,y]],'#ffe3a2',7);
+   for(let j=left+8;j<right;j+=15){circle(c,j,y+3,3,'#ffd48b');star(c,j,y-10,3,'#ffeac5',s.t+j)}
+  }else {
+   for(let j=left-10;j<right+4;j+=13)circle(c,j,y+1,2,'#ffe6b787');
+   const fraction=s.cp===i?clamp(s.charging/anchorHold(i),0,1):0;
+   rr(c,x-37,y-89,74,23,8,'#372641','#ffdb9c');
+   label(c,fraction>0?'JUNTOS…':'AQUÍ',x,y-73,10,'#fff3dd','center',850);
+   rr(c,x-29,y-62,58,4,2,'#dfa78d65');
+   if(fraction>0)rr(c,x-29,y-62,58*fraction,4,2,'#ffdc91');
+  }
+  line(c,[[x,y],[x,y-43]],'#ba9daa',3);rr(c,x-7,y-54,14,19,3,on?'#ffe3a7':'#c899bb',on?'#fffce0':'#f5d9ec');
+  circle(c,x,y-45,3,on?'#fff9d0':'#5b4264');
+ }
 }
 export function renderScene(c,data,s,{hud=true}={}){const k=s.stage,p=worlds[k],map=maps[k],end=map.at(-1);backdrop(c,k,s.cam,s.t);c.save();c.translate(-s.cam,0);
  for(let i=0;i<map.length;i++){const [x,y,w]=platform(map[i],s.t,i);if(x+w<s.cam-100||x>s.cam+W+100)continue;island(c,x,y,w,k,i,s.t);
   if(i>0&&i<map.length-1&&!s.got.has(i)){ellipse(c,x+w*.52,y-26,22,22,'#ffe0b11c');heart(c,x+w*.52,y-34+Math.sin(s.t*3+i)*4,.9,'#ff8eaa');star(c,x+w*.52+14,y-44,4,'#fff4bd',s.t)}
   if(i===s.cp){line(c,[[x+20,y-4],[x+20,y-33]],'#e5dbc7',2);poly(c,[[x+20,y-33],[x+42,y-30],[x+20,y-18]],'#ffc78b')}
  }
+ for(const e of patrols[k])doubt(c,k,e,s);
+ if(k===2)drawAnchors(c,data,s,map);
  if(k===2){castle(c,end[0]+215,end[1],k,s.t);actor(c,data.love,end[0]+149,end[1],-1,s.t)}
  else {tree(c,end[0]+225,end[1],1.15,k);chest(c,end[0]+157,end[1],s.t)}
  for(const p of s.sparks)star(c,p.x,p.y,2+p.life*5,'#ffdf92',p.life*8);
@@ -122,7 +236,7 @@ function scaleCanvas(canvas){const c=canvas.getContext('2d');c.setTransform(canv
 export function cover(canvas,data,stage=0,t=0){const c=scaleCanvas(canvas);backdrop(c,stage,0,t);island(c,-25,355,245,stage,1,t);island(c,297,318,178,stage,2,t);island(c,555,352,270,stage,3,t);castle(c,728,352,stage,t);actor(c,data.hero,133,355,1,t);actor(c,data.love,641,352,-1,t);heart(c,388,270+Math.sin(t*3)*5,1.35);for(let i=0;i<4;i++)star(c,360+i*22,228+Math.sin(i+t)*10,4,'#fff1ce',t)}
 export function portrait(canvas,p){const c=canvas.getContext('2d');c.clearRect(0,0,canvas.width,canvas.height);const w=canvas.width,h=canvas.height,g=c.createRadialGradient(w*.5,h*.4,8,w*.5,h*.5,w*.62);g.addColorStop(0,'#aa7896');g.addColorStop(1,'#36304e');c.fillStyle=g;c.fillRect(0,0,w,h);c.save();c.translate(w*.5,h*.82);c.scale(w/120,w/120);actor(c,p,0,0,1,0);c.restore()}
 export function play(canvas,data,stage,controls,win,opts={}){
- const c=scaleCanvas(canvas),s=createState(stage);const events=new AbortController(),opt={signal:events.signal};const keys=new Set(),held=new Map();let last=0,raf,paused=false,jump=false,ended=false;
+ const c=scaleCanvas(canvas),s=createState(stage);const events=new AbortController(),opt={signal:events.signal};const keys=new Set(),held=new Map();let last=0,raf,paused=false,jump=false,ended=false,status='';
  const action=e=>({ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',ArrowUp:'jump',KeyW:'jump'})[e.code];
  const clear=()=>{keys.clear();held.clear();jump=false;last=0};
  window.addEventListener('keydown',e=>{if(e.target instanceof Element&&e.target.closest('button:not([data-key]),input,textarea,select'))return;const k=action(e);if(!k)return;e.preventDefault();if(k==='jump'&&!e.repeat)jump=true;keys.add(k)},opt);
@@ -131,6 +245,7 @@ export function play(canvas,data,stage,controls,win,opts={}){
  const down=k=>keys.has(k)||[...held.values()].includes(k);
  function draw(now){if(ended)return;let dt=last?Math.min(.055,(now-last)/1000):0;last=now;
   if(!paused)while(dt>0){const q=Math.min(1/120,dt);step(s,q,{left:down('left'),right:down('right'),jump});jump=false;dt-=q}
+  const nextStatus=statusText(s);if(nextStatus!==status){status=nextStatus;opts.status?.(status)}
   renderScene(c,data,s);if(paused){rect(c,0,0,W,H,'#160f2ba8');label(c,'PAUSA',W/2,H/2,37,'#fff5d8','center',900);label(c,'Continúa cuando quieras',W/2,H/2+35,16,'#fff5d8','center')}
   if(s.done){ended=true;events.abort();win(s.got.size,totalHearts(stage));return}raf=requestAnimationFrame(draw)
  }
